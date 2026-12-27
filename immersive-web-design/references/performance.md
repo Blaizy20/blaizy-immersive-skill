@@ -1,0 +1,94 @@
+# Performance Engineering & Core Web Vitals for Interactive Sites
+
+An impressive animation that drops frames, delays Largest Contentful Paint (LCP), causes Cumulative Layout Shift (CLS), or overheats mobile phones is a failed implementation. Visual ambition must ALWAYS stay inside strict performance budgets.
+
+---
+
+## 1. Core Web Vitals & First-Impression Resilience
+
+| Metric | Target | Motion-Specific Engineering Rules |
+| :--- | :---: | :--- |
+| **LCP** (Largest Contentful Paint) | **≤ 2.5s** *(aim ≤ 1.8s)* | **Never** hide hero H1 or hero imagery behind blocking loading curtains, artificial loading percentages, or `opacity: 0` waiting on JS bundles! Render semantic HTML + matched static fallback imagery immediately (`fetchpriority="high"`), reserve explicit space, and progressively enhance JS/WebGL on top. |
+| **INP** (Interaction to Next Paint) | **≤ 200ms** *(aim ≤ 100ms)* | Keep pointer/click/scroll handlers lightweight (`< 8ms`). Avoid synchronous layout thrashing (`getBoundingClientRect()` inside loops—cache via `ResizeObserver`). |
+| **CLS** (Cumulative Layout Shift) | **≤ 0.1** *(aim 0.00)* | Declare explicit `width`/`height` or CSS `aspect-ratio` on every `<img>`, `<video>`, and `<canvas>`. Prevent FOUC with `font-display: swap` and never inject dynamic banners above already-visible content. |
+
+### Slow-Load, Immediate-Scroll & Asset-Failure Safety
+- Initialize scroll triggers cleanly even if a visitor begins scrolling before fonts, images, or lazy 3D chunks finish loading (`ScrollTrigger.refresh()` after font/image ready).
+- Test graceful degradation when WebGL, videos, custom fonts, or external assets fail—navigation and purchasing must remain 100% functional.
+- **Measure Before Claiming**: Audit for duplicate libraries, redundant rAF loops, unused dependencies, and off-screen animations before optimizing. Never rewrite clean working code for marginal theoretical gains, and **never fabricate** CWV metrics, FPS readings, or bundle reductions.
+
+---
+
+## 2. Compositor-Only Animation Discipline
+
+- **Animate ONLY GPU-Composited Properties** whenever possible:
+  - `transform` (`translate3d`, `scale`, `rotate`), `opacity`, `clip-path`, and restrained `filter`.
+- **NEVER animate layout-triggering properties continuously**: `width`, `height`, `top`, `left`, `margin`, `padding`, `border-width`, `font-size`.
+  - If an element must appear to resize/reposition across a grid, use the **FLIP technique** (`GSAP Flip`, `Motion layout`, or `Anime.js v4` Auto Layout) which measures once and animates exclusively via `transform`!
+- **Disciplined `will-change` Usage**:
+  - Do NOT plaster `will-change: transform` onto dozens of static cards (creates bloated GPU texture memory layers and crashes mobile Safari).
+  - Apply `will-change` surgically to actively scrubbed hero layers or toggle it right before/after imperative transitions.
+
+---
+
+## 3. Single `requestAnimationFrame` Loop Architecture
+
+Multiple competing `rAF` loops (`Lenis`, `GSAP`, `Three.js`, custom cursors) cause frame drift, double layout reads, and dropped frames.
+
+- **GSAP + Lenis**: Drive `lenis.raf(time * 1000)` inside `gsap.ticker.add(...)` with `gsap.ticker.lagSmoothing(0)`.
+- **Multi-Engine (Lenis + Three.js + Anime.js)**: Use a single scheduler such as **Tempus** (`darkroomengineering/tempus`) with explicit priority ordering:
+  1. Priority `-1`: Scroll engine update (`Lenis`)
+  2. Priority `0`: DOM / timeline updates (`GSAP` / `Anime.js`)
+  3. Priority `1`: WebGL / WebGPU render pass (`Three.js`)
+- **Idle Stopping**: Custom cursors, magnetic buttons, and spring followers MUST stop scheduling frames once settled (`Math.abs(target - current) < 0.01`).
+
+---
+
+## 4. WebGL, Canvas & Media Optimization
+
+1. **Cap Device Pixel Ratio (DPR)**:
+   - Desktop: `Math.min(window.devicePixelRatio, 2)`
+   - Mobile / Low-Power: `Math.min(window.devicePixelRatio, 1.5)` (or `1.0` for fluid/post-processing shaders).
+2. **Pause Off-Screen & Hidden Tabs**:
+   - Attach an `IntersectionObserver` to every `<canvas>`, WebGL stage, physics world, and looping `<video>`—pause rendering completely when `entry.isIntersecting === false` and when `document.hidden === true`.
+3. **3D & Asset Compression Budgets**:
+   - Models: Draco or Meshopt compressed `.glb`, merged static meshes to minimize draw calls (`< 50` draw calls for hero scenes).
+   - Textures: KTX2 / WebP, power-of-two dimensions (`≤ 2048px` desktop, `≤ 1024px` mobile).
+   - Images: AVIF/WebP with `srcset` + `sizes`, `loading="lazy"` + `decoding="async"` for below-the-fold media (`loading="eager"` + `fetchpriority="high"` ONLY for hero LCP media).
+   - Videos: Muted WebM (VP9/AV1) + H.264 MP4 fallback, compressed (`< 3–6 MB`), explicit `poster` frame, lazy `preload="none"` below the fold.
+4. **Code Splitting & Dynamic Imports**:
+   - Never bundle `three`, `@react-three/fiber`, `rapier`, `matter-js`, or `lottie-web` into the main route chunk if the interactive module lives below the fold or behind an interaction. Use dynamic `import()` / `React.lazy` + `Suspense` (verified in `ladybug-me/portfolio/src/App.tsx`).
+
+---
+
+## 5. Device Tiering & Progressive Fallback
+
+Adapt gracefully based on real hardware signals rather than UA sniffing:
+```js
+export function getPerformanceTier() {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const saveData = navigator.connection?.saveData === true;
+  const lowCores = (navigator.hardwareConcurrency || 4) <= 4;
+  const lowMem = (navigator.deviceMemory || 8) <= 4;
+
+  if (reduced || saveData) return 'minimal';
+  if (coarse && (lowCores || lowMem)) return 'lite';
+  if (coarse) return 'mobile';
+  return 'full';
+}
+```
+- **`minimal`**: Disable scroll scrubbing, WebGL, custom cursors, and autoplay videos; show crisp static imagery and instant opacity transitions.
+- **`lite` / `mobile`**: Disable desktop pinning & heavy post-processing bloom/fluids; cap canvas DPR at `1.5`; swap complex 3D viewers for pre-rendered stills or lightweight interactive swipers.
+- **`full`**: Full art-directed choreography within 60fps frame budget (`≤ 16.6ms` per frame).
+
+---
+
+## 6. Mandatory Cleanup & Memory Leak Prevention
+
+Every animated module MUST return a deterministic cleanup/dispose function (or run inside `useGSAP()` / `gsap.context()`):
+- **GSAP**: `ctx.revert()` (kills tweens, timelines, ScrollTriggers, and restores original DOM inline styles).
+- **SplitText**: `split.revert()` on resize/unmount.
+- **Lenis**: `gsap.ticker.remove(tick); lenis.destroy()`.
+- **DOM Listeners & Observers**: Use a single `AbortController` (`addEventListener(type, fn, { signal })`), `observer.disconnect()`, `resizeObserver.disconnect()`.
+- **Three.js / WebGL**: Traverse scene and `.dispose()` every geometry, material, texture, FBO, and renderer.

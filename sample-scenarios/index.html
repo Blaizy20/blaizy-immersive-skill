@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Immersive Web Design Skill — Multi-Scenario Test Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #f5f4f0;
+        color: #141413;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        padding: clamp(2rem, 5vw, 4.5rem);
+        min-height: 100svh;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; }
+      .eyebrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.74rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #63605a;
+        margin-bottom: 0.9rem;
+      }
+      h1 {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        margin: 0 0 1rem;
+        max-width: 18ch;
+      }
+      .lead {
+        max-width: 60ch;
+        color: #55524c;
+        line-height: 1.6;
+        margin: 0 0 3rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 1.5rem;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1.75rem;
+        background: #ffffff;
+        border: 1px solid rgba(20, 20, 19, 0.12);
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+      }
+      .card:hover { transform: translateY(-4px); border-color: #141413; }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #63605a;
+        padding-bottom: 0.85rem;
+        border-bottom: 1px solid rgba(20, 20, 19, 0.1);
+      }
+      .level-pill {
+        padding: 0.18rem 0.5rem;
+        background: #141413;
+        color: #faf9f6;
+      }
+      .card h2 {
+        font-size: 1.45rem;
+        letter-spacing: -0.025em;
+        margin: 0.9rem 0 0.55rem;
+      }
+      .card p {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.58;
+        color: #55524c;
+      }
+      .stack {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.72rem;
+        color: #141413;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(20, 20, 19, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="eyebrow">IMMERSIVE-WEB-DESIGN SKILL // LIVE ADAPTABILITY VERIFICATION</div>
+      <h1>One skill. Radically different design worlds.</h1>
+      <p class="lead">
+        Each scenario below was derived from the same skill workflow—selecting an independent
+        creative direction, typography pairing, color system, interactivity level (1 through 3),
+        and minimal dependency footprint.
+      </p>
+
+      <div class="grid">
+        <a class="card" href="./sneaker.html">
+          <div>
+            <div class="meta">
+              <span>Immersive Product Showcase</span>
+              <span class="level-pill">LEVEL 3</span>
+            </div>
+            <h2>VELOX 01 — Sneaker Flagship</h2>
+            <p>
+              Athletic editorial drop featuring interactive colorway clip-path wipes, synchronized
+              studio lighting shifts, a scroll-driven exploded sole anatomy cutaway, quick-add
+              cards, and a live slide-over shopping bag drawer.
+            </p>
+          </div>
+          <div class="stack">
+            <span>GSAP ScrollTrigger · Zero WebGL</span>
+            <span>Open →</span>
+          </div>
+        </a>
+
+        <a class="card" href="./dashboard.html">
+          <div>
+            <div class="meta">
+              <span>Clean Functional</span>
+              <span class="level-pill">LEVEL 1</span>
+            </div>
+            <h2>Meridian Ops — Business Dashboard</h2>
+            <p>
+              Proves purposeful restraint: calm operational clarity, strict tabular numerals,
+              150ms sliding tab indicators, live search/sort ledger, keyboard command palette
+              (Ctrl+K), and record detail drawer. Zero scroll hijacking.
+            </p>
+          </div>
+          <div class="stack">
+            <span>0 KB Animation Libs · Native CSS</span>
+            <span>Open →</span>
+          </div>
+        </a>
+
+        <a class="card" href="./photography.html">
+          <div>
+            <div class="meta">
+              <span>Premium Minimalism</span>
+              <span class="level-pill">LEVEL 1–2</span>
+            </div>
+            <h2>Hana Mori — Photography Monograph</h2>
+            <p>
+              Monochrome gallery canvas with 55%+ negative space so photographic plates command
+              100% of visual weight. Powered exclusively by native CSS Scroll-Driven Animations
+              and View Transitions API lightbox + layout morphing.
+            </p>
+          </div>
+          <div class="stack">
+            <span>0 KB Animation Libs · CSS view() + VT</span>
+            <span>Open →</span>
+          </div>
+        </a>
+
+        <a class="card" href="./watch.html">
+          <div>
+            <div class="meta">
+              <span>Cinematic Luxury + 3D PBR</span>
+              <span class="level-pill">LEVEL 4</span>
+            </div>
+            <h2>Valois Genève — Calibre N°07</h2>
+            <p>
+              Studio-lit procedural Three.js PBR 3D mechanical chronograph with RoomEnvironment
+              reflections, domed sapphire crystal, live ticking gears &amp; balance wheel, side-profile
+              scroll turn, and 6-layer Z-axis exploded cutaway.
+            </p>
+          </div>
+          <div class="stack">
+            <span>Three.js PBR · PMREM · GSAP 3D Scrub</span>
+            <span>Open →</span>
+          </div>
+        </a>
+
+        <a class="card" href="./festival.html">
+          <div>
+            <div class="meta">
+              <span>Neo-Brutalist + Playful</span>
+              <span class="level-pill">LEVEL 2–3</span>
+            </div>
+            <h2>Kinetic Sound 26 — Arts Festival</h2>
+            <p>
+              Acid-butter &amp; carbon brutalist festival site featuring opposing scroll-reactive
+              kinetic marquees, physical press-down cards, filterable timetable, and click-to-play
+              browser Web Audio synthesizer room previews.
+            </p>
+          </div>
+          <div class="stack">
+            <span>GSAP Scrub · Native Web Audio API</span>
+            <span>Open →</span>
+          </div>
+        </a>
+      </div>
+    </main>
+  </body>
+</html>

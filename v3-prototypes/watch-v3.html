@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Valois Genève — Calibre N°07 Titanium Chronograph</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#allocation">Skip directly to Private Salon Inquiry</a>
+    <div class="sr-only" aria-live="polite" id="vg-live"></div>
+
+    <header class="vg-header">
+      <div class="vg-head-left">
+        <a href="./index.html" class="vg-back">← All V3 Builds</a>
+      </div>
+      <a href="#top" class="vg-wordmark">VALOIS GENÈVE</a>
+      <nav class="vg-nav" aria-label="Timepiece chapters">
+        <a href="#architecture">Case</a>
+        <a href="#calibre">Calibre V-07</a>
+        <a href="#escapement">Escapement</a>
+        <a href="#allocation" class="vg-cta-link">Private Salon</a>
+      </nav>
+    </header>
+
+    <!-- Non-Overlapping Sub-Header Chapter & View Control Dock (Never collides with lower panels or specs) -->
+    <div class="vg-hud" id="vg-hud">
+      <div class="vg-hud-bar">
+        <div class="vg-shot-indicator">
+          <span class="vg-shot-dot" aria-hidden="true"></span>
+          <span id="vg-shot-label">Calibre N°07</span>
+        </div>
+        <button type="button" class="vg-pill-btn" id="vg-toggle-explode" aria-pressed="false">
+          Open Movement View
+        </button>
+      </div>
+    </div>
+
+    <!-- Fixed 3D Stage with Instant-LCP Studio Fallback Poster Underneath -->
+    <div class="vg-stage" aria-hidden="true">
+      <img
+        id="vg-poster"
+        class="vg-poster"
+        src="/images/valois-poster.jpg"
+        alt=""
+        fetchpriority="high"
+      />
+      <canvas id="vg-canvas" class="vg-canvas"></canvas>
+      <div class="vg-stage-vignette"></div>
+    </div>
+
+    <main id="top" class="vg-main">
+      <!-- Opening Presentation -->
+      <section class="vg-act vg-act-left" data-act="hero">
+        <div class="vg-panel">
+          <p class="vg-eyebrow">Geneva Manufacture · Numbered Edition of 75</p>
+          <h1 class="vg-h1"><em>Calibre</em> N°07</h1>
+          <p class="vg-lead">
+            Hand-finished Grade 5 titanium and brushed 18k champagne gold shaped to 8.4 millimeters,
+            housing our openworked manual-wind Calibre V-07 chronograph movement.
+          </p>
+          <div class="vg-hero-actions">
+            <a href="#allocation" class="vg-btn-gold">Request Private Dossier</a>
+            <a href="#calibre" class="vg-btn-ghost">Explore the Movement</a>
+          </div>
+          <p class="vg-drag-cue">Scroll to explore the timepiece, or drag gently to angle the case.</p>
+        </div>
+      </section>
+
+      <!-- Case Profile & Architecture -->
+      <section id="architecture" class="vg-act vg-act-right" data-act="profile">
+        <div class="vg-panel">
+          <p class="vg-eyebrow">Architecture of the Case</p>
+          <h2 class="vg-h2">Tapered to vanish beneath a cuff.</h2>
+          <p class="vg-copy">
+            Turned from a single billet of satin-brushed Grade 5 titanium, the stepped midcase holds
+            an 8.4-millimeter profile framed by downturned faceted lugs, an 18-flute gold winding
+            crown, twin chamfered pushers, and a hand-stitched calfskin strap.
+          </p>
+          <dl class="vg-facts">
+            <div><dt>Case Dimensions</dt><dd>39.5 mm × 8.4 mm Grade 5 Titanium</dd></div>
+            <div><dt>Crystal &amp; Resistance</dt><dd>Domed Box Sapphire · 50 Meters</dd></div>
+            <div><dt>Crown &amp; Strap</dt><dd>18k Champagne Gold · Stitched Calfskin</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Manufacture Calibre V-07 -->
+      <section id="calibre" class="vg-act vg-act-left vg-act-tall" data-act="exploded">
+        <div class="vg-panel">
+          <p class="vg-eyebrow">Manufacture Calibre V-07</p>
+          <h2 class="vg-h2">Five-wheel gear train in openworked relief.</h2>
+          <p class="vg-copy">
+            Separating the domed sapphire crystal, diamond-cut Dauphine hands, and sunburst obsidian
+            dial opens the entire Calibre V-07 architecture: tiered Côtes de Genève bridges,
+            interlocking brass wheels, thermally blued screws, and 33 hand-set synthetic rubies.
+          </p>
+          <ul class="vg-layers">
+            <li><strong>Exhibition Caseback</strong> — Anti-reflective sapphire opening onto the mainplate</li>
+            <li><strong>Five-Wheel Gear Train</strong> — Beveled rhodium bridges, blued steel fasteners &amp; ruby pivots</li>
+            <li><strong>Sunburst Dial &amp; Hands</strong> — Applied 18k baton indices and faceted Dauphine pointers</li>
+            <li><strong>Stepped Champagne Bezel</strong> — Box-domed crystal seated flush into satin titanium</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- The Regulating Organ -->
+      <section id="escapement" class="vg-act vg-act-left" data-act="macro">
+        <div class="vg-panel">
+          <p class="vg-eyebrow">The Regulating Organ</p>
+          <h2 class="vg-h2">28,800 vibrations per hour, held in poise.</h2>
+          <p class="vg-copy">
+            Beneath the openworked balance cock, a free-sprung weighted gold balance wheel oscillates
+            around a hand-formed concentric spiral hairspring pivoted in a crimson ruby shock
+            bearing, maintaining 72 hours of chronometric power reserve.
+          </p>
+          <dl class="vg-facts">
+            <div><dt>Frequency</dt><dd>4 Hz (28,800 vph)</dd></div>
+            <div><dt>Power Reserve</dt><dd>72 Hours</dd></div>
+            <div><dt>Jewelling</dt><dd>33 Synthetic Rubies</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Private Salon Allocation -->
+      <section id="allocation" class="vg-act vg-act-right vg-act-final" data-act="allocation">
+        <div class="vg-panel vg-form-panel">
+          <p class="vg-eyebrow">Private Allocation</p>
+          <h2 class="vg-h2">Arrange a salon viewing.</h2>
+          <p class="vg-copy">
+            Delivered personally through our Geneva, Tokyo, and New York salons. Illustrative
+            concept reference CHF 42,800 (fictional maison demonstration; no reservation is placed).
+          </p>
+
+          <form id="vg-inquiry-form" class="vg-form">
+            <label>
+              <span>Full Name</span>
+              <input type="text" required placeholder="Elena Vance" />
+            </label>
+            <label>
+              <span>Email Address</span>
+              <input type="email" required placeholder="collector@example.ch" />
+            </label>
+            <label>
+              <span>Preferred Salon</span>
+              <select>
+                <option>Geneva — Rue du Rhône</option>
+                <option>Tokyo — Ginza</option>
+                <option>New York — Madison Avenue</option>
+              </select>
+            </label>
+            <button type="submit" class="vg-btn-gold vg-btn-full">Request Private Dossier</button>
+            <p id="vg-form-done" class="vg-form-done" hidden>
+              Thank you — your private salon request has been recorded for this concept preview.
+            </p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/watch/watch.js"></script>
+  </body>
+</html>

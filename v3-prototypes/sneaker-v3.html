@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VELOX 01 Carbon — Road Marathon Racer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#buy">Skip directly to purchasing</a>
+    <div class="sr-only" aria-live="polite" id="v3-live"></div>
+
+    <header class="vx-header">
+      <div class="vx-head-left">
+        <a href="./index.html" class="vx-back">← All V3 Builds</a>
+        <span class="vx-brand">VELOX</span>
+      </div>
+      <nav class="vx-nav" aria-label="Product sections">
+        <a href="#buy">Shop</a>
+        <a href="#craft">Material Loupe</a>
+        <a href="#stride">Stride Geometry</a>
+        <a href="#details">Fit &amp; Specs</a>
+      </nav>
+      <div class="vx-head-right">
+        <a href="#buy" class="vx-jump-buy">Buy Now</a>
+        <button
+          type="button"
+          class="vx-bag-btn"
+          id="v3-open-bag"
+          aria-expanded="false"
+          aria-controls="v3-bag-drawer"
+        >
+          Bag (<span id="v3-bag-count">0</span>)
+        </button>
+      </div>
+    </header>
+
+    <main id="vx-main">
+      <!-- SCENE 01: Immediate Commercial Hero Stage + Studio Colorway Plates -->
+      <section id="buy" class="vx-hero">
+        <div class="vx-hero-grid">
+          <div class="vx-stage-col">
+            <div class="vx-photo-frame" id="v3-hero-frame">
+              <img
+                id="v3-img-current"
+                class="vx-photo-layer"
+                src="/images/chalk-crimson.jpg"
+                alt="VELOX 01 Carbon marathon shoe in Chalk Crimson on a light studio floor"
+                fetchpriority="high"
+              />
+              <img
+                id="v3-img-next"
+                class="vx-photo-layer vx-photo-next"
+                src=""
+                alt=""
+                aria-hidden="true"
+              />
+              <div class="vx-light-sweep" id="v3-light-sweep" aria-hidden="true"></div>
+            </div>
+            <div class="vx-photo-caption">
+              <span id="v3-sku">Style VX-01-CHK · 188g (Men's US 9)</span>
+              <span>Concept studio photography · 85mm lateral profile</span>
+            </div>
+          </div>
+
+          <div class="vx-buy-col">
+            <p class="vx-kicker">Road Marathon Racer</p>
+            <h1 class="vx-title">VELOX 01 CARBON</h1>
+            <div class="vx-price-row">
+              <strong class="vx-price" id="v3-price">$265</strong>
+              <span class="vx-stock" id="v3-stock">In stock — ships in 1–2 business days</span>
+            </div>
+
+            <p class="vx-lead">
+              Single-layer monofilament mesh tuned over dual-density nitrogen Pebax foam and a
+              spooned full-length woven carbon plate built for crisp cadence from 10K through 42.2K.
+            </p>
+
+            <!-- Single-source-of-truth colorway selector -->
+            <div class="vx-group">
+              <div class="vx-group-head">
+                <span>Colorway</span>
+                <strong id="v3-cw-label">Chalk Crimson</strong>
+              </div>
+              <div class="vx-swatches" role="radiogroup" aria-label="Colorway" id="v3-swatches"></div>
+            </div>
+
+            <!-- Size grid with genuine sold-out + restock alert path -->
+            <div class="vx-group">
+              <div class="vx-group-head">
+                <span>Select Size (US)</span>
+                <button type="button" class="vx-link-btn" id="v3-open-guide">Size Guide</button>
+              </div>
+              <div class="vx-sizes" role="radiogroup" aria-label="US shoe size" id="v3-sizes"></div>
+            </div>
+
+            <div class="vx-notify" id="v3-notify-box" hidden>
+              <p>
+                <strong>US <span id="v3-notify-size"></span></strong> is temporarily sold out in
+                <span id="v3-notify-cw"></span>.
+              </p>
+              <form id="v3-notify-form" class="vx-notify-form">
+                <input
+                  type="email"
+                  required
+                  placeholder="Email for restock notice"
+                  aria-label="Email for restock alert"
+                />
+                <button type="submit">Notify Me</button>
+              </form>
+              <p id="v3-notify-done" class="vx-notify-done" hidden>Restock alert saved (sample demo).</p>
+            </div>
+
+            <button type="button" class="vx-add-btn" id="v3-add-primary">Add to Bag — $265</button>
+
+            <ul class="vx-trust">
+              <li>Complimentary insured shipping on orders over $150</li>
+              <li>30-day wear-test returns &amp; free size exchanges</li>
+              <li>Guest express checkout · Apple Pay, Shop Pay &amp; major cards</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 02: Continuous Curtain Transition into 105mm Macro Photography + Optical Loupe -->
+      <section id="craft" class="vx-macro-section">
+        <div class="vx-macro-head">
+          <div>
+            <p class="vx-kicker vx-kicker-light">Three-Layer Construction</p>
+            <h2 class="vx-h2">Inspect every filament, foam cell, and carbon weave.</h2>
+          </div>
+          <p class="vx-macro-sub">
+            Move across the macro plate, tap or drag on touch screens, or use arrow keys when
+            focused to examine the upper weave, midsole sidewall, and carbon cutout at 2.4×.
+          </p>
+        </div>
+
+        <!-- Transparent Colorway Reference Bridge (Resolves colorway-vs-macro discrepancy honestly) -->
+        <div class="vx-macro-context" id="v3-macro-context">
+          <div class="vx-mc-active">
+            <img id="v3-macro-cw-thumb" src="/images/chalk-crimson.jpg" alt="" />
+            <div>
+              <span class="vx-mc-kicker">Active Selection</span>
+              <strong id="v3-macro-cw-name">Chalk Crimson · $265</strong>
+            </div>
+          </div>
+          <p class="vx-mc-note" id="v3-macro-cw-note">
+            105mm studio macro shown in Chalk Crimson — matching your selected colorway.
+          </p>
+        </div>
+
+        <div
+          class="vx-loupe-stage"
+          id="v3-loupe-stage"
+          tabindex="0"
+          role="application"
+          aria-label="2.4x interactive material loupe. Use arrow keys, drag, or select numbered buttons to inspect upper knit, T800 carbon plate, and Pebax foam."
+        >
+          <img
+            src="/images/velox-macro.jpg"
+            alt="105mm macro photograph of VELOX 01 monofilament mesh upper, bone-white Pebax midsole foam, and exposed woven crimson carbon plate"
+            class="vx-macro-img"
+            id="v3-macro-img"
+          />
+          <div class="vx-loupe-lens" id="v3-loupe-lens" aria-hidden="true">
+            <div class="vx-loupe-cross"></div>
+            <span class="vx-loupe-tag" id="v3-loupe-tag">2.4× · CARBON PLATE</span>
+          </div>
+
+          <!-- Accessible Material Pins (Also work on mobile & keyboard without needing hover) -->
+          <button
+            type="button"
+            class="vx-pin"
+            style="left: 58%; top: 26%;"
+            data-spot="upper"
+            data-x="58"
+            data-y="26"
+            aria-label="Inspect Monofilament Mesh Upper"
+          >
+            <span>1</span>
+          </button>
+          <button
+            type="button"
+            class="vx-pin is-active"
+            style="left: 44%; top: 58%;"
+            data-spot="carbon"
+            data-x="44"
+            data-y="58"
+            aria-label="Inspect Exposed T800 Carbon Plate"
+          >
+            <span>2</span>
+          </button>
+          <button
+            type="button"
+            class="vx-pin"
+            style="left: 24%; top: 68%;"
+            data-spot="foam"
+            data-x="24"
+            data-y="68"
+            aria-label="Inspect Dual-Density Pebax Midsole"
+          >
+            <span>3</span>
+          </button>
+        </div>
+
+        <div class="vx-macro-cards" role="tablist" aria-label="Material callouts">
+          <button type="button" class="vx-mcard" data-spot-card="upper" role="tab" aria-selected="false">
+            <span class="vx-mcard-num">01</span>
+            <strong>Monofilament Ripstop Upper</strong>
+            <p>Open-grid translucent weave vents heat rapidly while locking the midfoot without stretch.</p>
+          </button>
+          <button type="button" class="vx-mcard is-active" data-spot-card="carbon" role="tab" aria-selected="true">
+            <span class="vx-mcard-num">02</span>
+            <strong>Exposed T800 Woven Carbon</strong>
+            <p>Full-length spooned composite plate stiffens forefoot leverage during late-race fatigue.</p>
+          </button>
+          <button type="button" class="vx-mcard" data-spot-card="foam" role="tab" aria-selected="false">
+            <span class="vx-mcard-num">03</span>
+            <strong>Nitrogen-Infused Pebax Foam</strong>
+            <p>Dual-density supercritical sidewalls cradle impact smoothly without muting ground feel.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCENE 03: Physically Grounded Stride-Phase Geometry Cross-Section (Stationary Road Datum) -->
+      <section id="stride" class="vx-stride-section">
+        <div class="vx-stride-grid">
+          <div class="vx-stride-copy">
+            <p class="vx-kicker">Stride Phase Geometry</p>
+            <h2 class="vx-h2">Fixed ground contact. Progressive forefoot roll.</h2>
+            <p class="vx-body">
+              Scroll through the stride cycle—or drag the phase slider directly—to follow how heel
+              compression transfers load into the spooned carbon arch before rolling off the forefoot
+              rocker. Ground surface remains fixed while local foam zones deflect under load.
+            </p>
+
+            <div class="vx-phase-pills" role="group" aria-label="Jump to stride phase">
+              <button type="button" class="vx-phase-btn is-active" data-phase="12">Touchdown</button>
+              <button type="button" class="vx-phase-btn" data-phase="54">Mid-Stance</button>
+              <button type="button" class="vx-phase-btn" data-phase="92">Toe-Off</button>
+            </div>
+
+            <div class="vx-slider-block">
+              <div class="vx-slider-head">
+                <label for="v3-stride-slider">Stride Cycle Progress</label>
+                <strong id="v3-phase-name">Heel Touchdown</strong>
+              </div>
+              <input id="v3-stride-slider" type="range" min="0" max="100" value="12" />
+              <div class="vx-slider-ticks">
+                <span>0% Contact</span><span>50% Peak Load</span><span>100% Release</span>
+              </div>
+            </div>
+
+            <p class="vx-honest-note">
+              Illustrative cross-section diagram of midsole rocker and plate geometry in your active
+              <strong id="v3-stride-cw">Chalk Crimson</strong> finish (non-FEA concept visualization).
+            </p>
+          </div>
+
+          <!-- Precision Cross-Section Canvas: Asphalt datum stays 100% horizontal & locked -->
+          <div class="vx-cutaway-stage">
+            <div class="vx-cutaway-head">
+              <div class="vx-cutaway-bridge">
+                <img id="v3-cut-thumb" src="/images/chalk-crimson.jpg" alt="" />
+                <div>
+                  <span id="v3-cut-label">PHASE 01 · HEEL BEVEL CONTACT</span>
+                  <strong id="v3-cut-cw-dot">Chalk Crimson · Cutaway Profile</strong>
+                </div>
+              </div>
+              <span class="vx-cut-badge">Locked Road Datum</span>
+            </div>
+            <svg
+              id="v3-cutaway-svg"
+              viewBox="0 0 680 356"
+              class="vx-cutaway-svg"
+              role="img"
+              aria-label="Grounded cross-section schematic showing midsole foam compression and carbon plate flex over a fixed road surface"
+            >
+              <defs>
+                <linearGradient id="vxUpperGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#ece8df" />
+                </linearGradient>
+                <linearGradient id="vxFoamUpper" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#faf8f3" />
+                  <stop offset="100%" stop-color="#ebe5d9" />
+                </linearGradient>
+                <linearGradient id="vxFoamCore" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f0eae0" />
+                  <stop offset="100%" stop-color="#dcd4c6" />
+                </linearGradient>
+                <linearGradient id="vxPressureGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="rgba(196,49,39,0)" />
+                  <stop offset="50%" stop-color="var(--accent)" />
+                  <stop offset="100%" stop-color="rgba(196,49,39,0)" />
+                </linearGradient>
+                <pattern id="vxKnitPattern" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+                  <path d="M 0 4 L 8 4 M 4 0 L 4 8" stroke="rgba(28,29,32,0.09)" stroke-width="0.9" />
+                </pattern>
+                <pattern id="vxFoamCells" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="1.1" fill="rgba(28,29,32,0.06)" />
+                  <circle cx="8" cy="7.5" r="0.9" fill="rgba(28,29,32,0.05)" />
+                </pattern>
+                <pattern id="vxAsphalt" width="16" height="10" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="0.8" fill="rgba(24,25,28,0.16)" />
+                  <circle cx="11" cy="7" r="0.9" fill="rgba(24,25,28,0.12)" />
+                  <circle cx="14" cy="2" r="0.6" fill="rgba(24,25,28,0.14)" />
+                </pattern>
+              </defs>
+
+              <!-- Subtle Architectural Reference Grid (Stationary) -->
+              <g stroke="rgba(18,19,21,0.06)" stroke-width="1">
+                <line x1="36" y1="86" x2="644" y2="86" stroke-dasharray="4 6" />
+                <line x1="36" y1="154" x2="644" y2="154" stroke-dasharray="4 6" />
+                <line x1="36" y1="224" x2="644" y2="224" stroke-dasharray="4 6" />
+              </g>
+
+              <!-- Dynamic Ground Contact Shadow Strictly Clamped to Stationary Asphalt Plane -->
+              <ellipse id="v3-ground-shadow" cx="245" cy="281" rx="110" ry="6" fill="rgba(18,19,22,0.18)" />
+
+              <!-- Layered Anatomical Shoe Cutaway Rig -->
+              <g id="v3-sole-rig">
+                <!-- Upper Monofilament Shell + Knit Texture Overlay -->
+                <path
+                  id="v3-upper-path"
+                  d="M 142 184 C 154 134, 186 106, 224 108 C 248 110, 266 130, 294 146 C 355 174, 450 186, 542 200 C 566 204, 570 226, 550 232 L 146 232 C 132 224, 132 202, 142 184 Z"
+                  fill="url(#vxUpperGrad)"
+                  stroke="#1c1d20"
+                  stroke-width="2"
+                />
+                <path
+                  id="v3-upper-knit"
+                  d="M 142 184 C 154 134, 186 106, 224 108 C 248 110, 266 130, 294 146 C 355 174, 450 186, 542 200 C 566 204, 570 226, 550 232 L 146 232 C 132 224, 132 202, 142 184 Z"
+                  fill="url(#vxKnitPattern)"
+                  pointer-events="none"
+                />
+                <!-- Internal Heel Counter Cup -->
+                <path
+                  id="v3-heel-cup"
+                  d="M 142 184 C 148 156, 164 136, 184 132 C 188 164, 182 204, 168 228 L 146 228 C 134 220, 134 202, 142 184 Z"
+                  fill="rgba(28,29,32,0.11)"
+                />
+                <!-- Dual-Density Pebax Midsole Cross-Section + Foam Cell Texture -->
+                <path
+                  id="v3-foam-path"
+                  d="M 136 226 C 230 228, 390 232, 552 224 C 576 224, 588 244, 568 258 C 520 274, 430 278, 320 278 L 164 278 C 136 278, 120 252, 136 226 Z"
+                  fill="url(#vxFoamUpper)"
+                  stroke="#1c1d20"
+                  stroke-width="2"
+                />
+                <path
+                  id="v3-foam-cells-path"
+                  d="M 136 226 C 230 228, 390 232, 552 224 C 576 224, 588 244, 568 258 C 520 274, 430 278, 320 278 L 164 278 C 136 278, 120 252, 136 226 Z"
+                  fill="url(#vxFoamCells)"
+                  pointer-events="none"
+                />
+                <!-- Midsole Sculpted Sidewall Crease -->
+                <path
+                  id="v3-foam-seam"
+                  d="M 144 246 C 246 248, 376 254, 554 242"
+                  fill="none"
+                  stroke="rgba(28,29,32,0.22)"
+                  stroke-width="1.3"
+                  stroke-dasharray="5 4"
+                />
+                <!-- Spooned Full-Length Woven Carbon Plate (Outer + Specular Highlight) -->
+                <path
+                  id="v3-carbon-path"
+                  d="M 152 252 C 250 256, 365 266, 468 260 C 516 257, 548 247, 562 240"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="7.5"
+                  stroke-linecap="round"
+                />
+                <path
+                  id="v3-carbon-weave"
+                  d="M 152 252 C 250 256, 365 266, 468 260 C 516 257, 548 247, 562 240"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.45)"
+                  stroke-width="2"
+                  stroke-dasharray="5 6"
+                  stroke-linecap="round"
+                />
+                <!-- Segmented Outsole Rubber Tread -->
+                <path
+                  id="v3-tread-path"
+                  d="M 164 278 L 320 278 C 428 278, 514 274, 564 259"
+                  fill="none"
+                  stroke="#1b1c1f"
+                  stroke-width="5.5"
+                  stroke-linecap="round"
+                />
+                <!-- Ground Reaction & Load Vector -->
+                <g id="v3-force-vector" stroke="var(--accent)" stroke-width="2.2" fill="none">
+                  <line id="v3-force-line" x1="210" y1="138" x2="210" y2="212" />
+                  <polyline id="v3-force-tip" points="203,204 210,213 217,204" />
+                </g>
+              </g>
+
+              <!-- Compact Legend Strip Inside Schematic -->
+              <g font-size="10.5" fill="#5b5954" font-weight="600">
+                <circle cx="48" cy="42" r="4.5" fill="#ebe5d9" stroke="#1c1d20" stroke-width="1" />
+                <text x="60" y="45.5">DUAL-DENSITY PEBAX FOAM</text>
+                <circle cx="240" cy="42" r="4.5" fill="var(--accent)" />
+                <text x="252" y="45.5">FULL-LENGTH T800 CARBON PLATE</text>
+                <circle cx="468" cy="42" r="4.5" fill="#1b1c1f" />
+                <text x="480" y="45.5">RUBBER OUTSOLE</text>
+              </g>
+
+              <!-- 100% LOCKED STATIONARY ROAD DATUM (Never rotates, never lifts) -->
+              <g id="v3-road-datum">
+                <rect x="30" y="280" width="620" height="58" fill="#eae7df" />
+                <rect x="30" y="280" width="620" height="58" fill="url(#vxAsphalt)" />
+                <line x1="30" y1="280" x2="650" y2="280" stroke="#18191c" stroke-width="2.5" />
+                <!-- Contact Pressure Band Strictly Inside Fixed Road Surface -->
+                <rect
+                  id="v3-contact-band"
+                  x="150"
+                  y="278"
+                  width="120"
+                  height="6"
+                  rx="3"
+                  fill="url(#vxPressureGrad)"
+                  opacity="0.92"
+                />
+                <text x="42" y="314" font-size="11" fill="#54534e" letter-spacing="1.1">
+                  FIXED ROAD SURFACE DATUM · Y = 0.0 MM
+                </text>
+              </g>
+            </svg>
+
+            <dl class="vx-cutaway-metrics">
+              <div><dt>Contact Zone</dt><dd id="v3-m-zone">Lateral Heel Bevel</dd></div>
+              <div><dt>Foam Compression</dt><dd id="v3-m-comp">Initial Cushioning</dd></div>
+              <div><dt>Carbon Plate State</dt><dd id="v3-m-plate">Loading Transition</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 04: Honest Race-Morning Specifications & Direct Finish -->
+      <section id="details" class="vx-details">
+        <div class="vx-details-grid">
+          <div>
+            <p class="vx-kicker">Fit &amp; Race Notes</p>
+            <h2 class="vx-h2">Built for race morning, honest about trade-offs.</h2>
+            <p class="vx-body">
+              VELOX 01 prioritizes featherweight breathability and forefoot snap over plush daily
+              trainer padding. Expect crisp responsiveness tailored for tempo blocks, half marathons,
+              and 42.2K race efforts.
+            </p>
+            <div class="vx-finish-card">
+              <img id="v3-finish-thumb" src="/images/chalk-crimson.jpg" alt="" />
+              <div>
+                <strong id="v3-finish-title">VELOX 01 · Chalk Crimson</strong>
+                <span id="v3-finish-meta">US 10 · $265 · Ships in 1–2 days</span>
+              </div>
+              <button type="button" class="vx-add-btn vx-add-sm" id="v3-add-finish">Add to Bag</button>
+            </div>
+          </div>
+
+          <dl class="vx-spec-rows">
+            <div><dt>Weight</dt><dd>188g (Men's US 9) · 162g (Women's US 7)</dd></div>
+            <div><dt>Stack Height</dt><dd>39.5 mm heel / 31.5 mm forefoot (8 mm drop)</dd></div>
+            <div><dt>Midsole</dt><dd>Nitrogen-infused dual-density Pebax foam</dd></div>
+            <div><dt>Propulsion Plate</dt><dd>Full-length spooned woven T800 carbon composite</dd></div>
+            <div><dt>Fit Guidance</dt><dd>True to standard running size; half-size up for marathon toe splay</dd></div>
+            <div><dt>Care &amp; Support</dt><dd>Cold hand-wipe only · concierge@velox-example.com</dd></div>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <!-- Synchronized Sticky Purchase Bar -->
+    <div class="vx-sticky" id="v3-sticky" aria-hidden="true">
+      <div class="vx-sticky-left">
+        <img id="v3-sticky-thumb" src="/images/chalk-crimson.jpg" alt="" />
+        <div>
+          <strong>VELOX 01 Carbon</strong>
+          <div class="vx-sticky-sub" id="v3-sticky-sub">Chalk Crimson · US 10</div>
+        </div>
+      </div>
+      <div class="vx-sticky-right">
+        <strong id="v3-sticky-price">$265</strong>
+        <button type="button" class="vx-add-btn vx-add-sm" id="v3-sticky-add">Add to Bag</button>
+      </div>
+    </div>
+
+    <!-- Size Guide Modal -->
+    <div class="vx-modal-bg" id="v3-guide-bg" hidden role="dialog" aria-modal="true" aria-labelledby="v3-guide-title">
+      <div class="vx-modal">
+        <div class="vx-modal-head">
+          <h2 id="v3-guide-title">VELOX 01 Size Guide</h2>
+          <button type="button" class="vx-close" id="v3-guide-close">Close</button>
+        </div>
+        <p class="vx-guide-note">
+          Fits true to standard running size. Between half sizes, size up for marathon toe room.
+        </p>
+        <table class="vx-size-table">
+          <thead><tr><th>US</th><th>UK</th><th>EU</th><th>Foot Length (cm)</th></tr></thead>
+          <tbody>
+            <tr><td>8</td><td>7</td><td>41</td><td>26.0</td></tr>
+            <tr><td>9</td><td>8</td><td>42.5</td><td>27.0</td></tr>
+            <tr><td>10</td><td>9</td><td>44</td><td>28.0</td></tr>
+            <tr><td>11</td><td>10</td><td>45</td><td>29.0</td></tr>
+            <tr><td>11.5</td><td>10.5</td><td>45.5</td><td>29.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Synchronized Slide-Over Shopping Bag Drawer -->
+    <div class="vx-drawer-bg" id="v3-bag-bg" hidden>
+      <aside
+        id="v3-bag-drawer"
+        class="vx-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="v3-bag-title"
+      >
+        <div class="vx-modal-head">
+          <h2 id="v3-bag-title">Shopping Bag</h2>
+          <button type="button" class="vx-close" id="v3-close-bag">Close</button>
+        </div>
+        <div class="vx-bag-body" id="v3-bag-body"></div>
+        <div class="vx-bag-foot">
+          <div class="vx-bag-row"><span>Shipping</span><span id="v3-bag-ship">Complimentary</span></div>
+          <div class="vx-bag-row vx-bag-total"><span>Subtotal</span><strong id="v3-bag-total">$0</strong></div>
+          <button type="button" class="vx-add-btn" id="v3-checkout">Guest Express Checkout →</button>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/sneaker/sneaker.js"></script>
+  </body>
+</html>

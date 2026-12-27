@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KINETIC SOUND // 26 — Electronic Arts &amp; Sound Festival</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="sr-only" aria-live="polite" id="fest-live"></div>
+
+    <header class="fs-header">
+      <a href="./index.html" class="fs-pill mono">← SCENARIOS</a>
+      <div class="fs-brand">KINETIC SOUND // 26</div>
+      <div class="fs-header-right">
+        <span class="fs-date mono">OCT 16–18 · SHIBUYA WAREHOUSE</span>
+        <a href="#passes" class="fs-btn-black">GET PASSES</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero Block: Bold Neo-Brutalist Grid -->
+      <section class="fs-hero">
+        <div class="fs-hero-left">
+          <div class="fs-sticker mono">72 HOURS · 4 STAGES · LIVE HARDWARE ONLY</div>
+          <h1 class="fs-h1">SOUND<br />YOU CAN<br /><span class="fs-highlight">TOUCH.</span></h1>
+          <p class="fs-lead">
+            Three nights of modular synthesis, audiovisual installations, and kinetic architecture in
+            an abandoned Tokyo print foundry.
+          </p>
+          <div class="fs-cta-row">
+            <a href="#soundcheck" class="fs-btn-primary">PLAY LIVE SOUNDCHECK ♪</a>
+            <a href="#lineup" class="fs-btn-secondary">EXPLORE SCHEDULE ↓</a>
+          </div>
+        </div>
+
+        <div class="fs-hero-right">
+          <div class="fs-poster-card">
+            <div class="fs-poster-top mono">
+              <span>EDITION 04</span>
+              <span>35.6580° N</span>
+            </div>
+            <div class="fs-poster-glyph" aria-hidden="true">26</div>
+            <div class="fs-poster-stats mono">
+              <div><strong>38</strong><span>LIVE ACTS</span></div>
+              <div><strong>04</strong><span>ROOMS</span></div>
+              <div><strong>120dB</strong><span>QUAD ARRAY</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scroll-Driven Opposite-Direction Kinetic Typography Marquees (Pattern 21) -->
+      <section class="fs-marquee-band" aria-label="Featured headliners">
+        <div class="fs-marquee-row" data-marquee-dir="-1">
+          <span>MODULAR TELEMETRY</span><span class="dot">✦</span>
+          <span>KIRA TANAKA (LIVE)</span><span class="dot">✦</span>
+          <span>SUB-BASS FOUNDRY</span><span class="dot">✦</span>
+          <span>POLYMORPH COLLECTIVE</span><span class="dot">✦</span>
+          <span>MODULAR TELEMETRY</span><span class="dot">✦</span>
+          <span>KIRA TANAKA (LIVE)</span>
+        </div>
+        <div class="fs-marquee-row fs-marquee-row--alt" data-marquee-dir="1" aria-hidden="true">
+          <span>OCT 16–18 TOKYO</span><span class="dot">■</span>
+          <span>ANALOG AV STAGE</span><span class="dot">■</span>
+          <span>SHIBUYA PRINTWORKS</span><span class="dot">■</span>
+          <span>ZERO PRE-RECORDED SETS</span><span class="dot">■</span>
+          <span>OCT 16–18 TOKYO</span><span class="dot">■</span>
+          <span>ANALOG AV STAGE</span>
+        </div>
+      </section>
+
+      <!-- Interactive Web Audio Stage Soundcheck Pads (Strictly Click-Triggered) -->
+      <section id="soundcheck" class="fs-section">
+        <div class="fs-sec-head">
+          <div>
+            <span class="fs-tag mono">01 // INTERACTIVE SOUNDCHECK</span>
+            <h2 class="fs-h2">AUDITION THE 4 ROOMS.</h2>
+          </div>
+          <p class="fs-note">
+            Tap any tactile pad (or press keys <code>1</code>–<code>4</code>) to trigger real-time
+            browser Web Audio synthesis tuned to each room's sonic signature.
+          </p>
+        </div>
+
+        <div class="fs-pad-grid" id="synth-pads">
+          <button type="button" class="fs-pad fs-pad--yellow" data-pad="0">
+            <span class="mono fs-pad-key">[1] MAIN FOUNDRY</span>
+            <strong>SUB PULSE 55Hz</strong>
+            <span class="fs-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+          <button type="button" class="fs-pad fs-pad--cobalt" data-pad="1">
+            <span class="mono fs-pad-key">[2] CONCRETE VAULT</span>
+            <strong>ACID SAW 303</strong>
+            <span class="fs-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+          <button type="button" class="fs-pad fs-pad--coral" data-pad="2">
+            <span class="mono fs-pad-key">[3] GLASS ATRIUM</span>
+            <strong>FM BELL CHIME</strong>
+            <span class="fs-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+          <button type="button" class="fs-pad fs-pad--chalk" data-pad="3">
+            <span class="mono fs-pad-key">[4] ROOFTOP DECK</span>
+            <strong>WARM FIFTH PAD</strong>
+            <span class="fs-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Interactive Filterable Schedule Timetable -->
+      <section id="lineup" class="fs-section fs-section--tinted">
+        <div class="fs-sec-head">
+          <div>
+            <span class="fs-tag mono">02 // TIMETABLE</span>
+            <h2 class="fs-h2">LIVE LINEUP.</h2>
+          </div>
+          <div class="fs-day-tabs" role="group" aria-label="Filter schedule by day">
+            <button type="button" class="fs-day-btn" data-day="all" aria-pressed="true">ALL DAYS</button>
+            <button type="button" class="fs-day-btn" data-day="FRI" aria-pressed="false">FRI 16</button>
+            <button type="button" class="fs-day-btn" data-day="SAT" aria-pressed="false">SAT 17</button>
+            <button type="button" class="fs-day-btn" data-day="SUN" aria-pressed="false">SUN 18</button>
+          </div>
+        </div>
+
+        <div class="fs-schedule-list" id="schedule-list"></div>
+      </section>
+
+      <!-- Tactile Pass Builder -->
+      <section id="passes" class="fs-section">
+        <div class="fs-sec-head">
+          <div>
+            <span class="fs-tag mono">03 // WRISTBANDS</span>
+            <h2 class="fs-h2">CLAIM YOUR PASS.</h2>
+          </div>
+          <p class="fs-note">No hidden service fees. QR wristband issued instantaneously.</p>
+        </div>
+
+        <div class="fs-pass-grid">
+          <article class="fs-pass-card">
+            <div class="mono fs-pass-tier">TIER 01 // SINGLE NIGHT</div>
+            <h3>NIGHT ENTRY</h3>
+            <div class="fs-price mono">$65</div>
+            <p>Access to all 4 rooms for your chosen night plus modular synth workshop floor.</p>
+            <button type="button" class="fs-btn-secondary fs-claim" data-pass="Night Entry ($65)">SELECT PASS →</button>
+          </article>
+          <article class="fs-pass-card fs-pass-card--featured">
+            <div class="mono fs-pass-tier">TIER 02 // FULL FESTIVAL</div>
+            <h3>3-DAY WEEKEND</h3>
+            <div class="fs-price mono">$155</div>
+            <p>Unrestricted 72-hour wristband, rooftop dawn sessions, and limited screen-printed poster.</p>
+            <button type="button" class="fs-btn-black fs-claim" data-pass="3-Day Weekend ($155)">SELECT PASS →</button>
+          </article>
+          <article class="fs-pass-card">
+            <div class="mono fs-pass-tier">TIER 03 // STUDIO ACCESS</div>
+            <h3>CREATOR + LAB</h3>
+            <div class="fs-price mono">$240</div>
+            <p>Full 3-day pass plus hands-on Eurorack patching lab and artist soundcheck access.</p>
+            <button type="button" class="fs-btn-secondary fs-claim" data-pass="Creator + Lab ($240)">SELECT PASS →</button>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="fs-footer mono">
+      <span>KINETIC SOUND 26 // NEO-BRUTALIST + PLAYFUL INTERACTIVE (LEVEL 2–3)</span>
+      <a href="./index.html">← ALL SCENARIOS</a>
+    </footer>
+
+    <script type="module" src="/src/festival/festival.js"></script>
+  </body>
+</html>

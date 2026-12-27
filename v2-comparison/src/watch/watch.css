@@ -1,0 +1,133 @@
+/* ==========================================================================
+   VALOIS GENÈVE v2 — Unobstructed Optical Safe Zones & Pure Luxury Voice
+   Zero technical/WebGL labels. Watch & copy occupy opposing clear columns on
+   desktop and non-overlapping vertical rhythm on mobile.
+   ========================================================================== */
+:root {
+  --bg: #080706;
+  --surface: #13110f;
+  --ink: #f3ede2;
+  --muted: #a49b8e;
+  --gold: #c9aa7c;
+  --rule: rgba(243, 237, 226, 0.13);
+  --pad: clamp(1.5rem, 5.5vw, 5.5rem);
+  --ease: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  overflow-x: clip; -webkit-font-smoothing: antialiased;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 1.5px solid var(--gold); outline-offset: 3px; }
+
+.w2-header {
+  position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 40;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 1.35rem var(--pad);
+  background: linear-gradient(180deg, rgba(8, 7, 6, 0.92) 0%, rgba(8, 7, 6, 0) 100%);
+}
+.w2-maison { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; letter-spacing: 0.22em; }
+.w2-link { font-size: 0.82rem; color: var(--muted); }
+.w2-link:hover { color: var(--ink); }
+
+.w2-btn-outline {
+  padding: 0.58rem 1.1rem; border: 1px solid rgba(201, 170, 124, 0.45);
+  background: transparent; color: var(--gold); font-size: 0.82rem; cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.w2-btn-outline:hover, .w2-btn-outline[aria-pressed='true'] { background: var(--gold); color: #080706; }
+
+.w2-btn-gold {
+  display: inline-flex; justify-content: center; align-items: center;
+  padding: 0.88rem 1.55rem; border: none; background: var(--gold); color: #080706;
+  font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: opacity 0.25s ease;
+}
+.w2-btn-gold:hover { opacity: 0.9; }
+.w2-text-link { font-size: 0.88rem; color: var(--muted); }
+.w2-text-link:hover { color: var(--ink); }
+
+/* Persistent Telephoto 3D Stage */
+.w2-stage-fixed {
+  position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden;
+}
+.w2-studio-vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 68% 50%, rgba(201, 170, 124, 0.1) 0%, rgba(8, 7, 6, 0) 58%);
+}
+#w2-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Strict Left/Right Optical Safe Zones — Copy Occupies <= 40% Width While Watch Owns Opposite 58% */
+.w2-main { position: relative; z-index: 10; }
+.w2-act {
+  min-height: 100svh;
+  padding: clamp(6rem, 11vh, 8rem) var(--pad) clamp(3.5rem, 7vh, 5rem);
+  display: flex; align-items: center;
+}
+.w2-act-1, .w2-act-3 { justify-content: flex-start; }
+.w2-act-2, .w2-act-4 { justify-content: flex-end; }
+.w2-act-3 { min-height: 125svh; }
+
+.w2-copy-left, .w2-copy-right { width: min(440px, 42vw); }
+
+.w2-kicker {
+  margin: 0 0 0.85rem; font-size: 0.82rem; letter-spacing: 0.08em;
+  color: var(--gold); font-weight: 500;
+}
+.w2-h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400;
+  font-size: clamp(3.4rem, 7.2vw, 6.4rem); line-height: 0.96; margin: 0 0 1.4rem;
+}
+.w2-h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400;
+  font-size: clamp(2.15rem, 4vw, 3.45rem); line-height: 1.06; margin: 0 0 1.2rem;
+}
+.w2-lead, .w2-body {
+  font-size: 0.96rem; line-height: 1.72; color: var(--muted); margin: 0 0 1.85rem;
+}
+.w2-actions { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; }
+
+.w2-specs {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem 1.75rem;
+  border-top: 1px solid var(--rule); padding-top: 1.35rem; margin: 0;
+}
+.w2-specs dt { font-size: 0.78rem; color: var(--muted); }
+.w2-specs dd { margin: 0.2rem 0 0; font-size: 1rem; font-variant-numeric: tabular-nums; }
+
+.w2-salon-card {
+  width: min(470px, 44vw);
+  background: rgba(19, 17, 15, 0.9); backdrop-filter: blur(8px);
+  border: 1px solid rgba(201, 170, 124, 0.24);
+  padding: clamp(1.75rem, 3.2vw, 2.5rem);
+}
+.w2-form { display: grid; gap: 1rem; }
+.w2-form label { display: grid; gap: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+.w2-form input, .w2-form select {
+  padding: 0.72rem 0.85rem; background: #0d0c0b; border: 1px solid var(--rule); color: var(--ink);
+}
+.w2-confirm { margin: 0.4rem 0 0; font-size: 0.86rem; color: var(--gold); }
+
+.w2-footer {
+  position: relative; z-index: 10;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  padding: 2rem var(--pad) 3rem; border-top: 1px solid var(--rule); background: var(--bg);
+  font-size: 0.82rem; color: var(--muted);
+}
+
+/* Independent Mobile Portrait Composition: Watch framed in top 46svh; copy docks below with readable scrim */
+@media (max-width: 920px) {
+  .w2-act { align-items: flex-end; justify-content: flex-start; min-height: 105svh; }
+  .w2-copy-left, .w2-copy-right, .w2-salon-card {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(8, 7, 6, 0.05) 0%, rgba(8, 7, 6, 0.92) 22%);
+    padding-top: 2rem;
+  }
+  .w2-salon-card { padding: 1.5rem; background: rgba(19, 17, 15, 0.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

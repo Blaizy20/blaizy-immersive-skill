@@ -1,0 +1,114 @@
+/**
+ * Creative Layout: Editorial Asymmetric 12-Column Monograph Grid
+ * - Breaks repetitive centered 3-card stacks with varied scale plates,
+ *   intentional empty breathing columns, hairline dividers, and clean mobile collapse.
+ * - Uses overflow-x: clip (never hidden) to preserve position: sticky everywhere.
+ */
+:root {
+  --surface-canvas: #f5f2eb;
+  --ink-primary: #141311;
+  --ink-muted: #57534e;
+  --border-hairline: color-mix(in oklch, var(--ink-primary) 14%, transparent);
+  --gutter: clamp(1rem, 2.2vw, 2rem);
+  --page-pad: clamp(1.25rem, 4.5vw, 4.5rem);
+}
+
+.editorial-page {
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
+  overflow-x: clip;
+}
+
+.editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gutter);
+  padding-inline: var(--page-pad);
+  padding-block: clamp(4rem, 10vh, 9rem);
+  align-items: start;
+}
+
+/* Asymmetric Hero Plate + Offset Editorial Statement */
+.editorial-lead-meta {
+  grid-column: 1 / span 3;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-hairline);
+  padding-top: 0.85rem;
+}
+
+.editorial-lead-headline {
+  grid-column: 4 / -1;
+  font-size: clamp(2.5rem, 6.2vw, 6.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+/* Staggered Visual Plates with Deliberate Negative Space */
+.plate-primary {
+  grid-column: 1 / span 7;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.plate-secondary {
+  grid-column: 9 / -1;
+  margin-top: clamp(3rem, 12vh, 10rem);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+}
+
+.plate-caption {
+  grid-column: 9 / -1;
+  max-width: 38ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.plate-primary img,
+.plate-secondary img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Sticky Split Chapter (requires overflow-x: clip on ancestors) */
+.editorial-sticky-media {
+  grid-column: 1 / span 6;
+  position: sticky;
+  top: clamp(2rem, 6vh, 5rem);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.editorial-scroll-chapters {
+  grid-column: 8 / -1;
+  display: grid;
+  gap: clamp(4rem, 12vh, 10rem);
+}
+
+/* Clean Mobile Collapse (< 768px) */
+@media (max-width: 767px) {
+  .editorial-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .editorial-lead-meta,
+  .editorial-lead-headline,
+  .plate-primary,
+  .plate-secondary,
+  .plate-caption,
+  .editorial-sticky-media,
+  .editorial-scroll-chapters {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    position: static;
+  }
+}

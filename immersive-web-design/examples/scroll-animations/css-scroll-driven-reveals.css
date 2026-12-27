@@ -1,0 +1,103 @@
+/**
+ * Patterns 03, 06, 22, 30: Zero-JS Native CSS Scroll-Driven Animations
+ * Baseline 2026 (Chrome 115+, Safari 26+, Firefox 159+).
+ *
+ * Progressive Enhancement Golden Rule (verified in eakbulut/dolly):
+ * NEVER set opacity: 0 or hidden clip-paths in base CSS rules!
+ * Keyframes inside @supports + prefers-reduced-motion: no-preference own the
+ * animated start state so unsupported browsers & reduced-motion users always see
+ * clean, fully visible content with zero JS overhead.
+ */
+
+/* Reading Progress Bar (anchored top of viewport) */
+.reading-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--accent-primary, currentColor);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  z-index: 50;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-progress {
+      animation: progress-grow linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes progress-grow {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+  }
+}
+
+/* View-Timeline Reveals, Image Clip-Path & Multi-Layer Parallax */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Soft Editorial Rise */
+    .sda-rise {
+      animation: sda-rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+
+    @keyframes sda-rise-in {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 28px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    /* Architectural Clip-Path Image Reveal */
+    .sda-mask-reveal {
+      animation: sda-clip-unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 38%;
+    }
+
+    @keyframes sda-clip-unveil {
+      from { clip-path: inset(14% 4% 14% 4% round 12px); }
+      to   { clip-path: inset(0% 0% 0% 0% round 0px); }
+    }
+
+    /* Multi-Layer Parallax Plate inside overflow: hidden wrapper */
+    .sda-parallax-frame {
+      overflow: hidden;
+    }
+
+    .sda-parallax-frame > img {
+      height: 120%;
+      width: 100%;
+      object-fit: cover;
+      animation: sda-parallax-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    @keyframes sda-parallax-drift {
+      from { transform: translate3d(0, -10%, 0); }
+      to   { transform: translate3d(0, 10%, 0); }
+    }
+
+    /* Seamless Expanding Section Seam */
+    .sda-seam-expand {
+      animation: sda-seam linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+
+    @keyframes sda-seam {
+      from { clip-path: inset(0% 4% 0% 4% round 28px); }
+      to   { clip-path: inset(0% 0% 0% 0% round 0px); }
+    }
+  }
+}

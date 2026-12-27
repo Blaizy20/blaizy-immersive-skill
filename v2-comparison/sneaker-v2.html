@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VELOX 01 Carbon — Road Marathon Racer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="sr-only" aria-live="polite" id="s2-live"></div>
+
+    <header class="s2-header">
+      <div class="s2-head-left">
+        <a href="./index.html" class="s2-back">← All v2 Tests</a>
+        <span class="s2-brand">VELOX</span>
+      </div>
+      <nav class="s2-nav" aria-label="Product sections">
+        <a href="#buy">Shop</a>
+        <a href="#compression">Energy Return</a>
+        <a href="#details">Materials &amp; Fit</a>
+      </nav>
+      <button type="button" class="s2-bag-trigger" id="s2-open-bag" aria-expanded="false" aria-controls="s2-bag-drawer">
+        Bag (<span id="s2-bag-count">0</span>)
+      </button>
+    </header>
+
+    <main id="s2-main">
+      <!-- ACT 01: Commercial-First Hero Stage (Instant Purchase Path + Studio Concept Photography) -->
+      <section id="buy" class="s2-hero" data-stage-root>
+        <div class="s2-hero-grid">
+          <!-- Studio Product Photography with Directional Clip-Path Colorway Wipe -->
+          <div class="s2-photo-col">
+            <div class="s2-photo-frame">
+              <img id="s2-img-current" class="s2-photo-layer" src="/images/chalk-crimson.jpg" alt="VELOX 01 Carbon running shoe in Chalk Crimson" fetchpriority="high" />
+              <img id="s2-img-next" class="s2-photo-layer s2-photo-next" src="" alt="" aria-hidden="true" />
+            </div>
+            <div class="s2-photo-foot">
+              <span id="s2-sku">Style VX-01-CHK · 188g (Men's US 9)</span>
+              <span>Concept studio photography</span>
+            </div>
+          </div>
+
+          <!-- Commercial Buy Column -->
+          <div class="s2-buy-col">
+            <p class="s2-category">Road Marathon Racer</p>
+            <h1 class="s2-title">VELOX 01 CARBON</h1>
+            <div class="s2-price-row">
+              <strong class="s2-price" id="s2-price">$265</strong>
+              <span class="s2-stock" id="s2-stock">In stock — ships in 1–2 business days</span>
+            </div>
+
+            <p class="s2-desc">
+              Monofilament mesh upper over supercritical foam and a full-length woven carbon
+              propulsion plate tuned for efficient marathon cadence.
+            </p>
+
+            <!-- Colorway Selector (Single Source of Truth driving ALL page sections) -->
+            <div class="s2-group">
+              <div class="s2-group-head">
+                <span>Colorway</span>
+                <strong id="s2-cw-label">Chalk Crimson</strong>
+              </div>
+              <div class="s2-swatches" role="radiogroup" aria-label="Colorway" id="s2-swatches"></div>
+            </div>
+
+            <!-- Size Selector with Sold-Out State & Size Guide Trigger -->
+            <div class="s2-group">
+              <div class="s2-group-head">
+                <span>Select Size (US)</span>
+                <button type="button" class="s2-text-btn" id="s2-open-guide">Size Guide</button>
+              </div>
+              <div class="s2-sizes" role="radiogroup" aria-label="US shoe size" id="s2-sizes"></div>
+            </div>
+
+            <!-- Unavailable Size Notify Fallback (Shown automatically when Sold Out size is clicked) -->
+            <div class="s2-notify-box" id="s2-notify-box" hidden>
+              <p><strong>US <span id="s2-notify-size"></span></strong> is temporarily sold out in <span id="s2-notify-cw"></span>.</p>
+              <form id="s2-notify-form" class="s2-notify-form">
+                <input type="email" required placeholder="Email for restock notice" aria-label="Email for restock notification" />
+                <button type="submit">Notify Me</button>
+              </form>
+              <p id="s2-notify-done" class="s2-notify-done" hidden>Restock alert registered (demo).</p>
+            </div>
+
+            <button type="button" class="s2-add-btn" id="s2-add-primary">Add to Bag — $265</button>
+
+            <!-- Discreet Commercial Trust & Policy Summary -->
+            <ul class="s2-trust-list">
+              <li>Complimentary insured shipping on orders over $150</li>
+              <li>30-day wear-test returns &amp; free size exchanges</li>
+              <li>Guest express checkout · Apple Pay, Shop Pay &amp; major cards</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 02: Subject-Derived Signature Interaction — Heel-Strike Compression & Rebound Lab
+           (Synchronized live to the user's currently selected colorway!) -->
+      <section id="compression" class="s2-comp-section">
+        <div class="s2-comp-grid">
+          <div class="s2-comp-copy">
+            <p class="s2-kicker">Propulsion Under Load</p>
+            <h2 class="s2-h2">Feel how the midsole compresses—and snaps back.</h2>
+            <p class="s2-body">
+              Rather than splitting the shoe into static diagrams, scrub or slide through a full
+              3.2G marathon footstrike to inspect midsole deflection and woven carbon recoil in your
+              selected <strong id="s2-comp-cw">Chalk Crimson</strong> colorway.
+            </p>
+
+            <div class="s2-slider-wrap">
+              <div class="s2-slider-head">
+                <label for="s2-load-slider">Footstrike Impact Load</label>
+                <strong id="s2-load-readout">0.0G — Unloaded</strong>
+              </div>
+              <input id="s2-load-slider" type="range" min="0" max="100" value="0" />
+              <div class="s2-phase-ticks">
+                <span>Touchdown</span><span>Mid-Stance Peak</span><span>Carbon Toe-Off</span>
+              </div>
+            </div>
+
+            <dl class="s2-comp-metrics">
+              <div><dt>Foam Deflection</dt><dd id="s2-m-deflect">0.0 mm</dd></div>
+              <div><dt>Carbon Flex</dt><dd id="s2-m-flex">0°</dd></div>
+              <div><dt>Phase</dt><dd id="s2-m-phase">Neutral Stance</dd></div>
+            </dl>
+          </div>
+
+          <div class="s2-comp-stage" id="s2-comp-stage">
+            <div class="s2-comp-shoe-wrap" id="s2-comp-rig">
+              <img id="s2-comp-img" src="/images/chalk-crimson.jpg" alt="Active colorway midsole compression simulation" />
+            </div>
+            <div class="s2-ground-plane">
+              <div class="s2-pressure-glow" id="s2-pressure-glow"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 03: Calm Editorial Specifications & Fit Details -->
+      <section id="details" class="s2-details">
+        <div class="s2-details-grid">
+          <div>
+            <h2 class="s2-h2">Built for race morning, honest about trade-offs.</h2>
+            <p class="s2-body">
+              VELOX 01 prioritizes featherweight breathability and forefoot snap over plush daily
+              trainer padding. Expect crisp responsiveness best suited for tempo runs and races from
+              10K through 42.2K.
+            </p>
+          </div>
+          <dl class="s2-spec-rows">
+            <div><dt>Weight</dt><dd>188g (US 9) · 162g (US 7)</dd></div>
+            <div><dt>Stack Height</dt><dd>39.5 mm heel / 31.5 mm forefoot (8 mm drop)</dd></div>
+            <div><dt>Midsole</dt><dd>Nitrogen-infused dual-density Pebax foam</dd></div>
+            <div><dt>Propulsion Plate</dt><dd>Full-length woven T800 carbon composite</dd></div>
+            <div><dt>Care &amp; Support</dt><dd>Hand-wipe cold water · concierge@velox-example.com</dd></div>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <!-- Synchronized Sticky Purchase Bar -->
+    <div class="s2-sticky" id="s2-sticky" aria-hidden="true">
+      <div class="s2-sticky-left">
+        <img id="s2-sticky-thumb" src="/images/chalk-crimson.jpg" alt="" />
+        <div>
+          <strong>VELOX 01 Carbon</strong>
+          <div class="s2-sticky-sub" id="s2-sticky-sub">Chalk Crimson · US 10</div>
+        </div>
+      </div>
+      <div class="s2-sticky-right">
+        <strong id="s2-sticky-price">$265</strong>
+        <button type="button" class="s2-add-btn s2-add-sm" id="s2-sticky-add">Add to Bag</button>
+      </div>
+    </div>
+
+    <!-- Size Guide Modal -->
+    <div class="s2-modal-bg" id="s2-guide-bg" hidden role="dialog" aria-modal="true" aria-labelledby="s2-guide-title">
+      <div class="s2-modal">
+        <div class="s2-modal-head">
+          <h2 id="s2-guide-title">VELOX 01 Size Guide</h2>
+          <button type="button" class="s2-close" id="s2-guide-close">Close</button>
+        </div>
+        <p class="s2-guide-note">Fits true to standard running size. Between half sizes, size up for marathon toe room.</p>
+        <table class="s2-size-table">
+          <thead><tr><th>US</th><th>UK</th><th>EU</th><th>Foot Length (cm)</th></tr></thead>
+          <tbody>
+            <tr><td>8</td><td>7</td><td>41</td><td>26.0</td></tr>
+            <tr><td>9</td><td>8</td><td>42.5</td><td>27.0</td></tr>
+            <tr><td>10</td><td>9</td><td>44</td><td>28.0</td></tr>
+            <tr><td>11</td><td>10</td><td>45</td><td>29.0</td></tr>
+            <tr><td>11.5</td><td>10.5</td><td>45.5</td><td>29.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Synchronized Slide-Over Shopping Bag Drawer -->
+    <div class="s2-drawer-bg" id="s2-bag-bg" hidden>
+      <aside id="s2-bag-drawer" class="s2-drawer" role="dialog" aria-modal="true" aria-labelledby="s2-bag-title">
+        <div class="s2-modal-head">
+          <h2 id="s2-bag-title">Shopping Bag</h2>
+          <button type="button" class="s2-close" id="s2-close-bag">Close</button>
+        </div>
+        <div class="s2-bag-body" id="s2-bag-body"></div>
+        <div class="s2-bag-foot">
+          <div class="s2-bag-row"><span>Shipping</span><span id="s2-bag-ship">Complimentary</span></div>
+          <div class="s2-bag-row s2-bag-total"><span>Subtotal</span><strong id="s2-bag-total">$0</strong></div>
+          <button type="button" class="s2-add-btn" id="s2-checkout">Guest Express Checkout →</button>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/sneaker/sneaker.js"></script>
+  </body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VALOIS GENÈVE — Calibre N°07 Chronographe (3D PBR)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="sr-only" aria-live="polite" id="watch-live"></div>
+
+    <header class="wt-header">
+      <a href="./index.html" class="wt-micro">← Scenarios</a>
+      <span class="wt-maison">VALOIS GENÈVE</span>
+      <a href="#act-4" class="wt-reserve-link wt-micro">Private Allocation</a>
+    </header>
+
+    <!-- Full-Viewport Studio-Lit PBR Three.js 3D Canvas Stage (Pattern 11 + 12 + 24) -->
+    <div class="wt-stage-fixed" aria-hidden="true">
+      <div class="wt-glow-halo"></div>
+      <canvas id="watch-webgl-canvas" tabindex="-1"></canvas>
+    </div>
+
+    <main class="wt-journey" id="watch-journey">
+      <!-- ACT 01: Theatrical Arrival -->
+      <section class="wt-act wt-act-1" data-act="1">
+        <div class="wt-act1-top">
+          <span class="wt-micro">GENEVA MANUFACTURE · EDITION OF 75 PIECES · REAL-TIME 3D PBR</span>
+          <h1 class="wt-hero-title"><em>Calibre</em> N°07</h1>
+        </div>
+        <div class="wt-act1-bottom">
+          <p class="wt-lead">
+            4.1 millimeters of hand-beveled Grade 5 titanium and 18k champagne gold. Move your
+            cursor to roll light across the domed sapphire, then scroll to inspect the movement.
+          </p>
+          <span class="wt-micro wt-scroll-note">SCROLL TO ROTATE &amp; EXPLODE ↓</span>
+        </div>
+      </section>
+
+      <!-- ACT 02: Architectural Profile (3D Watch rotates cleanly to crisp side profile!) -->
+      <section class="wt-act wt-act-2" data-act="2">
+        <div class="wt-col-left">
+          <span class="wt-micro wt-gold">ACT I // GRADE 5 TITANIUM PROFILE</span>
+          <h2 class="wt-heading">Sculpted for silence on the wrist.</h2>
+          <p class="wt-body">
+            Machined from a single billet of satin-brushed Grade 5 titanium with a fluted champagne
+            gold crown and twin chamfered chronograph pushers—8.4mm total profile.
+          </p>
+          <dl class="wt-specs mono">
+            <div><dt>Diameter</dt><dd>39.5 mm</dd></div>
+            <div><dt>Total Profile</dt><dd>8.4 mm</dd></div>
+            <div><dt>Crystal</dt><dd>Domed Sapphire (IOR 1.77)</dd></div>
+            <div><dt>Water Resistance</dt><dd>5 ATM</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ACT 03: True 3D Z-Axis Exploded Cutaway into Live Mechanical Movement -->
+      <section class="wt-act wt-act-3" data-act="3">
+        <div class="wt-act3-top">
+          <span class="wt-micro wt-gold">ACT II // 3D EXPLODED CALIBRE V-07</span>
+          <h2 class="wt-heading">28,800 beats per hour, laid bare in depth.</h2>
+        </div>
+
+        <div class="wt-act3-bottom">
+          <div class="wt-caliber-stat">
+            <span class="wt-micro">POWER RESERVE</span>
+            <strong class="mono">72 Hours</strong>
+          </div>
+          <div class="wt-caliber-stat">
+            <span class="wt-micro">ASSEMBLY</span>
+            <strong class="mono">6 Z-Separated Layers</strong>
+          </div>
+          <div class="wt-caliber-stat">
+            <span class="wt-micro">ESCAPEMENT</span>
+            <strong class="mono">Live 3D Balance &amp; Gears</strong>
+          </div>
+          <button type="button" class="wt-xray-btn wt-micro" id="xray-toggle" aria-pressed="false">
+            Toggle 3D Explode ↕
+          </button>
+        </div>
+      </section>
+
+      <!-- ACT 04: Reassembly & Private Allocation -->
+      <section id="act-4" class="wt-act wt-act-4" data-act="4">
+        <div class="wt-col-right">
+          <div class="wt-allocation-card">
+            <span class="wt-micro wt-gold">ACT III // PRIVATE ALLOCATION</span>
+            <h2 class="wt-heading" style="margin-top: 0.65rem">Reserve a Salon Viewing.</h2>
+            <p class="wt-body">
+              Each Calibre N°07 is individually numbered and delivered exclusively through Geneva,
+              Tokyo, and New York salons. Reference price
+              <span class="mono" style="color: #f2ece1">CHF 42,800</span>.
+            </p>
+
+            <form class="wt-form" id="allocation-form">
+              <label class="wt-field">
+                <span class="wt-micro">FULL NAME</span>
+                <input type="text" required placeholder="Elena Vance" />
+              </label>
+              <label class="wt-field">
+                <span class="wt-micro">PRIVATE EMAIL</span>
+                <input type="email" required placeholder="elena@atelier.ch" />
+              </label>
+              <label class="wt-field">
+                <span class="wt-micro">PREFERRED SALON</span>
+                <select>
+                  <option>Geneva — Rue du Rhône</option>
+                  <option>Tokyo — Ginza Salon</option>
+                  <option>New York — Madison Avenue</option>
+                </select>
+              </label>
+              <button type="submit" class="wt-submit">Request Private Dossier →</button>
+              <p class="wt-confirm" id="alloc-confirm" hidden>
+                Dossier request registered. Our Geneva concierge will respond within 24 hours.
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wt-footer wt-micro">
+      <span>VALOIS GENÈVE · HAUTE HORLOGERIE</span>
+      <span>LEVEL 4 · PROCEDURAL PBR THREE.JS + STUDIO PMREM + SCROLL EXPLODED VIEW</span>
+    </footer>
+
+    <script type="module" src="/src/watch/watch.js"></script>
+  </body>
+</html>

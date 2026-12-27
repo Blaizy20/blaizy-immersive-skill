@@ -1,0 +1,134 @@
+/* ==========================================================================
+   DESIGN TOKENS — Experimental Creative + Swiss Technical Editorial
+   Palette: Warm Mineral Bone <-> Obsidian Graphite + International Vermilion
+   Zero purple/blue gradients. WCAG AA contrast enforced in both polarities.
+   ========================================================================== */
+
+:root {
+  /* Dynamic theme tokens synchronized via scroll chapters */
+  --surface-canvas: #f3efe6;
+  --surface-elevated: #eae4d7;
+  --ink-primary: #111110;
+  --ink-muted: #57534d;
+  --border-hairline: rgba(17, 17, 16, 0.14);
+  --accent-signal: #d83a1e;
+  --accent-ink: #faf8f4;
+
+  /* Fixed chapter palette constants */
+  --bone-bg: #f3efe6;
+  --bone-elevated: #eae4d7;
+  --bone-ink: #111110;
+  --bone-muted: #57534d;
+  --bone-line: rgba(17, 17, 16, 0.14);
+
+  --obsidian-bg: #0e0f11;
+  --obsidian-elevated: #17191d;
+  --obsidian-ink: #f3efe6;
+  --obsidian-muted: #a29d95;
+  --obsidian-line: rgba(243, 239, 230, 0.14);
+
+  /* Typography */
+  --font-display: 'Syne', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spatial System */
+  --page-pad: clamp(1.25rem, 4vw, 4rem);
+  --gutter: clamp(1rem, 2vw, 2rem);
+  --section-space: clamp(5rem, 11vh, 9.5rem);
+
+  /* Motion Vocabulary — Weighted Editorial + Crisp Mechanical Snap */
+  --ease-editorial: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sharp: 2px;
+  --radius-subtle: 6px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  overflow-x: clip; /* Preserves position: sticky & GSAP pinning cleanly */
+  transition: background-color 0.65s var(--ease-snappy), color 0.55s ease;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* High-contrast accessible focus ring everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent-signal);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* View Transitions Timing */
+::view-transition-group(*) {
+  animation-duration: 0.38s;
+  animation-timing-function: var(--ease-snappy);
+}
+
+/* Respect OS Reduced Motion Globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.14s !important;
+  }
+}

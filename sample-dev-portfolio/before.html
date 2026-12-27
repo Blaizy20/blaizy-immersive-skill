@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alex Rivera — Full-Stack Developer Portfolio (Before: Generic Baseline)</title>
+    <style>
+      /* Deliberately generic AI-template baseline (cliché dark slate + purple/blue gradients,
+         rounded glass cards, pill badges, floating blobs, skill progress bars) */
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        background: #0f172a;
+        color: #f8fafc;
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+      .blob {
+        position: fixed;
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        filter: blur(110px);
+        opacity: 0.35;
+        z-index: -1;
+        pointer-events: none;
+      }
+      .blob-1 { top: -80px; left: -60px; background: #7c3aed; }
+      .blob-2 { bottom: -100px; right: -60px; background: #2563eb; }
+      header {
+        position: sticky; top: 0; z-index: 20;
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 1rem 2rem;
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .logo { font-weight: 800; font-size: 1.15rem; background: linear-gradient(90deg, #a855f7, #38bdf8); -webkit-background-clip: text; color: transparent; }
+      nav { display: flex; gap: 1.5rem; align-items: center; }
+      nav a { color: #cbd5e1; text-decoration: none; font-size: 0.9rem; }
+      .compare-pill {
+        background: rgba(168, 85, 247, 0.18);
+        border: 1px solid rgba(168, 85, 247, 0.45);
+        color: #e9d5ff;
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      .container { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+      .hero { text-align: center; padding: 7rem 1rem 5rem; }
+      .badge {
+        display: inline-block;
+        padding: 0.4rem 1rem;
+        border-radius: 999px;
+        background: rgba(139, 92, 246, 0.15);
+        border: 1px solid rgba(139, 92, 246, 0.4);
+        color: #c4b5fd;
+        font-size: 0.85rem;
+        margin-bottom: 1.5rem;
+      }
+      .hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 800;
+        line-height: 1.15;
+        margin-bottom: 1.25rem;
+      }
+      .gradient-text {
+        background: linear-gradient(90deg, #c084fc, #60a5fa, #34d399);
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      .hero p { max-width: 600px; margin: 0 auto 2rem; color: #94a3b8; font-size: 1.1rem; }
+      .cta-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+      .btn-primary {
+        padding: 0.85rem 1.8rem; border-radius: 999px; border: none; cursor: pointer;
+        background: linear-gradient(90deg, #7c3aed, #2563eb); color: #fff; font-weight: 600;
+        text-decoration: none; box-shadow: 0 0 28px rgba(124, 58, 237, 0.45);
+      }
+      .btn-secondary {
+        padding: 0.85rem 1.8rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18);
+        background: rgba(255,255,255,0.05); color: #fff; text-decoration: none; font-weight: 600;
+      }
+      section { padding: 4.5rem 0; }
+      h2 { text-align: center; font-size: 2rem; margin-bottom: 0.75rem; }
+      .sub { text-align: center; color: #94a3b8; margin-bottom: 3rem; }
+      .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+      .card {
+        background: rgba(30, 41, 59, 0.55);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 1.75rem;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+      .card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(124, 58, 237, 0.2); }
+      .card-img {
+        height: 160px; border-radius: 14px; margin-bottom: 1.25rem;
+        background: linear-gradient(135deg, rgba(124,58,237,0.35), rgba(37,99,235,0.35));
+        display: grid; place-items: center; font-weight: 700; color: #e2e8f0;
+      }
+      .card h3 { margin-bottom: 0.5rem; font-size: 1.2rem; }
+      .card p { color: #94a3b8; font-size: 0.92rem; margin-bottom: 1rem; }
+      .tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+      .tag { font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 999px; background: rgba(56,189,248,0.12); color: #7dd3fc; }
+      .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+      .skill-bar { background: rgba(255,255,255,0.08); height: 10px; border-radius: 999px; overflow: hidden; margin-top: 0.5rem; }
+      .skill-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #3b82f6); border-radius: 999px; }
+      .contact-box {
+        text-align: center; max-width: 680px; margin: 0 auto;
+        background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 24px; padding: 3rem 2rem;
+      }
+      footer { text-align: center; padding: 2.5rem 1rem; color: #64748b; border-top: 1px solid rgba(255,255,255,0.06); }
+    </style>
+  </head>
+  <body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <header>
+      <div class="logo">AlexRivera.dev</div>
+      <nav>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+        <a href="./index.html" class="compare-pill">View Skill-Upgraded Version →</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <span class="badge">✨ Available for Freelance &amp; Full-Time Roles</span>
+        <h1>Hi, I'm Alex Rivera.<br />I build <span class="gradient-text">modern web experiences</span>.</h1>
+        <p>Creative Frontend Developer &amp; UI Engineer crafting interactive applications, 3D visuals, and performant design systems for ambitious startups.</p>
+        <div class="cta-group">
+          <a href="#projects" class="btn-primary">View My Work</a>
+          <a href="#contact" class="btn-secondary">Get In Touch</a>
+        </div>
+      </section>
+
+      <section id="projects">
+        <h2>Featured Projects</h2>
+        <p class="sub">Here are some of the recent projects I have worked on.</p>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-img">KINETIX ENGINE</div>
+            <h3>Kinetix Motion Engine</h3>
+            <p>A sub-millisecond physics and timeline orchestration engine powering interactive product launches across web platforms.</p>
+            <div class="tags"><span class="tag">TypeScript</span><span class="tag">WebGL</span><span class="tag">GSAP</span></div>
+          </article>
+          <article class="card">
+            <div class="card-img">SOLSTICE AUDIO</div>
+            <h3>Solstice Spatial Studio</h3>
+            <p>Browser-based 3D acoustics visualizer and industrial hardware configurator for an independent audio lab in Berlin.</p>
+            <div class="tags"><span class="tag">Three.js</span><span class="tag">GLSL</span><span class="tag">WebAudio</span></div>
+          </article>
+          <article class="card">
+            <div class="card-img">MONOLITH OS</div>
+            <h3>Monolith Design System</h3>
+            <p>Token-driven UI architecture and multi-brand component kit serving 40+ engineering teams with WCAG AA guarantees.</p>
+            <div class="tags"><span class="tag">React</span><span class="tag">CSS Architecture</span><span class="tag">A11y</span></div>
+          </article>
+          <article class="card">
+            <div class="card-img">ATELIER VERA</div>
+            <h3>Atelier Vera Flagship</h3>
+            <p>Editorial lookbook and interactive colorway showcase for a Kyoto architectural footwear studio.</p>
+            <div class="tags"><span class="tag">Next.js</span><span class="tag">Lenis</span><span class="tag">Shaders</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="skills">
+        <h2>My Skills</h2>
+        <p class="sub">Technologies and tools I specialize in.</p>
+        <div class="skills-grid">
+          <div class="card"><strong>TypeScript / ESNext (96%)</strong><div class="skill-bar"><div class="skill-fill" style="width:96%"></div></div></div>
+          <div class="card"><strong>Creative Animation / GSAP (94%)</strong><div class="skill-bar"><div class="skill-fill" style="width:94%"></div></div></div>
+          <div class="card"><strong>Three.js / WebGL / GLSL (88%)</strong><div class="skill-bar"><div class="skill-fill" style="width:88%"></div></div></div>
+          <div class="card"><strong>Design Systems &amp; CSS (95%)</strong><div class="skill-bar"><div class="skill-fill" style="width:95%"></div></div></div>
+          <div class="card"><strong>React / Next.js / Astro (92%)</strong><div class="skill-bar"><div class="skill-fill" style="width:92%"></div></div></div>
+          <div class="card"><strong>Performance &amp; Accessibility (90%)</strong><div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div></div>
+        </div>
+      </section>
+
+      <section id="contact">
+        <div class="contact-box">
+          <h2>Let's Work Together</h2>
+          <p class="sub" style="margin-bottom:1.75rem">Have a project in mind? Feel free to reach out anytime.</p>
+          <a href="mailto:hello@alexrivera.dev" class="btn-primary">hello@alexrivera.dev</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>© 2026 Alex Rivera. Built with love.</footer>
+  </body>
+</html>

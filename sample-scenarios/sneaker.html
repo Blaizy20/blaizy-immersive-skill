@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VELOX 01 CARBON — Kinetic Running Flagship</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="sr-only" aria-live="polite" data-cart-live></div>
+
+    <!-- Minimal Storefront Header -->
+    <header class="snk-header">
+      <div class="snk-header-left">
+        <a href="./index.html" class="snk-back mono">← Scenarios</a>
+        <span class="snk-brand">VELOX LABS</span>
+      </div>
+      <nav class="snk-nav" aria-label="Product sections">
+        <a href="#hero-drop">Drop 01</a>
+        <a href="#anatomy">Exploded Anatomy</a>
+        <a href="#collection">Collection</a>
+      </nav>
+      <button type="button" class="snk-bag-btn" data-open-bag aria-expanded="false" aria-controls="bag-drawer">
+        <span>Bag</span>
+        <span class="snk-bag-count mono" data-bag-count>0</span>
+      </button>
+    </header>
+
+    <main>
+      <!-- ACT 01: Flagship Product Hero + Interactive Colorway Clip-Wipe Stage (Pattern 26) -->
+      <section id="hero-drop" class="snk-hero" data-colorway-stage>
+        <div class="snk-hero-grid">
+          <div class="snk-hero-copy">
+            <div class="snk-eyebrow mono">DROP 01 // MARATHON CARBON SERIES · 188G</div>
+            <h1 class="snk-display">VELOX 01<br />CARBON.</h1>
+            <p class="snk-lead">
+              Engineered mono-knit upper fused over a bifurcated T800 carbon propulsion plate.
+              Zero excess foam. Calibrated for sub-2:05 energy return.
+            </p>
+
+            <!-- Accessible Colorway Switcher -->
+            <div class="snk-selector-block">
+              <div class="snk-selector-label">
+                <span class="mono">COLORWAY</span>
+                <strong data-colorway-name>01 / Chalk Crimson</strong>
+              </div>
+              <div class="snk-swatches" role="radiogroup" aria-label="Select sneaker colorway" id="hero-swatches"></div>
+            </div>
+
+            <!-- Size Selector -->
+            <div class="snk-selector-block">
+              <div class="snk-selector-label">
+                <span class="mono">SIZE (US)</span>
+                <span class="mono" style="opacity: 0.7">TRUE TO SIZE</span>
+              </div>
+              <div class="snk-sizes" role="radiogroup" aria-label="Select US size" id="hero-sizes"></div>
+            </div>
+
+            <div class="snk-buy-row">
+              <button type="button" class="snk-add-primary" data-hero-add>
+                <span>Add to Bag</span>
+                <span class="mono" data-hero-price>$265</span>
+              </button>
+              <a href="#anatomy" class="snk-ghost-link mono">Inspect Layers ↓</a>
+            </div>
+          </div>
+
+          <!-- Layered Sneaker Stage with Directional Clip-Path Wipe -->
+          <div class="snk-stage-wrap">
+            <div class="snk-stage-card">
+              <div class="snk-stage-badge mono" data-stage-sku>SKU VX-01-CHK</div>
+              <div class="snk-shoe-viewport">
+                <div class="snk-shoe-layer snk-shoe-current" id="shoe-current"></div>
+                <div class="snk-shoe-layer snk-shoe-incoming" id="shoe-incoming" aria-hidden="true"></div>
+                <div class="snk-ground-shadow" aria-hidden="true"></div>
+              </div>
+              <div class="snk-stage-specs mono">
+                <span>STACK 39.5MM</span>
+                <span>DROP 8MM</span>
+                <span>T800 CARBON</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 02: Scroll-Driven Exploded Sneaker Anatomy Cutaway (Pattern 12) -->
+      <section id="anatomy" class="snk-anatomy">
+        <div class="snk-anatomy-inner">
+          <div class="snk-anatomy-header">
+            <div>
+              <div class="snk-eyebrow mono">02 // LAYERED ENGINEERING</div>
+              <h2 class="snk-section-title">FOUR LAYERS.<br />ZERO DEAD WEIGHT.</h2>
+            </div>
+            <div class="snk-anatomy-actions">
+              <span class="mono snk-anatomy-hint">SCROLL TO SEPARATE LAYERS</span>
+              <button type="button" class="snk-toggle-explode mono" data-explode-toggle aria-pressed="false">
+                Explode View ↕
+              </button>
+            </div>
+          </div>
+
+          <div class="snk-explode-grid">
+            <div class="snk-explode-stage" id="explode-stage">
+              <div class="explode-layer" data-explode-layer data-explode-y="-112" data-explode-rot="-4" id="layer-upper"></div>
+              <div class="explode-layer" data-explode-layer data-explode-y="-34" data-explode-rot="0" id="layer-foam"></div>
+              <div class="explode-layer" data-explode-layer data-explode-y="44" data-explode-rot="2" id="layer-carbon"></div>
+              <div class="explode-layer" data-explode-layer data-explode-y="112" data-explode-rot="4" id="layer-outsole"></div>
+            </div>
+
+            <ol class="snk-callout-list">
+              <li class="snk-callout" data-explode-callout>
+                <span class="mono snk-callout-idx">01 // UPPER</span>
+                <h3>Aero-Mesh Tension Cage</h3>
+                <p>34g hydrophobic monofilament weave locks the midfoot without hot-spot seams.</p>
+              </li>
+              <li class="snk-callout" data-explode-callout>
+                <span class="mono snk-callout-idx">02 // CUSHION</span>
+                <h3>Supercritical Pebax Dual-Core</h3>
+                <p>87% energy-return nitrogen-infused chassis tuned softer at heel strike, firmer at toe-off.</p>
+              </li>
+              <li class="snk-callout" data-explode-callout>
+                <span class="mono snk-callout-idx">03 // PROPULSION</span>
+                <h3>Bifurcated T800 Carbon Fork</h3>
+                <p>Split forefoot wings deliver torsional agility through tight city corners.</p>
+              </li>
+              <li class="snk-callout" data-explode-callout>
+                <span class="mono snk-callout-idx">04 // TRACTION</span>
+                <h3>Micro-Matrix Wet-Grip Outsole</h3>
+                <p>1.8mm high-abrasion rubber islands placed strictly along peak pressure zones.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 03: Interactive Collection Drop Cards (Pattern 20) -->
+      <section id="collection" class="snk-collection">
+        <div class="snk-collection-header">
+          <div>
+            <div class="snk-eyebrow mono">03 // ARCHIVE &amp; EDITION LINEUP</div>
+            <h2 class="snk-section-title">COMPLETE THE KIT.</h2>
+          </div>
+          <p class="snk-collection-note">
+            Hover any silhouette for top-down footprint &amp; quick-add sizing. Tap on touch devices for direct add.
+          </p>
+        </div>
+
+        <div class="snk-catalog-grid" id="catalog-grid"></div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Quick-Buy Bar (Reveals once Hero scrolls past) -->
+    <div class="snk-sticky-bar" id="sticky-buy-bar" aria-hidden="true">
+      <div class="snk-sticky-info">
+        <strong class="snk-sticky-title">VELOX 01 CARBON</strong>
+        <span class="mono" data-sticky-variant>Chalk Crimson · US 10</span>
+      </div>
+      <div class="snk-sticky-actions">
+        <span class="mono snk-sticky-price">$265</span>
+        <button type="button" class="snk-add-primary snk-add-compact" data-hero-add>Add to Bag</button>
+      </div>
+    </div>
+
+    <!-- Accessible Slide-Over Shopping Bag Drawer -->
+    <div class="snk-drawer-backdrop" id="bag-backdrop" hidden>
+      <aside id="bag-drawer" class="snk-drawer" role="dialog" aria-modal="true" aria-labelledby="bag-heading">
+        <div class="snk-drawer-head">
+          <h2 id="bag-heading">Your Bag (<span class="mono" data-bag-count>0</span>)</h2>
+          <button type="button" class="snk-close-btn mono" data-close-bag>Close ×</button>
+        </div>
+        <div class="snk-drawer-items" id="bag-items"></div>
+        <div class="snk-drawer-foot">
+          <div class="snk-subtotal-row">
+            <span class="mono">ESTIMATED TOTAL</span>
+            <strong class="mono" id="bag-subtotal">$0</strong>
+          </div>
+          <button type="button" class="snk-add-primary" style="width: 100%; justify-content: center" id="checkout-btn">
+            Proceed to Express Checkout →
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/sneaker/sneaker.js"></script>
+  </body>
+</html>

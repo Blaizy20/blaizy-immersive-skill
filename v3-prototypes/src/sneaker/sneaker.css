@@ -1,0 +1,423 @@
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-tint: #eeebe3;
+  --ink: #141518;
+  --muted: #595854;
+  --border: rgba(20, 21, 24, 0.12);
+  --accent: #c43127;
+  --accent-ink: #ffffff;
+  --dark-bg: #121316;
+  --dark-ink: #f4f2ec;
+  --dark-muted: #b3b0a7;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  line-height: 1.58;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+button, input { font: inherit; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
+.skip-link {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--ink); color: #fff; padding: 0.7rem 1rem; z-index: 200;
+}
+.skip-link:focus { left: 1rem; top: 1rem; }
+
+/* Header */
+.vx-header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.9rem clamp(1.25rem, 4vw, 3.2rem);
+  background: rgba(246, 244, 239, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.vx-head-left, .vx-head-right { display: flex; align-items: center; gap: 1rem; }
+.vx-back { font-size: 0.82rem; color: var(--muted); text-decoration: none; }
+.vx-back:hover { color: var(--ink); }
+.vx-brand {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800; font-size: 1.45rem; letter-spacing: 0.12em;
+}
+.vx-nav { display: flex; gap: 1.65rem; font-size: 0.88rem; }
+.vx-nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+.vx-nav a:hover { color: var(--ink); }
+.vx-jump-buy {
+  font-size: 0.84rem; font-weight: 600; color: var(--accent); text-decoration: none;
+}
+.vx-bag-btn {
+  padding: 0.55rem 1rem; border: 1px solid var(--ink); background: var(--ink); color: #fff;
+  border-radius: 999px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+}
+
+/* Scene 01: Commercial Hero */
+.vx-hero {
+  max-width: 1360px; margin: 0 auto;
+  padding: clamp(2rem, 4.5vw, 3.75rem) clamp(1.25rem, 4vw, 3.2rem) clamp(3.5rem, 7vw, 5.5rem);
+}
+.vx-hero-grid {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.9fr);
+  gap: clamp(2rem, 5vw, 4.5rem); align-items: start;
+}
+.vx-photo-frame {
+  position: relative; aspect-ratio: 16 / 10; background: #edeae2;
+  overflow: hidden; border: 1px solid var(--border);
+}
+.vx-photo-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+}
+.vx-photo-next { clip-path: inset(0 0 0 100%); z-index: 2; }
+.vx-light-sweep {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(112deg, transparent 28%, rgba(255, 255, 255, 0.34) 48%, transparent 66%);
+  transform: translateX(-75%);
+  mix-blend-mode: soft-light;
+}
+.vx-photo-caption {
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted);
+}
+
+.vx-kicker {
+  margin: 0 0 0.45rem; font-size: 0.78rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent);
+}
+.vx-kicker-light { color: #e26e64; }
+.vx-title {
+  margin: 0; font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(2.8rem, 5.2vw, 4.5rem); font-weight: 800; line-height: 0.94; letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.vx-price-row { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin: 1rem 0 1.15rem; }
+.vx-price { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vx-stock { font-size: 0.86rem; color: #246a42; font-weight: 600; }
+.vx-lead { margin: 0 0 1.6rem; color: var(--muted); font-size: 0.97rem; max-width: 48ch; text-wrap: pretty; }
+
+.vx-group { margin-bottom: 1.4rem; }
+.vx-group-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 0.6rem; font-size: 0.86rem;
+}
+.vx-link-btn {
+  background: none; border: none; padding: 0; color: var(--ink);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-weight: 600;
+}
+
+.vx-swatches { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.vx-swatch {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  padding: 0.5rem 0.9rem; border: 1.5px solid var(--border); background: var(--surface);
+  border-radius: 999px; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--ink);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.vx-swatch:hover { transform: translateY(-1px); }
+.vx-swatch[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.vx-swatch-dot {
+  width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.vx-sizes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
+.vx-size {
+  padding: 0.72rem 0.4rem; border: 1.5px solid var(--border); background: var(--surface);
+  font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--ink);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.vx-size[aria-checked="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.vx-size.is-soldout {
+  color: #8f8d87; background: #efede8; text-decoration: line-through;
+}
+
+.vx-notify {
+  background: #fff8f3; border: 1px solid rgba(196, 49, 39, 0.3);
+  padding: 0.9rem 1rem; margin-bottom: 1rem; font-size: 0.86rem;
+}
+.vx-notify p { margin: 0 0 0.6rem; }
+.vx-notify-form { display: flex; gap: 0.5rem; }
+.vx-notify-form input {
+  flex: 1; padding: 0.55rem 0.75rem; border: 1px solid var(--border); background: #fff;
+}
+.vx-notify-form button {
+  padding: 0.55rem 0.95rem; border: none; background: var(--ink); color: #fff;
+  font-weight: 600; cursor: pointer;
+}
+.vx-notify-done { color: #246a42; font-weight: 600; margin-top: 0.5rem !important; margin-bottom: 0 !important; }
+
+.vx-add-btn {
+  width: 100%; padding: 0.98rem 1.4rem; border: none; background: var(--accent); color: var(--accent-ink);
+  font-size: 0.96rem; font-weight: 700; letter-spacing: 0.02em; cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.vx-add-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+.vx-add-btn:disabled { background: #b8b5ad; cursor: not-allowed; }
+.vx-add-sm { width: auto; padding: 0.7rem 1.25rem; font-size: 0.86rem; }
+
+.vx-trust {
+  margin: 1.25rem 0 0; padding: 1.1rem 0 0 1.15rem; border-top: 1px solid var(--border);
+  font-size: 0.84rem; color: var(--muted); display: grid; gap: 0.35rem;
+}
+
+/* Scene 02: 105mm Macro Craft & Optical Loupe */
+.vx-macro-section {
+  background: var(--dark-bg); color: var(--dark-ink);
+  padding: clamp(4rem, 8vw, 6.5rem) clamp(1.25rem, 4vw, 3.2rem);
+}
+.vx-macro-head, .vx-macro-context, .vx-loupe-stage, .vx-macro-cards {
+  max-width: 1280px; margin-left: auto; margin-right: auto;
+}
+.vx-macro-head {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem); align-items: end; margin-bottom: 1.5rem;
+}
+.vx-macro-context {
+  display: flex; justify-content: space-between; align-items: center; gap: 1.25rem; flex-wrap: wrap;
+  padding: 0.85rem 1.1rem; margin-bottom: 1.15rem;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.vx-mc-active { display: flex; align-items: center; gap: 0.85rem; }
+.vx-mc-active img { width: 58px; height: 38px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.22); }
+.vx-mc-kicker { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--dark-muted); }
+.vx-mc-active strong { font-size: 0.9rem; color: var(--dark-ink); }
+.vx-mc-note { margin: 0; font-size: 0.84rem; color: #d7d4cb; max-width: 58ch; text-wrap: pretty; }
+
+.vx-h2 {
+  margin: 0; font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem); font-weight: 700; line-height: 1.02; text-wrap: balance;
+}
+.vx-macro-sub { margin: 0; color: var(--dark-muted); font-size: 0.95rem; max-width: 48ch; text-wrap: pretty; }
+
+.vx-loupe-stage {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14); background: #1d1e21;
+  cursor: crosshair; touch-action: pan-y;
+  clip-path: inset(0% 0% 0% 0%);
+}
+.vx-loupe-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.vx-macro-img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
+  user-select: none; pointer-events: none;
+}
+
+/* Crisp 2.4x Optical Magnifier Ring (Zero background warping) */
+.vx-loupe-lens {
+  position: absolute; left: 44%; top: 58%;
+  width: clamp(150px, 18vw, 224px); height: clamp(150px, 18vw, 224px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--accent), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  background-image: url('/images/velox-macro.jpg');
+  background-repeat: no-repeat;
+  background-size: 240% 240%;
+  background-position: 44% 58%;
+  pointer-events: none;
+  z-index: 4;
+  transition: box-shadow 0.25s ease;
+}
+.vx-loupe-cross {
+  position: absolute; inset: 0; margin: auto; width: 14px; height: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 50%;
+}
+.vx-loupe-tag {
+  position: absolute; left: 50%; bottom: -2rem; transform: translateX(-50%);
+  white-space: nowrap; padding: 0.22rem 0.6rem; border-radius: 999px;
+  background: rgba(18, 19, 22, 0.9); border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+}
+
+.vx-pin {
+  position: absolute; transform: translate(-50%, -50%); z-index: 5;
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9); background: rgba(18, 19, 22, 0.72);
+  color: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  display: grid; place-items: center;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.vx-pin:hover, .vx-pin.is-active { background: var(--accent); transform: translate(-50%, -50%) scale(1.12); }
+
+.vx-macro-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem;
+}
+.vx-mcard {
+  text-align: left; padding: 1.25rem; cursor: pointer;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--dark-ink); transition: border-color 0.2s ease, background 0.2s ease;
+}
+.vx-mcard:hover, .vx-mcard.is-active {
+  background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.45);
+}
+.vx-mcard-num {
+  display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; color: #e26e64; margin-bottom: 0.35rem;
+}
+.vx-mcard strong { display: block; font-size: 1rem; margin-bottom: 0.35rem; }
+.vx-mcard p { margin: 0; font-size: 0.86rem; color: var(--dark-muted); line-height: 1.5; }
+
+/* Scene 03: Grounded Stride Phase Cross-Section */
+.vx-stride-section {
+  max-width: 1360px; margin: 0 auto;
+  padding: clamp(4rem, 8vw, 6.5rem) clamp(1.25rem, 4vw, 3.2rem);
+}
+.vx-stride-grid {
+  display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.25fr);
+  gap: clamp(2rem, 5vw, 4.5rem); align-items: center;
+}
+.vx-body { color: var(--muted); margin: 0.9rem 0 1.4rem; max-width: 52ch; }
+.vx-phase-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.vx-phase-btn {
+  padding: 0.5rem 0.95rem; border: 1px solid var(--border); background: var(--surface);
+  font-size: 0.84rem; font-weight: 600; color: var(--ink); cursor: pointer; border-radius: 999px;
+}
+.vx-phase-btn.is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.vx-slider-block {
+  background: var(--surface); border: 1px solid var(--border); padding: 1.15rem 1.25rem;
+}
+.vx-slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.6rem; }
+.vx-slider-block input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.vx-slider-ticks {
+  display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-top: 0.35rem;
+}
+.vx-honest-note { font-size: 0.8rem; color: var(--muted); margin: 0.9rem 0 0; }
+
+.vx-cutaway-stage {
+  background: var(--surface); border: 1px solid var(--border); padding: 1.35rem;
+}
+.vx-cutaway-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding-bottom: 0.95rem; border-bottom: 1px solid var(--border);
+}
+.vx-cutaway-bridge { display: flex; align-items: center; gap: 0.8rem; }
+.vx-cutaway-bridge img { width: 56px; height: 36px; object-fit: cover; border: 1px solid var(--border); }
+.vx-cutaway-bridge span {
+  display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.vx-cutaway-bridge strong { font-size: 0.88rem; color: var(--ink); }
+.vx-cut-badge {
+  font-size: 0.72rem; font-weight: 600; color: var(--muted);
+  padding: 0.28rem 0.65rem; background: var(--surface-tint); border-radius: 999px;
+}
+.vx-cutaway-svg { width: 100%; height: auto; display: block; margin: 0.75rem 0; }
+.vx-cutaway-metrics {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem;
+  margin: 0; padding-top: 0.95rem; border-top: 1px solid var(--border);
+}
+.vx-cutaway-metrics dt { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.vx-cutaway-metrics dd { margin: 0.2rem 0 0; font-size: 0.92rem; font-weight: 700; }
+
+/* Scene 04: Specs & Finish */
+.vx-details {
+  background: var(--surface-tint); border-top: 1px solid var(--border);
+  padding: clamp(3.5rem, 7vw, 5.5rem) clamp(1.25rem, 4vw, 3.2rem) 6.5rem;
+}
+.vx-details-grid {
+  max-width: 1280px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 5vw, 4.5rem); align-items: start;
+}
+.vx-finish-card {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  margin-top: 1.75rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border);
+}
+.vx-finish-card img { width: 78px; height: 52px; object-fit: cover; border: 1px solid var(--border); }
+.vx-finish-card > div { flex: 1; min-width: 160px; }
+.vx-finish-card strong { display: block; font-size: 0.94rem; }
+.vx-finish-card span { font-size: 0.82rem; color: var(--muted); }
+
+.vx-spec-rows { margin: 0; border-top: 1px solid var(--border); }
+.vx-spec-rows > div {
+  display: grid; grid-template-columns: 165px 1fr; gap: 1rem;
+  padding: 0.95rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem;
+}
+.vx-spec-rows dt { font-weight: 700; }
+.vx-spec-rows dd { margin: 0; color: var(--muted); }
+
+/* Sticky Bar */
+.vx-sticky {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.75rem clamp(1.25rem, 4vw, 3.2rem);
+  background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  transform: translateY(110%); transition: transform 0.3s ease;
+}
+.vx-sticky.is-visible { transform: translateY(0); }
+.vx-sticky-left, .vx-sticky-right { display: flex; align-items: center; gap: 0.9rem; }
+.vx-sticky-left img { width: 58px; height: 38px; object-fit: cover; border: 1px solid var(--border); }
+.vx-sticky-sub { font-size: 0.8rem; color: var(--muted); }
+
+/* Modals & Bag Drawer */
+.vx-modal-bg, .vx-drawer-bg {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(15, 16, 18, 0.56); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 1.25rem;
+}
+.vx-drawer-bg { justify-content: flex-end; padding: 0; }
+.vx-modal-bg[hidden], .vx-drawer-bg[hidden] { display: none; }
+
+.vx-modal {
+  background: #fff; width: min(560px, 100%); max-height: 88vh; overflow: auto;
+  padding: 1.5rem; border: 1px solid var(--border);
+}
+.vx-drawer {
+  background: #fff; width: min(420px, 100%); height: 100%;
+  display: flex; flex-direction: column; padding: 1.4rem;
+}
+.vx-modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem;
+}
+.vx-modal-head h2 { margin: 0; font-size: 1.15rem; }
+.vx-close {
+  border: 1px solid var(--border); background: #fff; padding: 0.38rem 0.8rem;
+  font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+.vx-guide-note { margin: 0 0 1rem; font-size: 0.88rem; color: var(--muted); }
+.vx-size-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.vx-size-table th, .vx-size-table td {
+  padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left;
+}
+.vx-bag-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.9rem; }
+.vx-bag-empty { color: var(--muted); font-size: 0.9rem; padding: 2rem 0; text-align: center; }
+.vx-bag-item {
+  display: grid; grid-template-columns: 74px 1fr auto; gap: 0.85rem; align-items: center;
+  padding-bottom: 0.85rem; border-bottom: 1px solid var(--border);
+}
+.vx-bag-item img { width: 74px; height: 50px; object-fit: cover; border: 1px solid var(--border); }
+.vx-bag-meta { font-size: 0.82rem; color: var(--muted); }
+.vx-bag-qty { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.4rem; }
+.vx-bag-qty button {
+  width: 26px; height: 26px; border: 1px solid var(--border); background: #fff; cursor: pointer;
+}
+.vx-bag-foot { padding-top: 1rem; border-top: 1px solid var(--border); display: grid; gap: 0.65rem; }
+.vx-bag-row { display: flex; justify-content: space-between; font-size: 0.9rem; }
+.vx-bag-total { font-size: 1.05rem; }
+
+@media (max-width: 960px) {
+  .vx-nav, .vx-jump-buy { display: none; }
+  .vx-hero-grid, .vx-macro-head, .vx-stride-grid, .vx-details-grid { grid-template-columns: 1fr; }
+  .vx-macro-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .vx-sizes { grid-template-columns: repeat(3, 1fr); }
+  .vx-cutaway-metrics { grid-template-columns: 1fr; }
+  .vx-spec-rows > div { grid-template-columns: 1fr; gap: 0.25rem; }
+  .vx-loupe-lens { width: 128px; height: 128px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .vx-light-sweep { display: none; }
+}

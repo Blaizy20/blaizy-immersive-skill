@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ORÉE — Bois de Pluie · Eau de Parfum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#acquire">Skip directly to acquisition</a>
+    <div class="sr-only" aria-live="polite" id="or-live"></div>
+
+    <header class="or-header" id="or-header">
+      <div class="or-head-left">
+        <a href="./index.html" class="or-back">← All V3 Builds</a>
+      </div>
+      <a href="#opening" class="or-mark">ORÉE</a>
+      <nav class="or-nav" aria-label="Fragrance chapters">
+        <a href="#rain">First Mist</a>
+        <a href="#drydown">8-Hour Dry-Down</a>
+        <a href="#maceration">Woods &amp; Resin</a>
+        <a href="#acquire" class="or-nav-acquire">Acquire</a>
+        <button
+          type="button"
+          class="or-bag-btn"
+          id="or-open-bag"
+          aria-expanded="false"
+          aria-controls="or-bag-drawer"
+        >
+          Bag (<span id="or-bag-count">0</span>)
+        </button>
+      </nav>
+    </header>
+
+    <!-- Floating Timeline Scent Progress Thread (Subtle Left Spine on Desktop) -->
+    <aside class="or-spine" aria-hidden="true">
+      <span id="or-spine-time">00:00</span>
+      <div class="or-spine-track"><div class="or-spine-fill" id="or-spine-fill"></div></div>
+      <span id="or-spine-stage">Limestone</span>
+    </aside>
+
+    <main>
+      <!-- SCENE 01 (00:00): Full-Bleed Limestone Opening + Ambient Light/Mist Canvas Veil -->
+      <section id="opening" class="or-hero" data-theme="stone" data-time="00:00" data-stage="First Mist">
+        <div class="or-hero-media">
+          <img
+            src="/images/oree-hero.jpg"
+            alt="ORÉE Bois de Pluie fluted olive-amber glass bottle with matte walnut cap beside a misted hinoki cypress twig on pale rain-dampened limestone"
+            class="or-hero-img"
+            fetchpriority="high"
+          />
+          <canvas id="or-mist-canvas" class="or-mist-canvas" aria-hidden="true"></canvas>
+          <div class="or-hero-scrim" aria-hidden="true"></div>
+        </div>
+
+        <div class="or-hero-inner">
+          <p class="or-note-time">Eau de Parfum · Grasse, France</p>
+          <h1 class="or-h1">Bois de <em>Pluie</em></h1>
+          <p class="or-hero-lead">
+            The quiet minute after late-summer rain cools pale limestone—green bergamot peel
+            opening into wet hinoki bark, forest moss, and sun-warmed cedar resin.
+          </p>
+          <div class="or-hero-actions">
+            <a href="#acquire" class="or-btn-primary">Acquire Flacon — $185</a>
+            <a href="#drydown" class="or-btn-link">Trace the 8-hour dry-down ↓</a>
+          </div>
+          <p class="or-sample-note">
+            Every flacon arrives with an external 2 ml skin sample so you may wear it before unsealing the box.
+          </p>
+        </div>
+      </section>
+
+      <!-- SCENE 02 (00:05): Opening Volatility — Cool Wet Slate & Bergamot -->
+      <section id="rain" class="or-chapter or-slate" data-theme="slate" data-time="00:05" data-stage="Opening">
+        <div class="or-chapter-grid">
+          <div class="or-chapter-copy">
+            <p class="or-time-stamp">00:05 on skin · Top Volatility</p>
+            <h2 class="or-h2">Cold citrus oil broken over wet stone.</h2>
+            <p class="or-prose">
+              First contact avoids sugary sweetness entirely. Cold-pressed Calabrian bergamot rind
+              flashes crisp and slightly bitter, lifted immediately by crushed hinoki cypress
+              needles gathered while still holding morning dew.
+            </p>
+            <div class="or-accord-tags">
+              <span>Calabrian Bergamot Rind</span>
+              <span>Crushed Hinoki Leaf</span>
+              <span>Rain-Wet Slate</span>
+            </div>
+          </div>
+
+          <figure class="or-plate-wrap">
+            <div class="or-plate-clip" id="or-rain-clip">
+              <img
+                src="/images/oree-top-heart.jpg"
+                alt="Freshly curled green Calabrian bergamot rind, wet hinoki cypress fronds, and velvet moss glistening with raindrops on dark slate"
+              />
+            </div>
+            <figcaption>Cold-pressed bergamot essence and wild Japanese hinoki needles.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SCENE 03 (00:30 -> 08:00): SUBJECT-DERIVED SIGNATURE INTERACTION
+           Interactive 8-Hour Olfactory Dry-Down & Evaporation Explorer -->
+      <section id="drydown" class="or-drydown" data-theme="moss" data-time="02:00" data-stage="Dry-Down">
+        <div class="or-dry-head">
+          <div>
+            <p class="or-time-stamp or-stamp-light">Olfactory Architecture · 00:05 to 08:00</p>
+            <h2 class="or-h2">Follow how the fragrance changes with body warmth.</h2>
+          </div>
+          <p class="or-prose or-prose-light">
+            Scrub across eight hours on skin—or step through each phase—to trace bright citrus
+            volatility receding as resinous hinoki, mossy damp earth, and warm labdanum take hold.
+          </p>
+        </div>
+
+        <div class="or-explorer">
+          <!-- Left: Interactive Time Controls + Live Organic Evaporation Wave Curve -->
+          <div class="or-explorer-panel">
+            <div class="or-stage-tabs" role="tablist" aria-label="Fragrance wear hours">
+              <button type="button" class="or-stage-tab is-active" role="tab" aria-selected="true" data-hour="0">
+                <span>00:05</span><strong>First Mist</strong>
+              </button>
+              <button type="button" class="or-stage-tab" role="tab" aria-selected="false" data-hour="34">
+                <span>01:45</span><strong>Damp Canopy</strong>
+              </button>
+              <button type="button" class="or-stage-tab" role="tab" aria-selected="false" data-hour="68">
+                <span>05:00</span><strong>Warm Cedar</strong>
+              </button>
+              <button type="button" class="or-stage-tab" role="tab" aria-selected="false" data-hour="100">
+                <span>08:00</span><strong>Skin Resin</strong>
+              </button>
+            </div>
+
+            <div class="or-scrubber">
+              <div class="or-scrubber-top">
+                <label for="or-hour-range">Time Since Application</label>
+                <strong id="or-hour-readout">00:05 · Bright &amp; Mineral</strong>
+              </div>
+              <input id="or-hour-range" type="range" min="0" max="100" value="0" />
+            </div>
+
+            <!-- Live Multi-Wave Volatility vs. Warmth Curve -->
+            <div class="or-curve-box">
+              <svg viewBox="0 0 560 190" class="or-curve-svg" role="img" aria-label="Olfactory evaporation curve across top, heart, and base notes">
+                <g stroke="rgba(241,237,228,0.12)" stroke-width="1">
+                  <line x1="20" y1="40" x2="540" y2="40" stroke-dasharray="3 5" />
+                  <line x1="20" y1="100" x2="540" y2="100" stroke-dasharray="3 5" />
+                  <line x1="20" y1="160" x2="540" y2="160" />
+                </g>
+                <!-- Top Note Curve (High early, evaporates smoothly) -->
+                <path
+                  d="M 20 34 C 110 38, 175 115, 290 148 C 380 158, 460 159, 540 160"
+                  fill="none" stroke="#9ec49b" stroke-width="2.5" opacity="0.88"
+                />
+                <!-- Heart Note Curve (Swells smoothly in hours 1-4) -->
+                <path
+                  d="M 20 132 C 110 112, 175 44, 275 48 C 375 52, 450 118, 540 138"
+                  fill="none" stroke="#d9d5c8" stroke-width="2.5" opacity="0.85"
+                />
+                <!-- Base Resin Curve (Emerges gradually, anchors hours 4-8) -->
+                <path
+                  d="M 20 154 C 130 150, 235 128, 345 78 C 425 44, 485 40, 540 46"
+                  fill="none" stroke="#d8a862" stroke-width="2.8" opacity="0.95"
+                />
+                <!-- Active Scrubbing Time Cursor -->
+                <line id="or-curve-cursor" x1="20" y1="18" x2="20" y2="168" stroke="#f6f1e6" stroke-width="1.5" />
+                <circle id="or-dot-top" cx="20" cy="34" r="5" fill="#9ec49b" />
+                <circle id="or-dot-heart" cx="20" cy="132" r="5" fill="#d9d5c8" />
+                <circle id="or-dot-base" cx="20" cy="154" r="5" fill="#d8a862" />
+              </svg>
+              <div class="or-curve-legend">
+                <span><i style="background:#9ec49b"></i>Top · Bergamot &amp; Leaf (<b id="or-val-top">88%</b>)</span>
+                <span><i style="background:#d9d5c8"></i>Heart · Hinoki &amp; Moss (<b id="or-val-heart">26%</b>)</span>
+                <span><i style="background:#d8a862"></i>Base · Cedar &amp; Labdanum (<b id="or-val-base">12%</b>)</span>
+              </div>
+            </div>
+
+            <div class="or-note-narrative">
+              <h3 id="or-stage-title">Sharp rain-cooled rind &amp; green needle</h3>
+              <p id="or-stage-desc">
+                The opening settles close and translucent: brisk Calabrian bergamot oil cuts through
+                cool mineral vapor while snapped hinoki foliage introduces an airy cedarwood edge.
+              </p>
+              <div class="or-sillage-row">
+                <span>Projection: <strong id="or-sillage-val">Crisp arm's length</strong></span>
+                <span>Character: <strong id="or-char-val">Green · Mineral · Cool</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Atmospheric Synchronized Botanical Still-Life Window -->
+          <div class="or-explorer-visual">
+            <div class="or-photo-stack">
+              <img
+                id="or-dry-img-top"
+                src="/images/oree-top-heart.jpg"
+                alt="Green bergamot rind and wet hinoki needles on dark slate"
+                class="or-stack-img is-visible"
+              />
+              <img
+                id="or-dry-img-heart"
+                src="/images/oree-hero.jpg"
+                alt="Fluted glass Bois de Pluie bottle on cool damp limestone"
+                class="or-stack-img"
+              />
+              <img
+                id="or-dry-img-base"
+                src="/images/oree-base-woods.jpg"
+                alt="Aged cedar wood, golden amber labdanum tears, and vetiver roots on warm plaster"
+                class="or-stack-img"
+              />
+            </div>
+            <p class="or-visual-cap" id="or-visual-cap">
+              00:05 · Cold-pressed citrus peel &amp; damp cypress needles
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 04 (06:00): Resting Beat — Warm Afternoon Plaster, Cedar & Labdanum -->
+      <section id="maceration" class="or-chapter or-dusk" data-theme="dusk" data-time="06:00" data-stage="Warm Woods">
+        <div class="or-chapter-grid or-chapter-reverse">
+          <figure class="or-plate-wrap">
+            <div class="or-plate-clip" id="or-dusk-clip">
+              <img
+                src="/images/oree-base-woods.jpg"
+                alt="Weathered Japanese cedar driftwood, translucent golden amber labdanum resin tears, and vetiver roots bathed in warm afternoon sunlight"
+              />
+            </div>
+            <figcaption>Six-week cold maceration in stone vats before hand-bottling in Grasse.</figcaption>
+          </figure>
+
+          <div class="or-chapter-copy">
+            <p class="or-time-stamp">06:00 and beyond · Base Dry-Down</p>
+            <h2 class="or-h2">When the rain clears and timber remembers the sun.</h2>
+            <p class="or-prose">
+              Long after citrus has lifted from the skin, Bois de Pluie rests in dry Japanese
+              cedarwood, smoky Bourbon vetiver root, and golden Andalusian labdanum resin. Blended at
+              22% perfume oil concentration and rested six weeks unhurried in darkness.
+            </p>
+            <dl class="or-craft-list">
+              <div><dt>Concentration</dt><dd>22% Eau de Parfum</dd></div>
+              <div><dt>Maceration</dt><dd>6 weeks cold-rested, unfiltered clarity</dd></div>
+              <div><dt>Vessel</dt><dd>Refillable fluted glass · turned walnut cap</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 05: Quiet Acquisition & Live Bottle Monogram Engraving -->
+      <section id="acquire" class="or-acquire" data-theme="linen" data-time="08:00" data-stage="Acquire">
+        <div class="or-acquire-grid">
+          <div class="or-acquire-visual">
+            <div class="or-bottle-card">
+              <img src="/images/oree-hero.jpg" alt="ORÉE Bois de Pluie flacon" />
+              <!-- Subtle Live Linen Label Monogram Preview -->
+              <div class="or-label-preview" aria-live="polite">
+                <span class="or-lp-brand">ORÉE · GRASSE</span>
+                <strong>Bois de Pluie</strong>
+                <span class="or-lp-vol" id="or-lp-vol">50 ml · Eau de Parfum</span>
+                <span class="or-lp-mono" id="or-lp-mono" hidden></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="or-acquire-form">
+            <p class="or-time-stamp">Small-Batch Bottling · Batch 04</p>
+            <h2 class="or-h2">Acquire Bois de Pluie</h2>
+            <div class="or-price-line">
+              <strong id="or-price">$185</strong>
+              <span id="or-shipping-note">Complimentary express delivery &amp; 2 ml trial vial included</span>
+            </div>
+
+            <div class="or-vol-group">
+              <span class="or-field-label">Select Format</span>
+              <div class="or-vols" role="radiogroup" aria-label="Fragrance bottle volume" id="or-vols"></div>
+            </div>
+
+            <div class="or-mono-group" id="or-mono-wrap">
+              <label for="or-mono-input" class="or-field-label">
+                Complimentary Linen Label Monogram <em>(optional, up to 3 initials)</em>
+              </label>
+              <input
+                id="or-mono-input"
+                type="text"
+                maxlength="3"
+                placeholder="e.g. C.M"
+                autocomplete="off"
+              />
+            </div>
+
+            <button type="button" class="or-btn-primary or-btn-wide" id="or-add-bag">
+              Add to Bag — $185
+            </button>
+
+            <div class="or-promise-box">
+              <strong>Try on skin before unsealing.</strong>
+              <p>
+                Every 50 ml and 100 ml order includes an external 2 ml spray vial of Bois de Pluie.
+                Experience the full 8-hour dry-down over 14 days; return the sealed full bottle
+                with complimentary postage if it is not for you.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Slide-Over Linen Acquisition Bag -->
+    <div class="or-drawer-bg" id="or-bag-bg" hidden>
+      <aside id="or-bag-drawer" class="or-drawer" role="dialog" aria-modal="true" aria-labelledby="or-bag-title">
+        <div class="or-drawer-head">
+          <h2 id="or-bag-title">Your Selection</h2>
+          <button type="button" class="or-close" id="or-close-bag">Close</button>
+        </div>
+        <div class="or-drawer-body" id="or-bag-body"></div>
+        <div class="or-drawer-foot">
+          <div class="or-bag-row"><span>2 ml Skin Trial Vial</span><span>Complimentary</span></div>
+          <div class="or-bag-row or-bag-total"><span>Subtotal</span><strong id="or-bag-total">$0</strong></div>
+          <button type="button" class="or-btn-primary or-btn-wide" id="or-checkout">
+            Proceed to Sample Checkout →
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/fragrance/fragrance.js"></script>
+  </body>
+</html>

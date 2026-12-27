@@ -1,0 +1,179 @@
+/* ==========================================================================
+   SCENARIO 4: VALOIS GENÈVE — LUXURY 3D PBR PRODUCT LAUNCH
+   Direction: Cinematic Storytelling + Interactive 3D (Level 4)
+   Palette: Nocturnal Obsidian Velvet + Brushed Champagne Bronze + Warm Ivory
+   ========================================================================== */
+:root {
+  --bg: #090807;
+  --surface: #141210;
+  --ink: #f2ece1;
+  --muted: #a0978a;
+  --gold: #c8a97e;
+  --line: rgba(242, 236, 225, 0.13);
+  --pad: clamp(1.5rem, 5vw, 5rem);
+  --ease: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 1.5px solid var(--gold); outline-offset: 3px; }
+
+.wt-micro {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wt-gold { color: var(--gold); }
+
+/* Header */
+.wt-header {
+  position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 40;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 1.25rem var(--pad);
+  background: linear-gradient(180deg, rgba(9, 8, 7, 0.92) 0%, rgba(9, 8, 7, 0) 100%);
+}
+.wt-maison {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.2rem; letter-spacing: 0.22em; font-weight: 500;
+}
+.wt-reserve-link {
+  padding: 0.48rem 0.95rem; border: 1px solid rgba(200, 169, 126, 0.42); color: var(--gold);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.wt-reserve-link:hover { background: var(--gold); color: #090807; }
+
+/* Full-Viewport Persistent 3D WebGL Canvas Stage */
+.wt-stage-fixed {
+  position: fixed; inset: 0; z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+.wt-glow-halo {
+  position: absolute; inset: 15% 22%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 169, 126, 0.14) 0%, rgba(9, 8, 7, 0) 70%);
+  filter: blur(36px);
+}
+#watch-webgl-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+
+/* 4 Narrative Acts Layered Cleanly Over the 3D Stage */
+.wt-journey { position: relative; z-index: 10; }
+.wt-act {
+  min-height: 100svh;
+  padding: clamp(5.5rem, 11vh, 7.5rem) var(--pad) clamp(2.5rem, 5vh, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+/* Act 01 */
+.wt-act1-top { text-align: center; }
+.wt-hero-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(3.4rem, 8.2vw, 7.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 0.65rem 0 0;
+}
+.wt-act1-bottom {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem;
+  flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1.25rem;
+}
+.wt-lead {
+  max-width: 48ch; font-size: 0.95rem; line-height: 1.65; color: var(--muted); margin: 0;
+}
+
+/* Act 02 */
+.wt-act-2 { justify-content: center; min-height: 115svh; }
+.wt-col-left {
+  max-width: 460px;
+  background: linear-gradient(90deg, rgba(9, 8, 7, 0.72) 0%, rgba(9, 8, 7, 0) 100%);
+  padding-right: 1.5rem;
+}
+.wt-heading {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  line-height: 1.04;
+  margin: 0.75rem 0 1.25rem;
+}
+.wt-body {
+  font-size: 0.96rem; line-height: 1.7; color: var(--muted); margin: 0 0 2rem;
+}
+.wt-specs {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.15rem 2rem;
+  border-top: 1px solid var(--line); padding-top: 1.5rem; margin: 0;
+}
+.wt-specs dt { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.wt-specs dd { margin: 0.25rem 0 0; font-size: 1rem; color: var(--ink); }
+
+/* Act 03: Centered 3D Z-Axis Exploded Cutaway */
+.wt-act-3 { min-height: 135svh; }
+.wt-act3-top { text-align: center; }
+.wt-act3-bottom {
+  display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+  background: rgba(9, 8, 7, 0.82); backdrop-filter: blur(10px);
+  padding: 1.25rem 1.5rem; border: 1px solid var(--line);
+}
+.wt-caliber-stat strong { display: block; margin-top: 0.3rem; font-size: 1.05rem; color: var(--ink); font-weight: 500; }
+.wt-xray-btn {
+  padding: 0.65rem 1.1rem; border: 1px solid rgba(200, 169, 126, 0.52);
+  background: transparent; color: var(--gold); cursor: pointer;
+}
+.wt-xray-btn[aria-pressed='true'] { background: var(--gold); color: #090807; }
+
+/* Act 04: Allocation */
+.wt-act-4 { justify-content: center; align-items: flex-end; min-height: 110svh; }
+.wt-col-right { width: min(500px, 100%); }
+.wt-allocation-card {
+  background: rgba(18, 16, 14, 0.9); backdrop-filter: blur(10px);
+  border: 1px solid rgba(200, 169, 126, 0.28);
+  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+.wt-form { display: grid; gap: 1.15rem; }
+.wt-field { display: grid; gap: 0.4rem; }
+.wt-field input, .wt-field select {
+  width: 100%; padding: 0.75rem 0.9rem;
+  background: #0d0c0b; border: 1px solid var(--line); color: var(--ink);
+  font-size: 0.92rem;
+}
+.wt-submit {
+  margin-top: 0.4rem; padding: 0.95rem 1.5rem; border: none;
+  background: var(--gold); color: #090807; font-weight: 600; letter-spacing: 0.03em; cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+.wt-submit:hover { opacity: 0.9; }
+.wt-confirm { margin: 0.4rem 0 0; font-size: 0.86rem; color: var(--gold); line-height: 1.5; }
+
+.wt-footer {
+  position: relative; z-index: 10;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  padding: 2rem var(--pad) 3rem; border-top: 1px solid var(--line); background: var(--bg);
+}
+
+@media (max-width: 900px) {
+  .wt-stage-fixed { opacity: 0.45; }
+  .wt-act-4 { align-items: stretch; }
+  .wt-col-right { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

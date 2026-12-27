@@ -1,0 +1,199 @@
+:root {
+  --bg: #090808;
+  --panel: rgba(12, 11, 10, 0.78);
+  --ink: #f3efe6;
+  --muted: #b6afa2;
+  --gold: #d2b27c;
+  --gold-soft: rgba(210, 178, 124, 0.28);
+  --border: rgba(243, 239, 230, 0.13);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  line-height: 1.62;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--gold); color: #12100d; padding: 0.7rem 1rem; z-index: 300;
+}
+.skip-link:focus { left: 1rem; top: 1rem; }
+
+/* Header */
+.vg-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 1rem clamp(1.25rem, 4vw, 3.2rem);
+  background: linear-gradient(180deg, rgba(9, 8, 8, 0.9) 0%, rgba(9, 8, 8, 0) 100%);
+}
+.vg-back { color: var(--muted); text-decoration: none; font-size: 0.8rem; }
+.vg-back:hover { color: var(--ink); }
+.vg-wordmark {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.18rem; font-weight: 500; letter-spacing: 0.28em;
+  color: var(--ink); text-decoration: none;
+}
+.vg-nav { display: flex; justify-content: flex-end; align-items: center; gap: 1.5rem; font-size: 0.82rem; }
+.vg-nav a { color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
+.vg-nav a:hover { color: var(--ink); }
+.vg-cta-link {
+  color: var(--gold) !important; border: 1px solid var(--gold-soft);
+  padding: 0.4rem 0.9rem; border-radius: 999px;
+}
+
+/* Fixed Fullscreen 3D Stage + Instant-LCP Fallback Poster */
+.vg-stage {
+  position: fixed; inset: 0; z-index: 1; pointer-events: auto;
+  background: radial-gradient(circle at 64% 48%, #191613 0%, #090808 66%);
+}
+.vg-poster {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  opacity: 1; transition: opacity 0.85s ease;
+  pointer-events: none;
+}
+.vg-poster.is-hidden { opacity: 0; }
+
+.vg-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  cursor: grab; opacity: 0; transition: opacity 0.7s ease;
+}
+.vg-canvas.is-ready { opacity: 1; }
+.vg-canvas:active { cursor: grabbing; }
+
+.vg-stage-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 45%, rgba(6, 5, 5, 0.56) 100%),
+    linear-gradient(90deg, rgba(9, 8, 8, 0.42) 0%, transparent 32%, transparent 68%, rgba(9, 8, 8, 0.42) 100%);
+}
+
+/* Non-Overlapping Sub-Header Chapter & View Control Dock */
+.vg-hud {
+  position: fixed; top: 4.15rem; left: 0; right: 0;
+  z-index: 55; display: flex; justify-content: center; padding: 0 1rem;
+  pointer-events: none;
+}
+.vg-hud-bar {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 0.65rem;
+  padding: 0.34rem 0.42rem 0.34rem 0.9rem; border-radius: 999px;
+  background: rgba(14, 13, 12, 0.82); backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.vg-shot-indicator {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  font-size: 0.76rem; letter-spacing: 0.05em; color: var(--muted); white-space: nowrap;
+}
+.vg-shot-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex: none; }
+.vg-pill-btn {
+  padding: 0.42rem 0.92rem; border-radius: 999px;
+  border: 1px solid var(--gold-soft); background: rgba(210, 178, 124, 0.1);
+  color: var(--gold); font-size: 0.76rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.vg-pill-btn:active { transform: scale(0.97); }
+.vg-pill-btn[aria-pressed="true"], .vg-pill-btn:hover {
+  background: var(--gold); color: #12100d; border-color: var(--gold);
+}
+
+/* Scroll Acts (Generous top clearance below sub-header dock — zero HUD overlap!) */
+.vg-main { position: relative; z-index: 10; pointer-events: none; }
+.vg-act {
+  min-height: 105svh;
+  display: flex; align-items: center;
+  padding: 8.5rem clamp(1.25rem, 5vw, 4.5rem) 5.5rem;
+}
+.vg-act-tall { min-height: 155svh; }
+.vg-act-left { justify-content: flex-start; }
+.vg-act-right { justify-content: flex-end; }
+.vg-act-final { min-height: 112svh; padding-bottom: 6.5rem; }
+
+.vg-panel {
+  pointer-events: auto;
+  width: min(440px, 41vw);
+  padding: clamp(1.5rem, 2.8vw, 2.25rem);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+}
+.vg-eyebrow {
+  margin: 0 0 0.7rem; font-size: 0.74rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--gold); font-weight: 600;
+}
+.vg-h1, .vg-h2 {
+  margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400;
+  line-height: 1.05; color: var(--ink); text-wrap: balance;
+}
+.vg-h1 { font-size: clamp(3rem, 5.8vw, 4.9rem); }
+.vg-h1 em { font-style: italic; color: var(--gold); }
+.vg-h2 { font-size: clamp(2rem, 3.6vw, 3rem); }
+
+.vg-lead, .vg-copy { margin: 1.05rem 0 0; color: var(--muted); font-size: 0.94rem; text-wrap: pretty; }
+.vg-drag-cue { margin: 1.45rem 0 0; font-size: 0.78rem; color: rgba(243, 239, 230, 0.52); }
+
+.vg-hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.65rem; }
+.vg-btn-gold {
+  display: inline-block; padding: 0.78rem 1.35rem; background: var(--gold); color: #12100d;
+  border: none; text-decoration: none; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+}
+.vg-btn-ghost {
+  display: inline-block; padding: 0.78rem 1.25rem; border: 1px solid var(--border);
+  color: var(--ink); text-decoration: none; font-size: 0.85rem;
+}
+.vg-btn-full { width: 100%; }
+
+.vg-facts {
+  margin: 1.45rem 0 0; border-top: 1px solid var(--border);
+}
+.vg-facts > div {
+  padding: 0.72rem 0; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; gap: 1rem; font-size: 0.84rem;
+}
+.vg-facts dt { color: var(--muted); }
+.vg-facts dd { margin: 0; text-align: right; color: var(--ink); font-weight: 500; }
+
+.vg-layers {
+  margin: 1.3rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.65rem;
+  font-size: 0.84rem; color: var(--muted);
+}
+.vg-layers strong { color: var(--gold); font-weight: 600; }
+
+/* Private Salon Form */
+.vg-form { margin-top: 1.4rem; display: grid; gap: 0.95rem; }
+.vg-form label { display: grid; gap: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+.vg-form input, .vg-form select {
+  padding: 0.72rem 0.85rem; background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border); color: var(--ink);
+}
+.vg-form select option { background: #141210; color: var(--ink); }
+.vg-form-done { margin: 0; font-size: 0.84rem; color: var(--gold); }
+
+/* Mobile Portrait Art Direction: Watch frames cleanly above bottom editorial cards */
+@media (max-width: 920px) {
+  .vg-header { grid-template-columns: auto 1fr; }
+  .vg-nav { display: none; }
+  .vg-wordmark { text-align: right; }
+  .vg-hud { top: 3.85rem; }
+  .vg-act {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 55svh 1rem 3rem;
+    min-height: 110svh;
+  }
+  .vg-act-tall { min-height: 135svh; }
+  .vg-panel { width: 100%; max-width: 520px; }
+  .vg-shot-indicator { max-width: 48vw; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

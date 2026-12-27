@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hana Mori — Architectural Light &amp; Stillness (Monograph)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="sr-only" aria-live="polite" id="photo-live"></div>
+
+    <!-- Whisper-Quiet Gallery Header -->
+    <header class="ph-header">
+      <a href="./index.html" class="ph-micro">← Scenarios</a>
+      <a href="#top" class="ph-name">HANA MORI</a>
+      <div class="ph-mode-switch" role="group" aria-label="Gallery layout view">
+        <button type="button" class="ph-mode-btn" data-mode="monograph" aria-pressed="true">Monograph</button>
+        <span aria-hidden="true" style="opacity: 0.35">/</span>
+        <button type="button" class="ph-mode-btn" data-mode="contact" aria-pressed="false">Contact Sheet</button>
+      </div>
+    </header>
+
+    <main id="top" class="ph-main">
+      <!-- Extreme Negative Space Editorial Opening -->
+      <section class="ph-intro">
+        <p class="ph-micro">SERIES IV · KYOTO, NAOSHIMA &amp; REYKJANES · 2024–2026</p>
+        <h1 class="ph-title">Quiet architecture<br /><em>shaped by daylight.</em></h1>
+        <p class="ph-colophon">
+          Level 1–2 Premium Minimalism · Zero JS animation libraries · Pure CSS
+          <code>animation-timeline: view()</code> unveils &amp; native View Transitions API
+          lightbox morphing.
+        </p>
+      </section>
+
+      <!-- Photographic Plates (Morphs seamlessly between Monograph & Contact Sheet via View Transitions) -->
+      <section class="ph-gallery" id="ph-gallery" data-layout="monograph" aria-label="Photographic series"></section>
+
+      <footer class="ph-footer">
+        <span class="ph-micro">HANA MORI ARCHIVE · PRINTS BY INQUIRY</span>
+        <span class="ph-micro">STUDIO@HANAMORI.PHOTO</span>
+      </footer>
+    </main>
+
+    <!-- Native Shared-Element View Transitions Lightbox -->
+    <div class="ph-lightbox" id="ph-lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+      <div class="ph-lb-top">
+        <span class="ph-micro" id="lb-index"></span>
+        <div class="ph-lb-nav">
+          <button type="button" class="ph-micro ph-lb-btn" id="lb-prev">← Prev</button>
+          <button type="button" class="ph-micro ph-lb-btn" id="lb-next">Next →</button>
+          <button type="button" class="ph-micro ph-lb-btn" id="lb-close">Close (Esc)</button>
+        </div>
+      </div>
+
+      <figure class="ph-lb-figure">
+        <div class="ph-lb-frame" id="lb-frame"></div>
+        <figcaption class="ph-lb-caption">
+          <h2 id="lb-title"></h2>
+          <p class="ph-micro" id="lb-meta"></p>
+        </figcaption>
+      </figure>
+    </div>
+
+    <script type="module" src="/src/photography/photography.js"></script>
+  </body>
+</html>

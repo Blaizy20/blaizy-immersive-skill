@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skill v2 — Reassessed Comparison Prototypes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0; background: #f6f5f0; color: #191918;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        padding: clamp(2rem, 5vw, 4.5rem);
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; }
+      h1 {
+        font-family: 'Instrument Serif', Georgia, serif; font-weight: 400;
+        font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: 1.04; margin: 0 0 0.85rem;
+      }
+      p.lead { max-width: 60ch; color: #57554f; line-height: 1.62; margin: 0 0 2.75rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+      .card {
+        background: #fff; padding: 1.75rem; border: 1px solid rgba(25,25,24,0.1);
+        display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;
+        text-decoration: none; color: inherit;
+        transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), box-shadow 0.25s ease;
+      }
+      .card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(25,25,24,0.06); }
+      .card h2 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 1.85rem; margin: 0 0 0.5rem; }
+      .card p { margin: 0; font-size: 0.92rem; line-height: 1.6; color: #57554f; }
+      .fixes { margin: 0; padding-left: 1.1rem; font-size: 0.84rem; color: #363532; line-height: 1.55; }
+      .links { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid rgba(25,25,24,0.08); font-size: 0.84rem; font-weight: 600; }
+      .v1-ref { color: #6e6c66; font-weight: 500; text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Second-Generation Prototype Reassessment</h1>
+      <p class="lead">
+        Side-by-side upgrades of the three targeted prototypes applying the v2 skill guardrails—while
+        keeping the v1 prototypes untouched on ports 4173 &amp; 4174 for honest comparison.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <div>
+            <h2>Alex Rivera — Portfolio v2</h2>
+            <p>Archival warm paper &amp; deep Prussian ink monograph replacing leaked skill copy and disconnected demo widgets.</p>
+            <ul class="fixes" style="margin-top:0.85rem">
+              <li>Zero internal skill or performance jargon in public copy</li>
+              <li>Zero <code>01 //</code> monospace eyebrows or vermilion repeats</li>
+              <li>One unified editorial index + View Transitions case reader</li>
+            </ul>
+          </div>
+          <div class="links">
+            <a href="./portfolio-v2.html" style="color:#132238">Open v2 Upgrade →</a>
+            <a class="v1-ref" href="http://127.0.0.1:4173/" target="_blank" rel="noreferrer">Compare v1</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h2>VELOX 01 — Sneaker v2</h2>
+            <p>Studio concept photography, global colorway state sync, heel-strike midsole compression, and real retail trust essentials.</p>
+            <ul class="fixes" style="margin-top:0.85rem">
+              <li>Generated 85mm studio concept plates (no flat SVG shoe)</li>
+              <li>Single-source colorway sync across Hero, Compression Lab &amp; Bag</li>
+              <li>Size guide modal, sold-out size state, shipping &amp; returns strip</li>
+            </ul>
+          </div>
+          <div class="links">
+            <a href="./sneaker-v2.html" style="color:#1c3d2e">Open v2 Upgrade →</a>
+            <a class="v1-ref" href="http://127.0.0.1:4174/sneaker.html" target="_blank" rel="noreferrer">Compare v1</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h2>Valois Genève — Watch v2</h2>
+            <p>Telephoto 25° 3D camera blocking with unobstructed optical safe zones, micro-brushed metal textures, and pure Geneva voice.</p>
+            <ul class="fixes" style="margin-top:0.85rem">
+              <li>Typography &amp; specs never overlap the 3D watch silhouette</li>
+              <li>Procedural brushed titanium &amp; leather grain maps + negative fill</li>
+              <li>Zero technical WebGL/PBR jargon in public luxury copy</li>
+            </ul>
+          </div>
+          <div class="links">
+            <a href="./watch-v2.html" style="color:#8f6d3d">Open v2 Upgrade →</a>
+            <a class="v1-ref" href="http://127.0.0.1:4174/watch.html" target="_blank" rel="noreferrer">Compare v1</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

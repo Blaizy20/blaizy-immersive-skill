@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alex Rivera — Interactive Product &amp; Frontend Designer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="sr-only" aria-live="polite" id="pf-live"></div>
+
+    <!-- Calm Borderless Studio Navigation (zero monospace eyebrows, zero leaked skill labels) -->
+    <header class="pf-header">
+      <a href="#top" class="pf-brand">Alex Rivera</a>
+      <nav class="pf-nav" aria-label="Primary">
+        <a href="#selected-work">Selected Work</a>
+        <a href="#practice">Practice</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a href="./index.html" class="pf-quiet-link">All v2 Tests</a>
+    </header>
+
+    <main id="top" class="pf-main">
+      <!-- Borderless Archival Editorial Hero -->
+      <section class="pf-hero">
+        <p class="pf-location">San Francisco &amp; Remote — Independent Design Engineer</p>
+        <h1 class="pf-h1">
+          Crafting calm, tactile<br /><em>digital products</em> for<br />ambitious studios.
+        </h1>
+        <div class="pf-hero-foot">
+          <p class="pf-intro">
+            Over the past seven years I have partnered with founders, industrial designers, and
+            product teams to turn early prototypes into enduring web flagships and design systems.
+          </p>
+          <a href="#selected-work" class="pf-cta">Explore Four Studies ↓</a>
+        </div>
+      </section>
+
+      <!-- ONE Connected Signature Interaction: Editorial Index Driving Live Architectural Plate Stage -->
+      <section id="selected-work" class="pf-work-section" aria-label="Selected client studies">
+        <div class="pf-work-top">
+          <h2 class="pf-section-title">Selected Work</h2>
+          <div class="pf-filters" role="group" aria-label="Filter projects">
+            <button type="button" class="pf-filter" data-cat="all" aria-pressed="true">Everything</button>
+            <button type="button" class="pf-filter" data-cat="products" aria-pressed="false">Digital Products</button>
+            <button type="button" class="pf-filter" data-cat="flagships" aria-pressed="false">Brand Flagships</button>
+          </div>
+        </div>
+
+        <div class="pf-split-stage">
+          <!-- Interactive Project Index -->
+          <div class="pf-index-list" id="pf-index"></div>
+
+          <!-- Synchronized Live Preview Plate (sticks cleanly on desktop; opens full View Transition study on click) -->
+          <div class="pf-preview-column">
+            <button type="button" class="pf-preview-frame" id="pf-preview-btn" aria-label="Open highlighted study">
+              <div class="pf-preview-visual" id="pf-preview-visual"></div>
+              <div class="pf-preview-caption">
+                <span id="pf-preview-client"></span>
+                <span class="pf-preview-action">Read Case Study →</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calm Editorial Practice Note (Authentic Human Voice — Zero Tech-Demo Widgets or Skill Copy) -->
+      <section id="practice" class="pf-practice">
+        <div class="pf-practice-grid">
+          <h2 class="pf-section-title">How I work</h2>
+          <div class="pf-practice-body">
+            <p class="pf-practice-lead">
+              Most product teams do not need louder interfaces—they need sharper hierarchy, faster
+              feedback, and interactions that respect the person on the other side of the glass.
+            </p>
+            <div class="pf-practice-cols">
+              <div>
+                <h3>Product Prototyping</h3>
+                <p>
+                  Working directly in real code from week one so typography, scroll rhythm, and
+                  touch responsiveness are judged in the browser rather than static slides.
+                </p>
+              </div>
+              <div>
+                <h3>Design Systems</h3>
+                <p>
+                  Building durable component foundations that bridge brand expression and everyday
+                  engineering speed without bloating product bundles.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiet Direct Contact -->
+      <section id="contact" class="pf-contact">
+        <h2 class="pf-contact-title">Available for Q2 collaborations.</h2>
+        <p class="pf-contact-copy">
+          Taking on two client engagements this spring—product launches, flagship redesigns, or
+          embedded design engineering.
+        </p>
+        <a href="mailto:hello@alexrivera.example" class="pf-cta">hello@alexrivera.example →</a>
+      </section>
+    </main>
+
+    <footer class="pf-footer">
+      <span>Alex Rivera · San Francisco</span>
+      <span>Concept Portfolio Prototype (Sample Client Studies)</span>
+    </footer>
+
+    <!-- Zero-Overlap Flex Case Study Reader (Shared-Element View Transitions API) -->
+    <div class="pf-modal-bg" id="pf-modal-bg" hidden role="dialog" aria-modal="true" aria-labelledby="pm-title">
+      <div class="pf-modal">
+        <div class="pf-modal-bar">
+          <span id="pm-meta" class="pf-modal-meta"></span>
+          <button type="button" class="pf-modal-close" id="pm-close">Close</button>
+        </div>
+        <div class="pf-modal-art" id="pm-art"></div>
+        <div class="pf-modal-content">
+          <div>
+            <h2 id="pm-title"></h2>
+            <p id="pm-lead" class="pf-modal-lead"></p>
+            <h3>Context</h3>
+            <p id="pm-context"></p>
+            <h3>What Changed</h3>
+            <p id="pm-solution"></p>
+          </div>
+          <dl class="pf-modal-facts">
+            <div><dt>Partner</dt><dd id="pm-partner"></dd></div>
+            <div><dt>Role</dt><dd id="pm-role"></dd></div>
+            <div><dt>Year</dt><dd id="pm-year"></dd></div>
+            <div><dt>Deliverables</dt><dd id="pm-deliv"></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/portfolio/portfolio.js"></script>
+  </body>
+</html>

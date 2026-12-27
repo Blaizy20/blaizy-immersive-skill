@@ -1,0 +1,194 @@
+/* ==========================================================================
+   SCENARIO 3: HANA MORI — MINIMALIST PHOTOGRAPHY MONOGRAPH
+   Direction: Premium Minimalism + Luxury Editorial (Level 1-2, 0 KB JS libs!)
+   Progressive Enhancement Rule: NEVER hide plates in base CSS rules; CSS
+   scroll-driven keyframes inside @supports + prefers-reduced-motion own entry.
+   ========================================================================== */
+:root {
+  --wall: #faf9f5;
+  --ink: #171614;
+  --muted: #6c6860;
+  --hairline: rgba(23, 22, 20, 0.11);
+  --pad: clamp(1.5rem, 5vw, 5.5rem);
+  --ease: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 4px; }
+
+.ph-micro {
+  font-size: 0.69rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Header */
+.ph-header {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 1.35rem var(--pad);
+  background: rgba(250, 249, 245, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hairline);
+}
+.ph-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.25rem; letter-spacing: 0.14em; font-weight: 500;
+}
+.ph-mode-switch { display: inline-flex; align-items: center; gap: 0.55rem; }
+.ph-mode-btn {
+  border: none; background: transparent; padding: 0.2rem 0; cursor: pointer;
+  font-size: 0.69rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 1px solid transparent; transition: color 0.25s ease, border-color 0.25s ease;
+}
+.ph-mode-btn[aria-pressed='true'] { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* Intro with Generous Gallery Breathing Room */
+.ph-main { padding-inline: var(--pad); max-width: 1440px; margin: 0 auto; }
+.ph-intro {
+  padding-block: clamp(5.5rem, 14vh, 11rem) clamp(4.5rem, 10vh, 8.5rem);
+  max-width: 720px;
+}
+.ph-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.8rem, 6.4vw, 5.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin: 1.25rem 0 1.75rem;
+}
+.ph-colophon {
+  font-size: 0.88rem; line-height: 1.7; color: var(--muted); max-width: 50ch; margin: 0;
+}
+.ph-colophon code { font-size: 0.82rem; color: var(--ink); }
+
+/* Monograph Asymmetric Gallery Layout */
+.ph-gallery[data-layout='monograph'] {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(5rem, 11vh, 9.5rem) clamp(1.25rem, 3vw, 3rem);
+  align-items: start;
+}
+.ph-gallery[data-layout='monograph'] .ph-plate:nth-child(6n + 1) { grid-column: 1 / span 7; }
+.ph-gallery[data-layout='monograph'] .ph-plate:nth-child(6n + 2) { grid-column: 7 / -1; }
+.ph-gallery[data-layout='monograph'] .ph-plate:nth-child(6n + 3) { grid-column: 2 / span 8; }
+.ph-gallery[data-layout='monograph'] .ph-plate:nth-child(6n + 4) { grid-column: 1 / span 5; }
+.ph-gallery[data-layout='monograph'] .ph-plate:nth-child(6n + 5) { grid-column: 7 / -1; margin-top: 4rem; }
+.ph-gallery[data-layout='monograph'] .ph-plate:nth-child(6n + 6) { grid-column: 3 / span 8; }
+
+/* Contact Sheet View (Morphed via View Transitions API) */
+.ph-gallery[data-layout='contact'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.ph-plate {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.ph-frame-btn {
+  display: block; width: 100%; border: none; padding: 0; background: #efede6;
+  cursor: zoom-in; overflow: hidden; aspect-ratio: 4 / 3;
+}
+.ph-frame-btn.portrait { aspect-ratio: 4 / 5; }
+.ph-gallery[data-layout='contact'] .ph-frame-btn { aspect-ratio: 4 / 3; }
+
+.ph-art {
+  width: 100%; height: 100%;
+  transition: transform 0.85s var(--ease);
+}
+.ph-art svg { width: 100%; height: 100%; display: block; }
+@media (hover: hover) and (pointer: fine) {
+  .ph-frame-btn:hover .ph-art { transform: scale(1.03); }
+}
+
+.ph-caption {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding-top: 0.35rem; border-top: 1px solid var(--hairline);
+}
+.ph-caption-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.2rem; font-weight: 500;
+}
+
+/* Native CSS Scroll-Driven Unveil (Zero JS! Base CSS stays 100% visible) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ph-gallery[data-layout='monograph'] .ph-frame-btn {
+      animation: plate-unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    @keyframes plate-unveil {
+      from { clip-path: inset(10% 0% 0% 0%); opacity: 0.35; }
+      to   { clip-path: inset(0% 0% 0% 0%); opacity: 1; }
+    }
+  }
+}
+
+/* Native View Transitions API Lightbox */
+::view-transition-group(*) {
+  animation-duration: 0.42s;
+  animation-timing-function: var(--ease);
+}
+
+.ph-lightbox {
+  position: fixed; inset: 0; z-index: 80;
+  background: var(--wall);
+  display: grid; grid-template-rows: auto 1fr;
+  padding: 1.35rem var(--pad) 2.5rem;
+}
+.ph-lightbox[hidden] { display: none; }
+.ph-lb-top {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 1rem; border-bottom: 1px solid var(--hairline);
+}
+.ph-lb-nav { display: flex; gap: 1.25rem; }
+.ph-lb-btn { border: none; background: transparent; cursor: pointer; padding: 0.25rem 0; }
+.ph-lb-btn:hover { color: var(--ink); }
+.ph-lb-figure {
+  margin: 0; display: grid; grid-template-rows: 1fr auto; gap: 1.25rem;
+  place-items: center; padding-top: 1.5rem; min-height: 0;
+}
+.ph-lb-frame {
+  width: min(960px, 100%); max-height: 70svh; aspect-ratio: 4 / 3; overflow: hidden;
+}
+.ph-lb-frame svg { width: 100%; height: 100%; display: block; }
+.ph-lb-caption { text-align: center; }
+.ph-lb-caption h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400; font-size: 1.75rem; margin: 0 0 0.25rem;
+}
+.ph-lb-caption p { margin: 0; }
+
+.ph-footer {
+  margin-top: clamp(6rem, 12vh, 10rem);
+  padding: 2rem 0 3.5rem;
+  border-top: 1px solid var(--hairline);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+
+@media (max-width: 820px) {
+  .ph-gallery[data-layout='monograph'] { grid-template-columns: 1fr; gap: 3.5rem; }
+  .ph-gallery[data-layout='monograph'] .ph-plate:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
+  .ph-gallery[data-layout='contact'] { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) { animation-duration: 0.14s !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Valois Genève — Calibre N°07</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="sr-only" aria-live="polite" id="w2-live"></div>
+
+    <header class="w2-header">
+      <a href="./index.html" class="w2-link">All v2 Tests</a>
+      <span class="w2-maison">VALOIS GENÈVE</span>
+      <a href="#salon" class="w2-btn-outline">Private Salon</a>
+    </header>
+
+    <!-- Fixed Telephoto 3D Stage (watch is offset/framed into dedicated clear zones per act — zero text overlap!) -->
+    <div class="w2-stage-fixed" aria-hidden="true">
+      <div class="w2-studio-vignette"></div>
+      <canvas id="w2-canvas" tabindex="-1"></canvas>
+    </div>
+
+    <main class="w2-main">
+      <!-- ACT 01: Asymmetric Left Editorial Hook — Watch owns the right 55% cleanly unobstructed -->
+      <section class="w2-act w2-act-1" data-act="1">
+        <div class="w2-copy-left">
+          <p class="w2-kicker">Geneva Manufacture · Numbered Edition of 75</p>
+          <h1 class="w2-h1"><em>Calibre</em> N°07</h1>
+          <p class="w2-lead">
+            Hand-finished Grade 5 titanium and champagne gold shaped to 8.4 millimeters. Move your
+            cursor to catch light along the beveled bezel, or scroll to inspect the movement.
+          </p>
+          <div class="w2-actions">
+            <a href="#salon" class="w2-btn-gold">Request Private Dossier</a>
+            <a href="#calibre" class="w2-text-link">Explore the Movement ↓</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 02: Side Profile Study — Copy right, Watch cleanly docked left in crisp side profile -->
+      <section class="w2-act w2-act-2" data-act="2">
+        <div class="w2-copy-right">
+          <p class="w2-kicker">Architecture of the Case</p>
+          <h2 class="w2-h2">Tapered to vanish beneath a cuff.</h2>
+          <p class="w2-body">
+            Turned from a single billet of satin-brushed Grade 5 titanium, paired with a fluted
+            champagne gold winding crown and twin chamfered chronograph pushers.
+          </p>
+          <dl class="w2-specs">
+            <div><dt>Case Diameter</dt><dd>39.5 mm</dd></div>
+            <div><dt>Total Height</dt><dd>8.4 mm</dd></div>
+            <div><dt>Crystal</dt><dd>Domed Box Sapphire</dd></div>
+            <div><dt>Water Resistance</dt><dd>50 Meters</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ACT 03: Exploded Calibre V-07 — Compact Left Narrative, Watch explodes cleanly across right 58% -->
+      <section id="calibre" class="w2-act w2-act-3" data-act="3">
+        <div class="w2-copy-left">
+          <p class="w2-kicker">Manufacture Calibre V-07</p>
+          <h2 class="w2-h2">28,800 vibrations per hour, held in stillness.</h2>
+          <p class="w2-body">
+            Six hand-assembled horological layers separate along the dial axis to reveal Côtes de
+            Genève bridges, ruby jewel bearings, and the free-sprung balance wheel in motion.
+          </p>
+          <dl class="w2-specs">
+            <div><dt>Power Reserve</dt><dd>72 Hours</dd></div>
+            <div><dt>Jewels</dt><dd>33 Synthetic Rubies</dd></div>
+          </dl>
+          <button type="button" class="w2-btn-outline" id="w2-explode-btn" aria-pressed="false" style="margin-top: 1.5rem">
+            Inspect Assembled / Exploded
+          </button>
+        </div>
+      </section>
+
+      <!-- ACT 04: Reassembled Salon Allocation — Watch left, Salon Form right, zero collision -->
+      <section id="salon" class="w2-act w2-act-4" data-act="4">
+        <div class="w2-copy-right w2-salon-card">
+          <p class="w2-kicker">Private Allocation</p>
+          <h2 class="w2-h2">Arrange a Salon Viewing.</h2>
+          <p class="w2-body">
+            Delivered personally through our Geneva, Tokyo, and New York salons. Illustrative
+            concept reference CHF 42,800.
+          </p>
+          <form class="w2-form" id="w2-form">
+            <label><span>Full Name</span><input type="text" required placeholder="Elena Vance" /></label>
+            <label><span>Email</span><input type="email" required placeholder="elena@example.ch" /></label>
+            <label>
+              <span>Preferred Salon</span>
+              <select>
+                <option>Geneva — Rue du Rhône</option>
+                <option>Tokyo — Ginza</option>
+                <option>New York — Madison Avenue</option>
+              </select>
+            </label>
+            <button type="submit" class="w2-btn-gold" style="width: 100%">Request Dossier</button>
+            <p class="w2-confirm" id="w2-confirm" hidden>
+              Your private salon inquiry has been recorded (concept demonstration).
+            </p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="w2-footer">
+      <span>Valois Genève · Rue du Rhône, Geneva</span>
+      <span>Concept Horology Showcase (Fictional Maison)</span>
+    </footer>
+
+    <script type="module" src="/src/watch/watch.js"></script>
+  </body>
+</html>
