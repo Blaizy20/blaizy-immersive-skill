@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 /**
- * validate-skill.mjs
- * Validates the immersive-web-design Antigravity skill structure, SKILL.md
- * YAML frontmatter, internal relative markdown links, non-empty files,
- * 30+ animation pattern coverage, and verified repository count.
+ * validate-skill.mjs (Layer 1 — Structural Validation, v3.2)
+ * Validates the immersive-web-design Antigravity skill structure:
+ * - Required files & non-empty content
+ * - Valid SKILL.md YAML frontmatter (`name` + non-empty `description`)
+ * - All internal relative Markdown links
+ * - Reference routing consistency (every file in references/ linked in SKILL.md)
+ * - Duplicate animation pattern IDs & duplicate repository entries
+ * - Documented counts matching actual parsed contents
+ * - Truthful repository evidence accounting (indexed vs [SRC] vs [DEMO 200] vs [VIS])
+ *   — structural index check only; does NOT claim live external URL revalidation.
  *
  * Usage:
  *   node scripts/validate-skill.mjs [skill-root-dir]
@@ -29,24 +35,28 @@ function walk(dir, list = []) {
 
 // 1. Validate SKILL.md & YAML Frontmatter
 const skillMdPath = path.join(skillRoot, 'SKILL.md');
+let skillTxt = '';
 if (!fs.existsSync(skillMdPath)) {
   errors.push('Missing required SKILL.md');
 } else {
-  const txt = fs.readFileSync(skillMdPath, 'utf8');
-  const fmMatch = txt.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  skillTxt = fs.readFileSync(skillMdPath, 'utf8');
+  const fmMatch = skillTxt.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!fmMatch) {
     errors.push('SKILL.md missing YAML frontmatter block');
   } else {
     const fm = fmMatch[1];
     const nameMatch = fm.match(/^name:\s*(.+)$/m);
-    const descMatch = fm.match(/^description:/m);
+    const descBlock = fm.match(/^description:\s*(?:[>|][-+]?)\s*\r?\n((?:\s+.+\r?\n?)+)|^description:\s*(.+)$/m);
     if (!nameMatch) errors.push('SKILL.md frontmatter missing `name`');
     else if (!/^[a-z0-9-]+$/.test(nameMatch[1].trim())) {
       errors.push(`SKILL.md name "${nameMatch[1].trim()}" must be lowercase hyphenated`);
     }
-    if (!descMatch) errors.push('SKILL.md frontmatter missing `description`');
+    const descText = descBlock ? (descBlock[1] || descBlock[2] || '').trim() : '';
+    if (!descText || descText.length < 20) {
+      errors.push('SKILL.md frontmatter missing meaningful non-empty `description`');
+    }
   }
-  const lineCount = txt.split(/\r?\n/).length;
+  const lineCount = skillTxt.split(/\r?\n/).length;
   if (lineCount > 180) warnings.push(`SKILL.md is ${lineCount} lines (keep concise <= 180 lines for progressive disclosure)`);
 }
 
@@ -80,7 +90,7 @@ for (const rel of requiredFiles) {
   }
 }
 
-// 3. Check all files are non-empty & validate all relative markdown links
+// 3. Check all files are non-empty, validate relative links & routing consistency
 const allFiles = walk(skillRoot);
 let mdLinksChecked = 0;
 
@@ -107,34 +117,105 @@ for (const file of allFiles) {
   }
 }
 
-// 4. Verify >= 30 animation patterns & >= 30 verified repositories
+// Ensure every file in references/ is routed from SKILL.md
+const refsDir = path.join(skillRoot, 'references');
+if (fs.existsSync(refsDir) && skillTxt) {
+  for (const refFile of fs.readdirSync(refsDir).filter((f) => f.endsWith('.md'))) {
+    if (!skillTxt.includes(`references/${refFile}`)) {
+      errors.push(`Unrouted reference file not linked in SKILL.md: references/${refFile}`);
+    }
+  }
+}
+
+// 4. Animation patterns count + duplicate pattern ID detection
 const animPath = path.join(skillRoot, 'references/animation-techniques.md');
 let patternCount = 0;
+const duplicatePatternIds = [];
 if (fs.existsSync(animPath)) {
   const animTxt = fs.readFileSync(animPath, 'utf8');
-  const matches = animTxt.match(/^#{2,3}\s+\d{2}\.\s+/gm) || [];
-  patternCount = matches.length;
+  const seenIds = new Set();
+  for (const m of animTxt.matchAll(/^#{2,3}\s+(\d{2})\.\s+/gm)) {
+    const id = m[1];
+    patternCount++;
+    if (seenIds.has(id)) duplicatePatternIds.push(id);
+    seenIds.add(id);
+  }
   if (patternCount < 30) errors.push(`Expected >= 30 animation patterns, found ${patternCount}`);
+  if (duplicatePatternIds.length) {
+    errors.push(`Duplicate animation pattern IDs in animation-techniques.md: ${duplicatePatternIds.join(', ')}`);
+  }
 }
 
+// 5. Repository index evidence breakdown + duplicate URL/ID detection
 const repoIdxPath = path.join(skillRoot, 'references/repository-index.md');
-let repoCount = 0;
+let indexedRepositories = 0;
+let sourceInspectedRepositories = 0;
+let demoVerifiedRepositories = 0;
+let visuallyInspectedRepositories = 0;
+const duplicateRepos = [];
+
 if (fs.existsSync(repoIdxPath)) {
   const repoTxt = fs.readFileSync(repoIdxPath, 'utf8');
-  const rows = repoTxt.match(/^\|\s*\d{2}\s*\|\s*\[[^\]]+\]\(https:\/\/github\.com\/[^)]+\)/gm) || [];
-  repoCount = rows.length;
-  if (repoCount < 30) errors.push(`Expected >= 30 verified repositories, found ${repoCount}`);
+  const seenUrls = new Set();
+  const seenRowIds = new Set();
+  const rowRe = /^\|\s*(\d{2})\s*\|\s*\[[^\]]+\]\((https:\/\/github\.com\/[^)]+)\)\s*\|([^\n]+)$/gm;
+  for (const m of repoTxt.matchAll(rowRe)) {
+    const rowId = m[1];
+    const url = m[2].toLowerCase().replace(/\/+$/, '');
+    const rest = m[3];
+    indexedRepositories++;
+    if (seenRowIds.has(rowId) || seenUrls.has(url)) duplicateRepos.push(`${rowId}:${url}`);
+    seenRowIds.add(rowId);
+    seenUrls.add(url);
+    if (rest.includes('`[SRC]`')) sourceInspectedRepositories++;
+    if (rest.includes('`[DEMO 200]`')) demoVerifiedRepositories++;
+    if (rest.includes('`[VIS]`')) visuallyInspectedRepositories++;
+  }
+  if (indexedRepositories < 30) errors.push(`Expected >= 30 indexed repositories, found ${indexedRepositories}`);
+  if (duplicateRepos.length) errors.push(`Duplicate repository entries found: ${duplicateRepos.join(', ')}`);
 }
 
-console.log(JSON.stringify({
-  skillRoot,
-  totalFiles: allFiles.length,
-  relativeLinksChecked: mdLinksChecked,
-  animationPatterns: patternCount,
-  verifiedRepositories: repoCount,
-  warnings,
-  errors,
-  passed: errors.length === 0,
-}, null, 2));
+// 6. Verify documented counts in SKILL.md match actual parsed counts
+const examplesDir = path.join(skillRoot, 'examples');
+const actualExampleFiles = fs.existsSync(examplesDir) ? walk(examplesDir).length : 0;
+
+if (skillTxt) {
+  const patMention = skillTxt.match(/(\d+)\s+reusable animation patterns/i);
+  if (patMention && Number(patMention[1]) !== patternCount) {
+    errors.push(`SKILL.md documents ${patMention[1]} animation patterns, actual count is ${patternCount}`);
+  }
+  const exMention = skillTxt.match(/`examples\/`\s*\(`(\d+)`\s+modules\)/i);
+  if (exMention && Number(exMention[1]) !== actualExampleFiles) {
+    errors.push(`SKILL.md documents ${exMention[1]} example modules, actual count is ${actualExampleFiles}`);
+  }
+  const repoMention = skillTxt.match(/(\d+)\s+(?:indexed|verified)\s+repos/i);
+  if (repoMention && Number(repoMention[1]) !== indexedRepositories) {
+    errors.push(`SKILL.md documents ${repoMention[1]} repositories, actual indexed count is ${indexedRepositories}`);
+  }
+}
+
+console.log(
+  JSON.stringify(
+    {
+      layer: 'Layer 1 — Structural Validation',
+      skillRoot,
+      totalFiles: allFiles.length,
+      exampleModules: actualExampleFiles,
+      relativeLinksChecked: mdLinksChecked,
+      animationPatterns: patternCount,
+      indexedRepositories,
+      sourceInspectedRepositories,
+      demoVerifiedRepositories,
+      visuallyInspectedRepositories,
+      repositoryAuditNote:
+        'Counts reflect recorded evidence tags in references/repository-index.md; run optional external link revalidation separately to check live upstream URLs.',
+      warnings,
+      errors,
+      passed: errors.length === 0,
+    },
+    null,
+    2
+  )
+);
 
 process.exit(errors.length === 0 ? 0 : 1);

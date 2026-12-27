@@ -69,9 +69,28 @@
 
 ---
 
-## 3. Framework Adaptation Guidelines
+## 3. Framework Adaptation, SSR & Component Lifecycle Safety
 
-- **Next.js (App Router) / React**: Isolate animated islands in `'use client'` leaf components so Server Components stream fast HTML for LCP. Wrap GSAP in `useGSAP()` (from `@gsap/react`) for React StrictMode-safe cleanup. Dynamically import 3D/physics components with `next/dynamic({ ssr: false })` + a styled poster skeleton.
-- **Astro**: Ideal for editorial & product launches! Keep pages zero-JS by default, hydrate interactive islands (`client:visible` for below-the-fold showcases), and pair Astro `ClientRouter` (View Transitions) with GSAP/Three.js (pattern verified in `codrops/interlude`).
-- **Vue / Nuxt**: Use `motion-v`, GSAP inside `onMounted` + `gsap.context()` reverted in `onUnmounted`, or `lenis/vue`.
-- **Vanilla HTML / CSS / JS**: Pair native CSS Scroll-Driven Animations + View Transitions + ES-module GSAP/Lenis/OGL with zero build-tool lock-in.
+Component-based apps (React, Next.js, Vue, Svelte, Astro) mount, double-mount in dev StrictMode, route-transition, and unmount continuously. Every reusable motion or 3D module MUST honor:
+- **SSR Compatibility**: Never access `window`, `document`, `navigator`, or `matchMedia` at module top-level or during server rendering—guard with `typeof window !== 'undefined'` or run strictly inside `useEffect` / `onMounted`.
+- **Dev StrictMode & Repeated Init Safety**: Make every initializer idempotent and return a deterministic cleanup function that kills GSAP contexts/ScrollTriggers (`ctx.revert()`), aborts listeners (`AbortController`), disconnects `ResizeObserver` / `IntersectionObserver`, cancels `rAF`/`setTimeout`/`requestIdleCallback`, and flips a `disposed` flag guarding pending async imports (`await import(...)`) or asset loads.
+- **Shared Resource Ownership**: Dispose ONLY GPU geometries, materials, textures, and render targets exclusively owned by the component—clone shared `useGLTF` scenes/materials before mutating or disposing!
+- **Route Transitions & Back/Forward Scroll Restoration**: Clean up active ScrollTriggers/pinned spacers on route leave and call `ScrollTrigger.refresh()` after new route content and restored scroll positions settle.
+- **Framework Bindings**:
+  - **Next.js (App Router) / React**: Isolate animated islands in `'use client'` leaf components; wrap GSAP in `useGSAP()`; lazy-load 3D/physics via `next/dynamic({ ssr: false })` over a matched LCP poster.
+  - **Astro**: Keep pages zero-JS by default; hydrate below-the-fold showcases with `client:visible`; pair `ClientRouter` with clean teardown (`astro:before-swap` / `astro:page-load`).
+  - **Vue / Nuxt**: Run GSAP inside `onMounted` (`gsap.context()`) and revert cleanly in `onUnmounted`.
+  - **Vanilla HTML / CSS / JS**: Prefer native CSS Scroll-Driven Animations + View Transitions + modular ESM with explicit `destroy()`.
+
+---
+
+## 4. Existing Project Integration Mode *(Established Apps & Production Codebases)*
+
+Activate this mode automatically whenever upgrading an **existing functional application** (production storefront, SaaS app, school/enterprise system, or client repo) rather than starting a greenfield demo:
+
+1. **Map Live Systems Before Touching Styles**: Inspect existing framework conventions, routing, auth/authorization flows, API request/response contracts, database-backed queries, state management, form validation, business calculations, product inventory/pricing sources, and existing test suites.
+2. **Hard Functional Preservation Rules**:
+   - **Preserve** established functional behavior, routes, auth guards, API contracts, form submissions, business logic, database integration, and authoritative product/inventory data.
+   - **Reuse** existing state stores, hooks, and component interfaces—never silently replace live data or working API calls with hardcoded mock data.
+   - **Avoid** unrequested framework migrations, unrelated module rewrites, or destructive refactoring.
+3. **Incremental Enhancement First**: Prefer surgical visual, typographic, and motion upgrades layered cleanly onto working components; run existing automated tests and verify core user journeys after visual changes.

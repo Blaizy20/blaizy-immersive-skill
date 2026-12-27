@@ -87,6 +87,12 @@ button, input { font: inherit; }
   transform: translateX(-75%);
   mix-blend-mode: soft-light;
 }
+.vx-img-status {
+  position: absolute; left: 0.85rem; bottom: 0.85rem; z-index: 4; margin: 0;
+  padding: 0.42rem 0.75rem; background: rgba(20, 21, 24, 0.86); color: #fff;
+  font-size: 0.78rem; border-radius: 4px;
+}
+.vx-img-status[hidden] { display: none; }
 .vx-photo-caption {
   display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
   margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted);
@@ -159,11 +165,13 @@ button, input { font: inherit; }
 .vx-add-btn {
   width: 100%; padding: 0.98rem 1.4rem; border: none; background: var(--accent); color: var(--accent-ink);
   font-size: 0.96rem; font-weight: 700; letter-spacing: 0.02em; cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.15s ease;
 }
 .vx-add-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+.vx-add-btn:active:not(:disabled) { transform: scale(0.985); }
 .vx-add-btn:disabled { background: #b8b5ad; cursor: not-allowed; }
 .vx-add-sm { width: auto; padding: 0.7rem 1.25rem; font-size: 0.86rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .vx-trust {
   margin: 1.25rem 0 0; padding: 1.1rem 0 0 1.15rem; border-top: 1px solid var(--border);

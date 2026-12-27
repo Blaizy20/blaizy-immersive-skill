@@ -764,57 +764,19 @@ export function createWatchScene(canvas, { onFirstFrame } = {}) {
   const currentState = { ...targetState };
   const dragOffset = { x: 0, y: 0 };
 
+  const ac = new AbortController();
   let isDragging = false;
   let lastX = 0;
   let lastY = 0;
-  const onPointerDown = (e) => {
-    isDragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
-  };
-  const onPointerMove = (e) => {
-    if (!isDragging) return;
-    dragOffset.y = Math.max(-0.9, Math.min(0.9, dragOffset.y + (e.clientX - lastX) * 0.0065));
-    dragOffset.x = Math.max(-0.55, Math.min(0.55, dragOffset.x + (e.clientY - lastY) * 0.0065));
-    lastX = e.clientX;
-    lastY = e.clientY;
-  };
-  const onPointerUp = () => {
-    isDragging = false;
-  };
-
-  canvas.addEventListener('pointerdown', onPointerDown);
-  window.addEventListener('pointermove', onPointerMove);
-  window.addEventListener('pointerup', onPointerUp);
-
-  const onResize = () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  };
-  window.addEventListener('resize', onResize);
-
+  let disposed = false;
   let rafId = 0;
+  let running = false;
   let firstFrameFired = false;
   const clock = new THREE.Clock();
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let prefersReduced = reducedMQ.matches;
 
-  function render() {
-    rafId = requestAnimationFrame(render);
-    if (document.hidden) return;
-    const dt = Math.min(clock.getDelta(), 0.05);
-    const elapsed = clock.elapsedTime;
-
-    const k = 1 - Math.exp(-7.5 * dt);
-    Object.keys(targetState).forEach((key) => {
-      currentState[key] += (targetState[key] - currentState[key]) * k;
-    });
-
-    if (!isDragging) {
-      dragOffset.x *= 1 - Math.min(0.06, dt * 1.8);
-      dragOffset.y *= 1 - Math.min(0.06, dt * 1.8);
-    }
-
+  function applyScenePose() {
     const mobile = window.innerWidth <= 920;
     const scale = mobile ? 0.72 : 1.0;
     watchRoot.scale.setScalar(scale);
@@ -840,12 +802,8 @@ export function createWatchScene(canvas, { onFirstFrame } = {}) {
       0
     );
 
-    // UNOBSTRUCTED EXPLODED SEPARATION:
-    // Front dial, hands, and bezel step far forward AND slide cleanly up-right in steep oblique view
-    // so the 5-gear gold movement, blued screws, and balance wheel are 100% open to view!
     const ex = currentState.explode;
     const clear = currentState.dialClearance;
-    // Dynamically lift internal calibre lighting as layers separate
     calibreFillLight.intensity = 0.75 + ex * 2.4;
     layers.caseback.position.z = -ex * 1.55;
     layers.caseBody.position.z = -ex * 0.45;
@@ -854,18 +812,11 @@ export function createWatchScene(canvas, { onFirstFrame } = {}) {
     layers.dial.position.set(ex * 0.36 + clear * 1.15, ex * 0.42 + clear * 0.85, ex * 1.52 + clear * 0.9);
     layers.hands.position.set(ex * 0.48 + clear * 1.25, ex * 0.54 + clear * 0.95, ex * 2.02 + clear * 1.0);
     layers.bezel.position.set(ex * 0.62 + clear * 1.38, ex * 0.66 + clear * 1.05, ex * 2.58 + clear * 1.15);
+  }
 
-    // Live horological motion (respects reduced motion)
-    if (!prefersReduced) {
-      gears.forEach((g) => {
-        g.mesh.rotation.z += g.speed * dt;
-      });
-      balanceGroup.rotation.z = Math.sin(elapsed * 9.5) * 0.78;
-      hairspring.scale.setScalar(1 + Math.sin(elapsed * 9.5) * 0.045);
-      secGroup.rotation.z = -elapsed * ((Math.PI * 2) / 60);
-      subLeft.rotation.z = -elapsed * 0.55;
-    }
-
+  function renderOnce() {
+    if (disposed) return;
+    applyScenePose();
     renderer.render(scene, camera);
     if (!firstFrameFired) {
       firstFrameFired = true;
@@ -873,18 +824,131 @@ export function createWatchScene(canvas, { onFirstFrame } = {}) {
     }
   }
 
-  render();
+  function renderLoop() {
+    if (disposed || document.hidden || prefersReduced) {
+      running = false;
+      return;
+    }
+    rafId = requestAnimationFrame(renderLoop);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.elapsedTime;
+
+    const k = 1 - Math.exp(-7.5 * dt);
+    Object.keys(targetState).forEach((key) => {
+      currentState[key] += (targetState[key] - currentState[key]) * k;
+    });
+
+    if (!isDragging) {
+      dragOffset.x *= 1 - Math.min(0.06, dt * 1.8);
+      dragOffset.y *= 1 - Math.min(0.06, dt * 1.8);
+    }
+
+    gears.forEach((g) => {
+      g.mesh.rotation.z += g.speed * dt;
+    });
+    balanceGroup.rotation.z = Math.sin(elapsed * 9.5) * 0.78;
+    hairspring.scale.setScalar(1 + Math.sin(elapsed * 9.5) * 0.045);
+    secGroup.rotation.z = -elapsed * ((Math.PI * 2) / 60);
+    subLeft.rotation.z = -elapsed * 0.55;
+
+    renderOnce();
+  }
+
+  function syncLoopMode() {
+    if (disposed) return;
+    if (prefersReduced || document.hidden) {
+      cancelAnimationFrame(rafId);
+      running = false;
+      if (prefersReduced && !document.hidden) {
+        Object.assign(currentState, targetState);
+        renderOnce();
+      }
+      return;
+    }
+    if (!running) {
+      running = true;
+      clock.getDelta();
+      rafId = requestAnimationFrame(renderLoop);
+    }
+  }
+
+  const onPointerDown = (e) => {
+    isDragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  };
+  const onPointerMove = (e) => {
+    if (!isDragging) return;
+    dragOffset.y = Math.max(-0.9, Math.min(0.9, dragOffset.y + (e.clientX - lastX) * 0.0065));
+    dragOffset.x = Math.max(-0.55, Math.min(0.55, dragOffset.x + (e.clientY - lastY) * 0.0065));
+    lastX = e.clientX;
+    lastY = e.clientY;
+    // In reduced motion, render ONLY on-demand when user actively drags to inspect!
+    if (prefersReduced) renderOnce();
+  };
+  const onPointerUp = () => {
+    isDragging = false;
+  };
+
+  canvas.addEventListener('pointerdown', onPointerDown, { signal: ac.signal });
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), { signal: ac.signal });
+  window.addEventListener('pointermove', onPointerMove, { signal: ac.signal });
+  window.addEventListener('pointerup', onPointerUp, { signal: ac.signal });
+
+  const onResize = () => {
+    if (disposed) return;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    if (prefersReduced) renderOnce();
+  };
+  window.addEventListener('resize', onResize, { signal: ac.signal });
+  document.addEventListener('visibilitychange', syncLoopMode, { signal: ac.signal });
+  reducedMQ.addEventListener(
+    'change',
+    (e) => {
+      prefersReduced = e.matches;
+      dragOffset.x = 0;
+      dragOffset.y = 0;
+      syncLoopMode();
+    },
+    { signal: ac.signal }
+  );
+
+  // Kick off either single static reduced-motion frame OR live loop
+  if (prefersReduced) {
+    Object.assign(currentState, targetState);
+    renderOnce();
+  } else {
+    syncLoopMode();
+  }
 
   return {
-    setTarget(partial) {
+    setTarget(partial, { immediate = false } = {}) {
       Object.assign(targetState, partial);
+      if (prefersReduced || immediate) {
+        dragOffset.x = 0;
+        dragOffset.y = 0;
+        Object.assign(currentState, targetState);
+        renderOnce();
+      }
     },
+    isRunningLoop: () => running,
     destroy() {
+      if (disposed) return;
+      disposed = true;
+      ac.abort();
       cancelAnimationFrame(rafId);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('resize', onResize);
+      running = false;
+      watchRoot.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.geometry?.dispose?.();
+        }
+      });
+      [titaniumMat, handMetalMat, goldMat, brassMat, rhodiumBridgeMat, bluedSteelMat, rubyMat, leatherMat, crystalMat].forEach((m) =>
+        m.dispose()
+      );
+      [brushTex, cotesTex, leatherTex, dialTex].forEach((t) => t.dispose());
       envRT.dispose();
       renderer.dispose();
     },

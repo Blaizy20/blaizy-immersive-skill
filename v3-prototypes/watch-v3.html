@@ -28,12 +28,18 @@
       </nav>
     </header>
 
-    <!-- Non-Overlapping Sub-Header Chapter & View Control Dock (Never collides with lower panels or specs) -->
+    <!-- Non-Overlapping Sub-Header Chapter & Static View Controls (User-Controlled Inspection in Reduced Motion) -->
     <div class="vg-hud" id="vg-hud">
       <div class="vg-hud-bar">
         <div class="vg-shot-indicator">
           <span class="vg-shot-dot" aria-hidden="true"></span>
           <span id="vg-shot-label">Calibre N°07</span>
+        </div>
+        <div class="vg-view-group" role="group" aria-label="Select watch view">
+          <button type="button" class="vg-view-btn" data-select-view="hero" aria-pressed="true">Dial</button>
+          <button type="button" class="vg-view-btn" data-select-view="profile" aria-pressed="false">Profile</button>
+          <button type="button" class="vg-view-btn" data-select-view="exploded" aria-pressed="false">Calibre</button>
+          <button type="button" class="vg-view-btn" data-select-view="macro" aria-pressed="false">Balance</button>
         </div>
         <button type="button" class="vg-pill-btn" id="vg-toggle-explode" aria-pressed="false">
           Open Movement View

@@ -5,12 +5,15 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+let prefersReduced = reducedMQ.matches;
+
 const canvas = document.getElementById('vg-canvas');
 const poster = document.getElementById('vg-poster');
 const shotLabel = document.getElementById('vg-shot-label');
 const live = document.getElementById('vg-live');
 const explodeBtn = document.getElementById('vg-toggle-explode');
+const viewBtns = Array.from(document.querySelectorAll('[data-select-view]'));
 const inquiryForm = document.getElementById('vg-inquiry-form');
 const formDone = document.getElementById('vg-form-done');
 
@@ -71,6 +74,37 @@ const SHOTS = {
 let manualExplodeOverride = false;
 let activeAct = 'hero';
 let watchCtrl = null;
+let lenis = null;
+
+function syncViewButtons(actKey) {
+  viewBtns.forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.selectView === actKey));
+  });
+}
+
+function applyAct(actKey, { userInitiated = false } = {}) {
+  activeAct = actKey;
+  const shot = SHOTS[actKey];
+  if (!shot) return;
+  if (shotLabel) shotLabel.textContent = shot.label;
+  syncViewButtons(actKey);
+
+  if (!watchCtrl) return;
+
+  // Under prefers-reduced-motion: suppress involuntary scroll-triggered spatial camera swings.
+  // Switch views strictly on explicit user control (view buttons / Open Movement toggle), snapping instantaneously!
+  if (prefersReduced && !userInitiated) {
+    return;
+  }
+
+  const nextPose = { ...shot.pose };
+  if (manualExplodeOverride) {
+    nextPose.explode = 1.0;
+    nextPose.dialClearance = Math.max(nextPose.dialClearance, 0.45);
+    nextPose.rotY = Math.min(nextPose.rotY, -0.92);
+  }
+  watchCtrl.setTarget(nextPose, { immediate: prefersReduced });
+}
 
 // Dynamically load Three.js 3D scene while instant-LCP studio poster renders immediately
 import('./watch3d.js')
@@ -80,53 +114,68 @@ import('./watch3d.js')
         canvas.classList.add('is-ready');
         setTimeout(() => {
           poster.classList.add('is-hidden');
-        }, 140);
+        }, prefersReduced ? 0 : 140);
       },
     });
-    applyAct(activeAct);
+    applyAct(activeAct, { userInitiated: true });
   })
   .catch(() => {
     // Keep high-resolution studio fallback poster permanently crisp if WebGL fails
   });
 
-function applyAct(actKey) {
-  activeAct = actKey;
-  const shot = SHOTS[actKey];
-  if (!shot) return;
-  if (shotLabel) shotLabel.textContent = shot.label;
-  if (!watchCtrl) return;
-
-  const nextPose = { ...shot.pose };
-  if (manualExplodeOverride) {
-    nextPose.explode = 1.0;
-    nextPose.dialClearance = Math.max(nextPose.dialClearance, 0.45);
-    nextPose.rotY = Math.min(nextPose.rotY, -0.92);
-  }
-  watchCtrl.setTarget(nextPose);
-}
+viewBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const viewKey = btn.dataset.selectView;
+    manualExplodeOverride = viewKey === 'exploded';
+    explodeBtn.setAttribute('aria-pressed', String(manualExplodeOverride));
+    explodeBtn.textContent = manualExplodeOverride ? 'Close Movement View' : 'Open Movement View';
+    applyAct(viewKey, { userInitiated: true });
+    if (live) live.textContent = `Switched timepiece view to ${SHOTS[viewKey]?.label || viewKey}`;
+  });
+});
 
 explodeBtn.addEventListener('click', () => {
   manualExplodeOverride = !manualExplodeOverride;
   explodeBtn.setAttribute('aria-pressed', String(manualExplodeOverride));
-  explodeBtn.textContent = manualExplodeOverride
-    ? 'Close Movement View'
-    : 'Open Movement View';
-  if (live) live.textContent = manualExplodeOverride ? 'Calibre V-07 expanded view active' : 'Timepiece assembled view active';
-  applyAct(activeAct);
+  explodeBtn.textContent = manualExplodeOverride ? 'Close Movement View' : 'Open Movement View';
+  if (live) {
+    live.textContent = manualExplodeOverride
+      ? 'Calibre V-07 open movement view active'
+      : 'Timepiece assembled view active';
+  }
+  applyAct(manualExplodeOverride ? 'exploded' : activeAct, { userInitiated: true });
 });
 
 inquiryForm.addEventListener('submit', (e) => {
   e.preventDefault();
   formDone.hidden = false;
+  if (live) live.textContent = 'Private salon dossier request recorded.';
 });
 
-// Smooth Lenis + ScrollTrigger Act Director
-if (!prefersReduced) {
-  const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
+function syncSmoothScroll() {
+  if (prefersReduced) {
+    if (lenis) {
+      lenis.destroy();
+      lenis = null;
+    }
+    return;
+  }
+  if (!lenis) {
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis?.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
 }
+
+syncSmoothScroll();
+reducedMQ.addEventListener('change', (e) => {
+  prefersReduced = e.matches;
+  syncSmoothScroll();
+  if (prefersReduced) {
+    applyAct(activeAct, { userInitiated: true });
+  }
+});
 
 const acts = Array.from(document.querySelectorAll('[data-act]'));
 acts.forEach((el) => {
@@ -135,9 +184,9 @@ acts.forEach((el) => {
     trigger: el,
     start: 'top 58%',
     end: 'bottom 42%',
-    onEnter: () => applyAct(key),
-    onEnterBack: () => applyAct(key),
+    onEnter: () => applyAct(key, { userInitiated: false }),
+    onEnterBack: () => applyAct(key, { userInitiated: false }),
   });
 });
 
-applyAct('hero');
+applyAct('hero', { userInitiated: true });

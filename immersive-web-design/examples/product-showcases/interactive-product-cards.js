@@ -9,11 +9,15 @@ export function initInteractiveProductCards({
   onAddToCart = null,
   liveStatusSelector = '[data-cart-live]',
 } = {}) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return () => {};
   const cards = Array.from(document.querySelectorAll(cardSelector));
   const liveStatus = document.querySelector(liveStatusSelector);
   if (!cards.length) return () => {};
 
   const ac = new AbortController();
+  const timers = new Set();
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) cards.forEach((c) => c.setAttribute('data-reduced-motion', 'true'));
 
   cards.forEach((card) => {
     const altImg = card.querySelector('img[data-alt-src]');
@@ -64,16 +68,22 @@ export function initInteractiveProductCards({
             liveStatus.textContent = `Added ${title}, size ${size} to bag.`;
           }
 
-          window.setTimeout(() => {
+          const id = window.setTimeout(() => {
+            timers.delete(id);
             btn.textContent = orig;
             delete btn.dataset.state;
             btn.disabled = false;
           }, 1200);
+          timers.add(id);
         },
         { signal: ac.signal }
       );
     });
   });
 
-  return () => ac.abort();
+  return () => {
+    ac.abort();
+    timers.forEach((id) => window.clearTimeout(id));
+    timers.clear();
+  };
 }

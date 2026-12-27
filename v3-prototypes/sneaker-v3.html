@@ -61,6 +61,7 @@
                 aria-hidden="true"
               />
               <div class="vx-light-sweep" id="v3-light-sweep" aria-hidden="true"></div>
+              <p class="vx-img-status" id="v3-img-status" role="status" hidden></p>
             </div>
             <div class="vx-photo-caption">
               <span id="v3-sku">Style VX-01-CHK · 188g (Men's US 9)</span>
@@ -476,8 +477,8 @@
       </section>
     </main>
 
-    <!-- Synchronized Sticky Purchase Bar -->
-    <div class="vx-sticky" id="v3-sticky" aria-hidden="true">
+    <!-- Synchronized Sticky Purchase Bar (inert while off-screen so hidden controls cannot receive Tab focus) -->
+    <div class="vx-sticky" id="v3-sticky" aria-hidden="true" inert>
       <div class="vx-sticky-left">
         <img id="v3-sticky-thumb" src="/images/chalk-crimson.jpg" alt="" />
         <div>

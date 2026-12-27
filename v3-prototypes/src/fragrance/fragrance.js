@@ -2,10 +2,13 @@ import './fragrance.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { createModalController } from '../shared/modalA11y.js';
+import { wireRovingGroup } from '../shared/a11yControls.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+let prefersReduced = reducedMotionMQ.matches;
 
 const FORMATS = [
   { id: '50ml', label: '50 ml', subtitle: 'Eau de Parfum', price: 185, engravable: true },
@@ -67,7 +70,6 @@ const state = {
 };
 
 const els = {
-  main: document.querySelector('main'),
   live: document.getElementById('or-live'),
   header: document.getElementById('or-header'),
   spine: document.querySelector('.or-spine'),
@@ -104,23 +106,27 @@ const els = {
   openBag: document.getElementById('or-open-bag'),
   closeBag: document.getElementById('or-close-bag'),
   bagBg: document.getElementById('or-bag-bg'),
+  bagDrawer: document.getElementById('or-bag-drawer'),
   bagBody: document.getElementById('or-bag-body'),
   bagTotal: document.getElementById('or-bag-total'),
   checkout: document.getElementById('or-checkout'),
 };
+
+let lenis = null;
+let addFeedbackTimer = 0;
 
 function announce(msg) {
   if (els.live) els.live.textContent = msg;
 }
 
 // =========================================================================
-// SCENE 01: Subtle Ambient Rain-Mist & Light Refraction Veil (Never warps bottle)
+// SCENE 01: Subtle Ambient Rain-Mist Veil (Pauses cleanly off-screen & reduced)
 // =========================================================================
 function initMistVeil() {
   const canvas = document.getElementById('or-mist-canvas');
-  if (!canvas || prefersReduced) return;
+  if (!canvas) return () => {};
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return () => {};
 
   let w = 0;
   let h = 0;
@@ -134,6 +140,7 @@ function initMistVeil() {
     phase: i * 1.1,
   }));
 
+  const ac = new AbortController();
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     w = canvas.clientWidth;
@@ -143,12 +150,16 @@ function initMistVeil() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   resize();
-  window.addEventListener('resize', resize);
-
-  window.addEventListener('pointermove', (e) => {
-    pointerX = e.clientX / Math.max(1, window.innerWidth);
-    pointerY = e.clientY / Math.max(1, window.innerHeight);
-  });
+  window.addEventListener('resize', resize, { signal: ac.signal });
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (prefersReduced) return;
+      pointerX = e.clientX / Math.max(1, window.innerWidth);
+      pointerY = e.clientY / Math.max(1, window.innerHeight);
+    },
+    { passive: true, signal: ac.signal }
+  );
 
   let raf = 0;
   let running = false;
@@ -156,7 +167,7 @@ function initMistVeil() {
   let t = 0;
 
   const draw = () => {
-    if (!heroInView || document.hidden) {
+    if (prefersReduced || !heroInView || document.hidden) {
       running = false;
       return;
     }
@@ -179,38 +190,54 @@ function initMistVeil() {
     });
   };
 
-  const startLoop = () => {
-    if (running || !heroInView || document.hidden) return;
-    running = true;
-    raf = requestAnimationFrame(draw);
+  const syncLoop = () => {
+    if (prefersReduced) {
+      cancelAnimationFrame(raf);
+      running = false;
+      ctx.clearRect(0, 0, w, h);
+      return;
+    }
+    if (!running && heroInView && !document.hidden) {
+      running = true;
+      raf = requestAnimationFrame(draw);
+    }
   };
 
   const heroSec = document.getElementById('opening');
+  let io = null;
   if (heroSec && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
+    io = new IntersectionObserver((entries) => {
       heroInView = entries[0]?.isIntersecting ?? true;
-      if (heroInView) startLoop();
+      syncLoop();
     });
     io.observe(heroSec);
   }
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && heroInView) startLoop();
-  });
-  startLoop();
+  document.addEventListener('visibilitychange', syncLoop, { signal: ac.signal });
+  reducedMotionMQ.addEventListener('change', syncLoop, { signal: ac.signal });
+  syncLoop();
+
+  return () => {
+    ac.abort();
+    io?.disconnect();
+    cancelAnimationFrame(raf);
+  };
 }
 
 // =========================================================================
-// SCENE 03: Interactive 8-Hour Olfactory Dry-Down & Dispersion Curve
+// SCENE 03: Interactive 8-Hour Olfactory Dry-Down Explorer (Full Tablist A11y)
 // =========================================================================
 function initDryDownExplorer() {
+  const tabList = document.querySelector('.or-stage-tabs');
   const tabs = Array.from(document.querySelectorAll('.or-stage-tab'));
   if (!els.hourRange) return;
 
+  let activeStageIdx = 0;
+  let scrubTween = null;
+
   const updateDryDown = (raw) => {
-    const p = Math.max(0, Math.min(100, Number(raw))) / 100; // 0..1
+    const p = Math.max(0, Math.min(100, Number(raw))) / 100;
     els.hourRange.value = String(Math.round(p * 100));
 
-    // Organic evaporation weights (Top fades, Heart peaks at ~0.42, Base blooms cleanly to 0.90)
     const topW = Math.max(4, Math.round(90 * Math.exp(-3.2 * p)));
     const heartW = Math.max(12, Math.round(86 * Math.exp(-Math.pow((p - 0.42) / 0.34, 2))));
     const baseW = Math.max(10, Math.round(12 + 80 * (1 / (1 + Math.exp(-6.5 * (p - 0.52))))));
@@ -219,7 +246,6 @@ function initDryDownExplorer() {
     els.valHeart.textContent = `${heartW}%`;
     els.valBase.textContent = `${baseW}%`;
 
-    // Position SVG cursor & note beads cleanly along X (20..540) and Y (160 - weight * 1.28)
     const cx = 20 + p * 520;
     els.curveCursor.setAttribute('x1', cx.toFixed(1));
     els.curveCursor.setAttribute('x2', cx.toFixed(1));
@@ -230,8 +256,8 @@ function initDryDownExplorer() {
     els.dotBase.setAttribute('cx', cx.toFixed(1));
     els.dotBase.setAttribute('cy', (162 - baseW * 1.28).toFixed(1));
 
-    // Determine active stage metadata
     const stageIdx = p < 0.22 ? 0 : p < 0.56 ? 1 : p < 0.85 ? 2 : 3;
+    activeStageIdx = stageIdx;
     const st = DRYDOWN_STAGES[stageIdx];
     els.hourReadout.textContent = st.time;
     els.stageTitle.textContent = st.title;
@@ -250,34 +276,88 @@ function initDryDownExplorer() {
       tab.classList.toggle('is-active', active);
       tab.setAttribute('aria-selected', String(active));
     });
+    tabRoving?.syncTabStops();
   };
 
-  els.hourRange.addEventListener('input', (e) => updateDryDown(e.target.value));
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const target = Number(tab.dataset.hour);
-      if (prefersReduced) {
-        updateDryDown(target);
-      } else {
-        const proxy = { v: Number(els.hourRange.value) };
-        gsap.to(proxy, {
-          v: target,
-          duration: 0.65,
-          ease: 'power2.out',
-          onUpdate: () => updateDryDown(proxy.v),
-        });
-      }
-    });
+  const selectStageTab = (idx) => {
+    const tab = tabs[idx];
+    if (!tab) return;
+    const target = Number(tab.dataset.hour);
+    scrubTween?.kill();
+    if (prefersReduced) {
+      updateDryDown(target);
+    } else {
+      const proxy = { v: Number(els.hourRange.value) };
+      scrubTween = gsap.to(proxy, {
+        v: target,
+        duration: 0.6,
+        ease: 'power2.out',
+        onUpdate: () => updateDryDown(proxy.v),
+      });
+    }
+  };
+
+  const tabRoving = wireRovingGroup({
+    container: tabList,
+    getItems: () => tabs,
+    getSelectedIndex: () => activeStageIdx,
+    onSelect: (idx) => selectStageTab(idx),
+    orientation: 'horizontal',
+  });
+
+  els.hourRange.addEventListener('input', (e) => {
+    scrubTween?.kill();
+    updateDryDown(e.target.value);
+  });
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => selectStageTab(idx));
   });
 
   updateDryDown(0);
 }
 
 // =========================================================================
-// SCENE 05: Quiet Luxury Commerce + Monogram Preview + Slide-Over Bag
+// SCENE 05: Stable-DOM Format Radio Group + Keyed Acquisition Bag
 // =========================================================================
+const volButtons = [];
+let volRoving = null;
+
+function initFormatControls() {
+  els.vols.innerHTML = '';
+  FORMATS.forEach((f, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'or-vol-btn';
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(idx === state.formatIndex));
+    const strong = document.createElement('strong');
+    strong.textContent = `${f.label} — $${f.price}`;
+    const span = document.createElement('span');
+    span.textContent = f.subtitle;
+    btn.append(strong, span);
+    btn.addEventListener('click', () => selectFormat(idx));
+    volButtons.push(btn);
+    els.vols.appendChild(btn);
+  });
+
+  volRoving = wireRovingGroup({
+    container: els.vols,
+    getItems: () => volButtons,
+    getSelectedIndex: () => state.formatIndex,
+    onSelect: (idx) => selectFormat(idx),
+    orientation: 'both',
+  });
+}
+
+function selectFormat(idx) {
+  state.formatIndex = idx;
+  renderCommerce();
+  announce(`Selected ${FORMATS[idx].label} format`);
+}
+
 function renderCommerce() {
   const fmt = FORMATS[state.formatIndex];
+  clearTimeout(addFeedbackTimer);
   els.price.textContent = `$${fmt.price}`;
   els.addBag.textContent = `Add to Bag — $${fmt.price}`;
   els.lpVol.textContent = `${fmt.label} · ${fmt.subtitle}`;
@@ -295,80 +375,151 @@ function renderCommerce() {
     els.lpMono.hidden = true;
   }
 
-  els.vols.innerHTML = '';
-  FORMATS.forEach((f, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'or-vol-btn';
-    btn.setAttribute('role', 'radio');
+  // Targeted attribute update on stable DOM radio buttons (never destroys keyboard focus!)
+  volButtons.forEach((btn, idx) => {
     btn.setAttribute('aria-checked', String(idx === state.formatIndex));
-    btn.innerHTML = `<strong>${f.label} — $${f.price}</strong><span>${f.subtitle}</span>`;
-    btn.addEventListener('click', () => {
-      state.formatIndex = idx;
-      renderCommerce();
-      announce(`Selected ${f.label} format`);
-    });
-    els.vols.appendChild(btn);
   });
+  volRoving?.syncTabStops();
 }
 
-function renderBag() {
+// Keyed Bag DOM (Preserves focus during +/- quantity updates & transfers focus on deletion)
+const bagRowMap = new Map();
+let emptyBagEl = null;
+
+function bagItemKey(item) {
+  return `${item.id}::${item.monogram}`;
+}
+
+function showEmptyBag(html) {
+  if (!emptyBagEl) {
+    emptyBagEl = document.createElement('p');
+    emptyBagEl.className = 'or-empty';
+  }
+  emptyBagEl.innerHTML = html;
+  if (!emptyBagEl.isConnected) els.bagBody.appendChild(emptyBagEl);
+}
+
+function syncBagTotals() {
   const count = state.bag.reduce((sum, i) => sum + i.qty, 0);
   const total = state.bag.reduce((sum, i) => sum + i.price * i.qty, 0);
   els.bagCount.textContent = String(count);
   els.bagTotal.textContent = `$${total}`;
+  els.checkout.disabled = state.bag.length === 0;
+}
+
+function createBagRow(item) {
+  const key = bagItemKey(item);
+  const row = document.createElement('div');
+  row.className = 'or-bag-item';
+  row.dataset.key = key;
+
+  const img = document.createElement('img');
+  img.src = '/images/oree-hero.jpg';
+  img.alt = 'ORÉE Bois de Pluie';
+
+  const info = document.createElement('div');
+  const title = document.createElement('strong');
+  title.textContent = `Bois de Pluie · ${item.label}`;
+  const sub = document.createElement('div');
+  sub.className = 'or-bag-sub';
+  sub.textContent = `${item.monogram ? `Monogram: ${item.monogram} · ` : ''}$${item.price}`;
+
+  const qtyWrap = document.createElement('div');
+  qtyWrap.className = 'or-qty';
+  const decBtn = document.createElement('button');
+  decBtn.type = 'button';
+  decBtn.dataset.act = 'dec';
+  decBtn.setAttribute('aria-label', `Decrease quantity of Bois de Pluie ${item.label}`);
+  decBtn.textContent = '−';
+
+  const qtyEl = document.createElement('span');
+  qtyEl.textContent = String(item.qty);
+
+  const incBtn = document.createElement('button');
+  incBtn.type = 'button';
+  incBtn.dataset.act = 'inc';
+  incBtn.setAttribute('aria-label', `Increase quantity of Bois de Pluie ${item.label}`);
+  incBtn.textContent = '+';
+
+  qtyWrap.append(decBtn, qtyEl, incBtn);
+  info.append(title, sub, qtyWrap);
+
+  const lineTotalEl = document.createElement('strong');
+  lineTotalEl.textContent = `$${item.price * item.qty}`;
+  row.append(img, info, lineTotalEl);
+
+  decBtn.addEventListener('click', () => {
+    const idx = state.bag.findIndex((i) => bagItemKey(i) === key);
+    if (idx === -1) return;
+    state.bag[idx].qty -= 1;
+    if (state.bag[idx].qty <= 0) {
+      const removedLabel = state.bag[idx].label;
+      state.bag.splice(idx, 1);
+      renderBag({ removedIndex: idx });
+      announce(`Removed Bois de Pluie ${removedLabel} from bag`);
+    } else {
+      renderBag();
+      announce(`Updated Bois de Pluie ${state.bag[idx].label} quantity to ${state.bag[idx].qty}`);
+    }
+  });
+
+  incBtn.addEventListener('click', () => {
+    const entry = state.bag.find((i) => bagItemKey(i) === key);
+    if (!entry) return;
+    entry.qty += 1;
+    renderBag();
+    announce(`Updated Bois de Pluie ${entry.label} quantity to ${entry.qty}`);
+  });
+
+  return { row, qtyEl, lineTotalEl, decBtn, incBtn };
+}
+
+function renderBag({ removedIndex = -1 } = {}) {
+  syncBagTotals();
+  const activeKeys = new Set(state.bag.map(bagItemKey));
+
+  for (const [key, entry] of bagRowMap.entries()) {
+    if (!activeKeys.has(key)) {
+      entry.row.remove();
+      bagRowMap.delete(key);
+    }
+  }
 
   if (!state.bag.length) {
-    els.bagBody.innerHTML = `<p class="or-empty">Your selection is currently empty.</p>`;
+    showEmptyBag('Your selection is currently empty.');
+    if (removedIndex !== -1) els.closeBag.focus({ preventScroll: true });
     return;
   }
 
-  els.bagBody.innerHTML = '';
-  state.bag.forEach((item, idx) => {
-    const row = document.createElement('div');
-    row.className = 'or-bag-item';
-    row.innerHTML = `
-      <img src="/images/oree-hero.jpg" alt="ORÉE Bois de Pluie" />
-      <div>
-        <strong>Bois de Pluie · ${item.label}</strong>
-        <div class="or-bag-sub">${item.monogram ? `Monogram: ${item.monogram} · ` : ''}$${item.price}</div>
-        <div class="or-qty">
-          <button type="button" data-act="dec" aria-label="Decrease quantity">−</button>
-          <span>${item.qty}</span>
-          <button type="button" data-act="inc" aria-label="Increase quantity">+</button>
-        </div>
-      </div>
-      <strong>$${item.price * item.qty}</strong>
-    `;
-    row.querySelector('[data-act="dec"]').addEventListener('click', () => {
-      item.qty -= 1;
-      if (item.qty <= 0) state.bag.splice(idx, 1);
-      renderBag();
-    });
-    row.querySelector('[data-act="inc"]').addEventListener('click', () => {
-      item.qty += 1;
-      renderBag();
-    });
-    els.bagBody.appendChild(row);
+  if (emptyBagEl?.isConnected) emptyBagEl.remove();
+
+  state.bag.forEach((item) => {
+    const key = bagItemKey(item);
+    let entry = bagRowMap.get(key);
+    if (!entry) {
+      entry = createBagRow(item);
+      bagRowMap.set(key, entry);
+      els.bagBody.appendChild(entry.row);
+    } else {
+      entry.qtyEl.textContent = String(item.qty);
+      entry.lineTotalEl.textContent = `$${item.price * item.qty}`;
+    }
   });
+
+  if (removedIndex !== -1 && state.bag.length > 0) {
+    const targetIdx = Math.min(removedIndex, state.bag.length - 1);
+    const nextEntry = bagRowMap.get(bagItemKey(state.bag[targetIdx]));
+    nextEntry?.decBtn?.focus({ preventScroll: true });
+  }
 }
 
-let lastBagTrigger = null;
-
-function openBag(triggerEl) {
-  lastBagTrigger = triggerEl || document.activeElement;
-  els.bagBg.hidden = false;
-  els.openBag.setAttribute('aria-expanded', 'true');
-  if (els.main) els.main.inert = true;
-  els.closeBag.focus();
-}
-function closeBag() {
-  if (els.bagBg.hidden) return;
-  els.bagBg.hidden = true;
-  els.openBag.setAttribute('aria-expanded', 'false');
-  if (els.main) els.main.inert = false;
-  lastBagTrigger?.focus?.();
-}
+const bagModal = createModalController({
+  backdropEl: els.bagBg,
+  dialogEl: els.bagDrawer,
+  initialFocusEl: els.closeBag,
+  getLenis: () => lenis,
+  onClose: () => els.openBag.setAttribute('aria-expanded', 'false'),
+});
 
 els.monoInput.addEventListener('input', (e) => {
   state.monogram = e.target.value.replace(/[^a-zA-Z. ]/g, '').slice(0, 3);
@@ -382,30 +533,36 @@ els.addBag.addEventListener('click', () => {
   if (existing) existing.qty += 1;
   else state.bag.push({ id: fmt.id, label: fmt.label, price: fmt.price, monogram: mono, qty: 1 });
   renderBag();
-  const prevText = els.addBag.textContent;
+
+  clearTimeout(addFeedbackTimer);
   els.addBag.textContent = 'Added to Bag ✓';
-  setTimeout(() => {
-    if (els.addBag.textContent === 'Added to Bag ✓') els.addBag.textContent = prevText;
+  addFeedbackTimer = window.setTimeout(() => {
+    const currentFmt = FORMATS[state.formatIndex];
+    els.addBag.textContent = `Add to Bag — $${currentFmt.price}`;
   }, 1100);
-  openBag(els.addBag);
+
+  els.openBag.setAttribute('aria-expanded', 'true');
+  bagModal.open(els.addBag);
   announce(`Added Bois de Pluie ${fmt.label} to bag`);
 });
 
-els.openBag.addEventListener('click', () => openBag(els.openBag));
-els.closeBag.addEventListener('click', closeBag);
+els.openBag.addEventListener('click', () => {
+  els.openBag.setAttribute('aria-expanded', 'true');
+  bagModal.open(els.openBag);
+});
+els.closeBag.addEventListener('click', () => bagModal.close());
 els.bagBg.addEventListener('click', (e) => {
-  if (e.target === els.bagBg) closeBag();
+  if (e.target === els.bagBg) bagModal.close();
 });
 els.checkout.addEventListener('click', () => {
   if (!state.bag.length) return;
-  els.bagBody.innerHTML = `<p class="or-empty"><strong>Sample order recorded.</strong><br/>This is a concept fragrance showcase—no payment was processed.</p>`;
   state.bag = [];
-  els.bagCount.textContent = '0';
-  els.bagTotal.textContent = '$0';
-});
-
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !els.bagBg.hidden) closeBag();
+  for (const entry of bagRowMap.values()) entry.row.remove();
+  bagRowMap.clear();
+  syncBagTotals();
+  showEmptyBag('<strong>Sample order recorded.</strong><br/>This is a concept fragrance showcase—no payment was processed.');
+  els.closeBag.focus({ preventScroll: true });
+  announce('Sample checkout recorded.');
 });
 
 // =========================================================================
@@ -413,12 +570,11 @@ window.addEventListener('keydown', (e) => {
 // =========================================================================
 function initScrollJourney() {
   if (!prefersReduced) {
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.add((t) => lenis?.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
 
-    // Gentle optical veil reveals for photography plates (zero tilting or warping)
     ['#or-rain-clip img', '#or-dusk-clip img'].forEach((sel) => {
       gsap.fromTo(
         sel,
@@ -432,7 +588,6 @@ function initScrollJourney() {
     });
   }
 
-  // Track overall 00:00 -> 08:00 olfactory spine + header dark/light theme sync
   const sections = Array.from(document.querySelectorAll('section[data-theme]'));
   sections.forEach((sec) => {
     const isDark = sec.dataset.theme === 'slate' || sec.dataset.theme === 'moss';
@@ -461,8 +616,17 @@ function initScrollJourney() {
   });
 }
 
+reducedMotionMQ.addEventListener('change', (e) => {
+  prefersReduced = e.matches;
+  if (prefersReduced && lenis) {
+    lenis.destroy();
+    lenis = null;
+  }
+});
+
 initMistVeil();
 initDryDownExplorer();
+initFormatControls();
 renderCommerce();
 renderBag();
 initScrollJourney();

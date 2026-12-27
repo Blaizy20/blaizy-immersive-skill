@@ -11,13 +11,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flip } from 'gsap/Flip';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { createModalController } from '../shared/modalA11y.js';
 
 gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
 
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = reducedMQ.matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const live = document.querySelector('#p3-live');
-const mainEl = document.querySelector('main');
 
 // 1. Subtle Cohesive Background Architectural Field Canvas (Prussian Ink Hairline Curves)
 function initArchitecturalField() {
@@ -41,9 +42,13 @@ function initArchitecturalField() {
     scrollNorm = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);
   }, { passive: true });
 
+  let running = false;
   const draw = () => {
+    if (document.hidden || reduced) {
+      running = false;
+      return;
+    }
     raf = requestAnimationFrame(draw);
-    if (document.hidden) return;
     smx += (mx - smx) * 0.06;
     smy += (my - smy) * 0.06;
     ctx.clearRect(0, 0, w, h);
@@ -67,7 +72,22 @@ function initArchitecturalField() {
       ctx.stroke();
     }
   };
-  raf = requestAnimationFrame(draw);
+  const syncDraw = () => {
+    if (document.hidden || reduced) {
+      cancelAnimationFrame(raf);
+      running = false;
+      if (reduced) ctx.clearRect(0, 0, w, h);
+    } else if (!running) {
+      running = true;
+      raf = requestAnimationFrame(draw);
+    }
+  };
+  document.addEventListener('visibilitychange', syncDraw);
+  reducedMQ.addEventListener('change', (e) => {
+    reduced = e.matches;
+    syncDraw();
+  });
+  syncDraw();
   return () => cancelAnimationFrame(raf);
 }
 
@@ -340,15 +360,21 @@ const CASE_DETAILS = {
 };
 
 const modalBg = document.querySelector('#p3-modal-bg');
+const modalDialog = modalBg?.querySelector('.p3-modal');
 const closeBtn = document.querySelector('#p3m-close');
 const modalImg = document.querySelector('#p3m-img');
 const modalDeskPreview = document.querySelector('#p3m-desk-preview');
-let lastModalTrigger = null;
+
+const caseModal = createModalController({
+  backdropEl: modalBg,
+  dialogEl: modalDialog,
+  initialFocusEl: closeBtn,
+  getLenis: () => lenis,
+});
 
 function openCase(id, triggerEl) {
   const d = CASE_DETAILS[id];
   if (!d) return;
-  lastModalTrigger = triggerEl || document.activeElement;
   document.querySelector('#p3m-meta').textContent = `${d.client} · ${d.year}`;
   if (d.img) {
     modalImg.hidden = false;
@@ -367,27 +393,14 @@ function openCase(id, triggerEl) {
   document.querySelector('#p3m-role').textContent = d.role;
   document.querySelector('#p3m-year').textContent = d.year;
   document.querySelector('#p3m-scope').textContent = d.scope;
-  modalBg.hidden = false;
-  modalBg.querySelector('.p3-modal').scrollTop = 0;
-  document.documentElement.style.overflow = 'hidden';
-  lenis?.stop();
-  if (mainEl) mainEl.inert = true;
-  closeBtn.focus();
-}
-function closeCase() {
-  if (modalBg.hidden) return;
-  modalBg.hidden = true;
-  document.documentElement.style.overflow = '';
-  if (mainEl) mainEl.inert = false;
-  lenis?.start();
-  lastModalTrigger?.focus?.();
+  if (modalDialog) modalDialog.scrollTop = 0;
+  caseModal.open(triggerEl);
 }
 document.querySelectorAll('[data-open-study]').forEach((b) =>
   b.addEventListener('click', () => openCase(b.dataset.openStudy, b))
 );
-closeBtn.addEventListener('click', closeCase);
-modalBg.addEventListener('click', (e) => { if (e.target === modalBg) closeCase(); });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCase(); });
+closeBtn.addEventListener('click', () => caseModal.close());
+modalBg.addEventListener('click', (e) => { if (e.target === modalBg) caseModal.close(); });
 
 initArchitecturalField();
 initTypeChoreography();

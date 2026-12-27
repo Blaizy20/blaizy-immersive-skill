@@ -1,12 +1,13 @@
-# Verified Repository Research Index (54 Repositories)
+# Repository Research Index (54 Indexed GitHub Repositories)
 
-This index catalogs **54 verified GitHub repositories** selected from **64 candidates researched** (63 existed; 1 candidate `wearerequired/scroll-driven-animations` returned HTTP 404 and was excluded). Every URL, license, dependency stack, and source file path below was programmatically verified against GitHub and raw repository files.
+This index catalogs **54 GitHub repositories** selected from **64 candidates researched** during initial skill creation (63 existed at initial check; 1 candidate `wearerequired/scroll-driven-animations` returned HTTP 404 and was excluded). Recorded evidence tags below reflect **what was actually inspected or fetched at indexing time**—they do not imply continuous live revalidation of upstream repositories, licenses, or demos.
 
-### Verification Evidence Key
-- **`[SRC]`** — Raw source code files were fetched and inspected directly.
-- **`[VIS]`** — Rendered site visually inspected in a real browser *(only applied when genuinely reviewed visually; never fabricated)*.
-- **`[DEMO 200]`** — Live demonstration / documentation homepage URL verified reachable (HTTP 200).
-- **`[DOC]`** — Documented design study / official specification / `README.md` / `package.json` analysis.
+### Recorded Evidence Key (Truthful Accounting)
+- **`[SRC]`** — Raw source code files were fetched and inspected directly during research (`53` of `54` rows).
+- **`[VIS]`** — Rendered demonstration visually inspected in a real browser (`0` rows currently tagged; never fabricate visual claims).
+- **`[DEMO 200]`** — Live demonstration or documentation URL returned HTTP 200 during initial indexing (`37` rows).
+- **`[DOC]`** — Documented design study, specification, `README.md`, or `package.json` analysis.
+- **Optional External Revalidation**: Routine structural checks (`validate-skill.mjs`) count recorded evidence tags offline and never make network calls during ordinary tasks. Revalidate upstream URLs/licenses explicitly only when updating the index or adopting an unfamiliar repository.
 - **License Discipline**: Never copy entire repositories or proprietary media assets. Repositories marked *Unspecified* have no standard `LICENSE` file in root—treat them strictly as architectural/educational study references, not copy-paste code sources.
 
 ---

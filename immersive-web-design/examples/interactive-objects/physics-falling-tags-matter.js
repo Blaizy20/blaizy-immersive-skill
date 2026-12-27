@@ -7,6 +7,7 @@
  * - Under prefers-reduced-motion, leaves tags in their clean static flexbox layout.
  */
 export async function initPhysicsTagsStage(containerSelector = '.physics-stage') {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return () => {};
   const container = document.querySelector(containerSelector);
   if (!container) return () => {};
 
@@ -16,8 +17,14 @@ export async function initPhysicsTagsStage(containerSelector = '.physics-stage')
   const items = Array.from(container.querySelectorAll('[data-physics-item]'));
   if (!items.length) return () => {};
 
+  let disposed = false;
+  let io = null;
+  let ro = null;
+  const ac = new AbortController();
+
   // Dynamic import keeps Matter.js out of the initial critical bundle
   const Matter = await import('matter-js');
+  if (disposed) return () => {};
   const { Engine, Runner, Bodies, Composite, Mouse, MouseConstraint } = Matter;
 
   let engine = null;
@@ -38,7 +45,7 @@ export async function initPhysicsTagsStage(containerSelector = '.physics-stage')
   };
 
   const syncDom = () => {
-    if (!isVisible || !engine) return;
+    if (disposed || !isVisible || document.hidden || !engine) return;
     for (const { el, body, hw, hh } of pairs) {
       el.style.transform = `translate3d(${(body.position.x - hw).toFixed(1)}px, ${(body.position.y - hh).toFixed(1)}px, 0) rotate(${body.angle.toFixed(3)}rad)`;
     }
@@ -90,10 +97,10 @@ export async function initPhysicsTagsStage(containerSelector = '.physics-stage')
     Runner.run(runner, engine);
   };
 
-  const io = new IntersectionObserver(
+  io = new IntersectionObserver(
     ([entry]) => {
       isVisible = entry.isIntersecting;
-      if (isVisible) {
+      if (isVisible && !document.hidden) {
         boot();
         if (runner && engine) Runner.run(runner, engine);
         cancelAnimationFrame(rafId);
@@ -106,20 +113,38 @@ export async function initPhysicsTagsStage(containerSelector = '.physics-stage')
     { threshold: 0.15 }
   );
 
-  const ro = new ResizeObserver(() => {
-    if (!engine) return;
+  ro = new ResizeObserver(() => {
+    if (disposed || !engine) return;
     const r = container.getBoundingClientRect();
     Composite.remove(engine.world, walls);
     walls = createWalls(r.width, r.height);
     Composite.add(engine.world, walls);
   });
 
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (disposed) return;
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        if (runner) Runner.stop(runner);
+      } else if (isVisible && runner && engine) {
+        Runner.run(runner, engine);
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(syncDom);
+      }
+    },
+    { signal: ac.signal }
+  );
+
   io.observe(container);
   ro.observe(container);
 
   return () => {
-    io.disconnect();
-    ro.disconnect();
+    disposed = true;
+    ac.abort();
+    io?.disconnect();
+    ro?.disconnect();
     cancelAnimationFrame(rafId);
     if (runner) Runner.stop(runner);
     if (engine) Engine.clear(engine);

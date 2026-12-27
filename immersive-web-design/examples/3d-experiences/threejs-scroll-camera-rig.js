@@ -1,9 +1,10 @@
 /**
- * Pattern 24: Three.js Scroll-Based Spline Camera Rig (Zero Per-Frame GC)
+ * Pattern 24: Three.js Scroll-Based Spline Camera Rig (Hardened v3.2)
  * Reference pattern inspired by brunosimon/folio-2019 & AlexZhangji/turbine-explorer.
- * - Glides camera position & lookAt target smoothly along authored CatmullRomCurve3 splines.
- * - Pre-allocates Vector3 scratch buffers outside the render loop for zero GC churn.
- * - Pauses rendering automatically when off-screen or backgrounded and disposes cleanly.
+ * - Explicit resource ownership: disposes ONLY resources explicitly passed in
+ *   `ownedResources` (never blindly destroys caller-shared scene assets!).
+ * - True reduced-motion behavior: zero continuous rAF loop (renders strictly on demand).
+ * - Guards against rendering after teardown, handles hidden tabs & live motion changes.
  */
 import * as THREE from 'three';
 
@@ -22,9 +23,15 @@ export function createScrollCameraRig({
     new THREE.Vector3(0, 0.3, 0),
     new THREE.Vector3(0, 0.4, 0),
   ],
-}) {
+  ownedResources = null, // Optional: { geometries?: [], materials?: [], textures?: [], renderTargets?: [] }
+} = {}) {
+  if (typeof window === 'undefined' || !canvas || !scene) {
+    return { setProgress: () => {}, dispose: () => {} };
+  }
+
   const isMobile = window.matchMedia('(pointer: coarse)').matches;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced = reducedMQ.matches;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
@@ -35,7 +42,6 @@ export function createScrollCameraRig({
   const posCurve = new THREE.CatmullRomCurve3(positionPoints);
   const lookCurve = new THREE.CatmullRomCurve3(lookAtPoints);
 
-  // Pre-allocated vectors (zero garbage collection inside render loop)
   const targetPos = new THREE.Vector3();
   const targetLook = new THREE.Vector3();
   const smoothLook = lookAtPoints[0].clone();
@@ -47,50 +53,42 @@ export function createScrollCameraRig({
   let pointerX = 0;
   let pointerY = 0;
   let isVisible = true;
+  let disposed = false;
   let rafId = 0;
+  let loopRunning = false;
   let lastTime = performance.now();
 
   const ac = new AbortController();
 
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    camera.aspect = rect.width / rect.height;
-    camera.updateProjectionMatrix();
-    renderer.setSize(rect.width, rect.height, false);
+  const renderStaticPose = (progress) => {
+    if (disposed) return;
+    const t = THREE.MathUtils.clamp(progress, 0, 1);
+    currentProgress = t;
+    posCurve.getPointAt(t, camera.position);
+    lookCurve.getPointAt(t, smoothLook);
+    camera.lookAt(smoothLook);
+    renderer.render(scene, camera);
   };
-  resize();
 
-  const ro = new ResizeObserver(resize);
-  ro.observe(canvas);
-
-  if (!isMobile && !reduced) {
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
-        pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
-      },
-      { passive: true, signal: ac.signal }
-    );
-  }
-
-  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), { signal: ac.signal });
+  const stopLoop = () => {
+    cancelAnimationFrame(rafId);
+    loopRunning = false;
+  };
 
   const renderFrame = (now) => {
-    if (!isVisible || document.hidden) return;
+    if (disposed || !isVisible || document.hidden || reduced) {
+      loopRunning = false;
+      return;
+    }
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
 
-    currentProgress = reduced
-      ? targetProgress
-      : THREE.MathUtils.damp(currentProgress, targetProgress, 5, dt);
-
+    currentProgress = THREE.MathUtils.damp(currentProgress, targetProgress, 5, dt);
     const t = THREE.MathUtils.clamp(currentProgress, 0, 1);
     posCurve.getPointAt(t, targetPos);
     lookCurve.getPointAt(t, targetLook);
 
-    if (!isMobile && !reduced) {
+    if (!isMobile) {
       targetPos.x += pointerX * 0.18;
       targetPos.y -= pointerY * 0.12;
     }
@@ -103,40 +101,89 @@ export function createScrollCameraRig({
     rafId = requestAnimationFrame(renderFrame);
   };
 
+  const syncLoop = () => {
+    if (disposed) return;
+    if (reduced || !isVisible || document.hidden) {
+      stopLoop();
+      if (reduced && isVisible && !document.hidden) {
+        renderStaticPose(targetProgress);
+      }
+      return;
+    }
+    if (!loopRunning) {
+      loopRunning = true;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(renderFrame);
+    }
+  };
+
+  const resize = () => {
+    if (disposed) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    camera.aspect = rect.width / rect.height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(rect.width, rect.height, false);
+    if (reduced) renderStaticPose(targetProgress);
+  };
+  resize();
+
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+
+  if (!isMobile) {
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (reduced) return;
+        pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+      },
+      { passive: true, signal: ac.signal }
+    );
+  }
+
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), { signal: ac.signal });
+  document.addEventListener('visibilitychange', syncLoop, { signal: ac.signal });
+  reducedMQ.addEventListener(
+    'change',
+    (e) => {
+      reduced = e.matches;
+      syncLoop();
+    },
+    { signal: ac.signal }
+  );
+
   const io = new IntersectionObserver(([entry]) => {
     isVisible = entry.isIntersecting;
-    if (isVisible) {
-      lastTime = performance.now();
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(renderFrame);
-    } else {
-      cancelAnimationFrame(rafId);
-    }
+    syncLoop();
   });
   io.observe(canvas);
 
+  // Initial static render if reduced motion
+  if (reduced) renderStaticPose(0);
+
   return {
     setProgress(p) {
+      if (disposed) return;
       targetProgress = THREE.MathUtils.clamp(p, 0, 1);
-      if (reduced) {
-        posCurve.getPointAt(targetProgress, camera.position);
-        lookCurve.getPointAt(targetProgress, smoothLook);
-        camera.lookAt(smoothLook);
-        renderer.render(scene, camera);
-      }
+      if (reduced) renderStaticPose(targetProgress);
     },
     dispose() {
+      if (disposed) return;
+      disposed = true;
       ac.abort();
       io.disconnect();
       ro.disconnect();
-      cancelAnimationFrame(rafId);
-      scene.traverse((obj) => {
-        if (obj.isMesh) {
-          obj.geometry?.dispose();
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          mats.forEach((m) => m?.dispose?.());
-        }
-      });
+      stopLoop();
+
+      // Dispose ONLY exclusively owned resources; never destroy caller-shared assets
+      if (ownedResources) {
+        ownedResources.geometries?.forEach((g) => g?.dispose?.());
+        ownedResources.materials?.forEach((m) => m?.dispose?.());
+        ownedResources.textures?.forEach((t) => t?.dispose?.());
+        ownedResources.renderTargets?.forEach((rt) => rt?.dispose?.());
+      }
       renderer.dispose();
     },
   };

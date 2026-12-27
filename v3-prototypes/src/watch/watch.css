@@ -95,6 +95,19 @@ button, input, select { font: inherit; }
   font-size: 0.76rem; letter-spacing: 0.05em; color: var(--muted); white-space: nowrap;
 }
 .vg-shot-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex: none; }
+.vg-view-group {
+  display: inline-flex; align-items: center; gap: 0.2rem;
+  padding: 0.16rem; border-radius: 999px; background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(243, 239, 230, 0.1);
+}
+.vg-view-btn {
+  border: none; background: transparent; color: var(--muted);
+  padding: 0.28rem 0.62rem; border-radius: 999px; font-size: 0.72rem; cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.vg-view-btn:hover { color: var(--ink); }
+.vg-view-btn[aria-pressed="true"] { background: rgba(210, 178, 124, 0.24); color: var(--ink); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .vg-pill-btn {
   padding: 0.42rem 0.92rem; border-radius: 999px;
   border: 1px solid var(--gold-soft); background: rgba(210, 178, 124, 0.1);
@@ -192,7 +205,10 @@ button, input, select { font: inherit; }
   }
   .vg-act-tall { min-height: 135svh; }
   .vg-panel { width: 100%; max-width: 520px; }
-  .vg-shot-indicator { max-width: 48vw; overflow: hidden; text-overflow: ellipsis; }
+  .vg-shot-indicator { display: none; }
+  .vg-hud-bar { gap: 0.4rem; padding: 0.3rem 0.36rem; }
+  .vg-view-btn { padding: 0.26rem 0.48rem; font-size: 0.7rem; }
+  .vg-pill-btn { padding: 0.36rem 0.68rem; font-size: 0.7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

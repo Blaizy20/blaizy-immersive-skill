@@ -84,11 +84,10 @@ export function getPerformanceTier() {
 
 ---
 
-## 6. Mandatory Cleanup & Memory Leak Prevention
+## 6. Mandatory Cleanup, Async Safety & Shared Resource Ownership
 
 Every animated module MUST return a deterministic cleanup/dispose function (or run inside `useGSAP()` / `gsap.context()`):
-- **GSAP**: `ctx.revert()` (kills tweens, timelines, ScrollTriggers, and restores original DOM inline styles).
-- **SplitText**: `split.revert()` on resize/unmount.
-- **Lenis**: `gsap.ticker.remove(tick); lenis.destroy()`.
-- **DOM Listeners & Observers**: Use a single `AbortController` (`addEventListener(type, fn, { signal })`), `observer.disconnect()`, `resizeObserver.disconnect()`.
-- **Three.js / WebGL**: Traverse scene and `.dispose()` every geometry, material, texture, FBO, and renderer.
+- **GSAP & SplitText**: `ctx.revert()` and `split.revert()` on resize/unmount; cancel in-flight tweens with monotonic tokens so stale `onComplete` callbacks never commit after rapid clicks or teardown.
+- **Lenis & Timers**: `gsap.ticker.remove(tick); lenis.destroy()`; clear BOTH `cancelIdleCallback` AND fallback `clearTimeout` handles plus any pending UI feedback timers.
+- **DOM Listeners, Observers & Async Guards**: Use a single `AbortController`, disconnect `IntersectionObserver`/`ResizeObserver`, and check a `disposed` flag immediately after every `await import(...)` or async image/asset load.
+- **Three.js / WebGL Ownership**: Dispose ONLY exclusively owned geometries, materials, textures, FBOs, `envRT`, and renderers—never blindly dispose caller-shared scene assets or cached `useGLTF` meshes! Stop rendering immediately once `disposed === true` or when stationary under `prefers-reduced-motion: reduce`.

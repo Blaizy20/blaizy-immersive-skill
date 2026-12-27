@@ -49,7 +49,7 @@ mm.add(
 );
 ```
 - **Lenis / Smooth Scroll**: Do **not** instantiate `Lenis` when `prefers-reduced-motion: reduce` is active—preserve native instantaneous scrolling.
-- **3D / Video / Autoplay**: Render the hero frame statically, freeze ambient auto-rotation/floating loops, and keep manual controls (angle tabs, colorway buttons, Play/Pause button) fully usable.
+- **3D / Canvas / Video Under Reduced Motion**: Stop continuous `requestAnimationFrame` loops completely (`frameloop="demand"` in R3F, on-demand single-frame render in Three.js/Canvas), suppress involuntary scroll-driven camera swoops and pointer parallax, snap camera/exploded compositions instantaneously on explicit user view buttons, and listen to `matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ...)` so mid-session changes apply immediately.
 
 ---
 
@@ -75,15 +75,18 @@ Splitting `<h1>Crafted to Move</h1>` into 15 `<span>` elements causes screen rea
 
 ---
 
-## 3. Keyboard Navigation & Focus Integrity
+## 3. Keyboard Navigation, Stable DOM Focus & Complete Modal Containment
 
 1. **Visible Focus Rings (`:focus-visible`)**: Never write `outline: none` without a clear, high-contrast `:focus-visible` indicator (`2px solid var(--accent-primary); outline-offset: 3px`).
-2. **Focus & Pinned / Horizontal Sections**: Never place interactive buttons or links off-screen (`visibility: hidden` or clipped outside the scroll viewport) in a way that traps Tab focus invisibly. Ensure focusing an element inside a pinned or horizontal gallery scrolls it smoothly into view (`scrollIntoView`).
-3. **Custom Drawers, Lightboxes & Full-Screen Menus**:
-   - Toggle `aria-expanded` on the trigger button and announce validation/action errors via `aria-live="polite"` or `role="alert"`.
-   - Trap keyboard focus inside open overlays (apply native HTML `inert` to sibling `<main>` / `<header>` / `<footer>`).
-   - Close on `Escape` and **always restore focus to the exact triggering control** (`lastTrigger?.focus()`) when the dialog or drawer closes!
-4. **Draggable, Sliders & Non-Interference**: Every drag-only gallery, loupe, or comparison control MUST have keyboard equivalents (`Prev`/`Next`, `<input type="range">`, arrow keys). Custom cursors, magnetic buttons, horizontal scrolling, and pinned scenes must never hijack Tab order, text selection, or basic reading—and reduced-motion modes must preserve the complete visual identity and factual information without stripping meaning.
+2. **Stable DOM & Focus Preservation (Never Blow Away Focused Controls!)**:
+   - Avoid wiping and recreating focused buttons, swatches, size pills, or shopping bag rows with `innerHTML = ''` on every state change! Build stable DOM nodes (or keyed rows) and patch attributes/text in place so keyboard focus stays locked during colorway/size/volume selection and quantity edits.
+   - For custom `role="radiogroup"` or `role="tablist"` controls, use native `<input type="radio">` where appropriate OR implement full WAI-ARIA roving `tabIndex` (`0` / `-1`) + `ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End` navigation.
+   - When an item is removed (e.g., decrementing bag quantity to 0), explicitly transfer focus to the nearest logical remaining control (next row, previous row, or drawer close button).
+3. **Complete Modal / Drawer Containment (Beyond `<main>`)**:
+   - Prefer native `<dialog>.showModal()` where appropriate. For custom overlays, apply `inert` to **ALL** top-level background siblings outside the dialog (`<header>`, `<footer>`, skip links, sticky purchase bars, floating HUDs—not just `<main>`!), saving and restoring each element's exact pre-existing `inert` state, prior document `overflow`, scroll position, and Lenis state.
+   - Trap `Tab` / `Shift+Tab` inside focusable dialog controls, prevent competing open modals, close on `Escape`, and restore focus to the exact triggering control (`lastTrigger?.focus()`).
+4. **Visually Hidden Sticky Controls MUST Be `inert`**: Never rely solely on `aria-hidden="true"`, `opacity: 0`, `pointer-events: none`, or off-screen CSS transforms (`translateY(110%)`) to hide a sticky purchase bar—always toggle `.inert = true` while off-screen so keyboard users never tab into invisible buttons!
+5. **Draggable, Sliders & Non-Interference**: Every drag-only gallery, loupe, or comparison control MUST have keyboard equivalents (`Prev`/`Next`, `<input type="range">`, arrow keys). Custom cursors, magnetic buttons, horizontal scrolling, and pinned scenes must never hijack Tab order, text selection, or basic reading—and reduced-motion modes must preserve complete visual identity and factual information.
 
 ---
 

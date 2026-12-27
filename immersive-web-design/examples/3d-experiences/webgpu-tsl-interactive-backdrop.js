@@ -15,15 +15,21 @@ export async function initWebGPUTSLBackdrop({
   colorA = '#121316',
   colorB = '#23252b',
   highlight = '#d6cfc2',
-}) {
-  if (!canvas) return () => {};
+} = {}) {
+  if (typeof window === 'undefined' || !canvas) return () => {};
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced = reducedMQ.matches;
   const isMobile = window.matchMedia('(pointer: coarse)').matches;
+  let disposed = false;
 
   const renderer = new THREE.WebGPURenderer({ canvas, antialias: false, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
   await renderer.init(); // Required before first render in Three.js WebGPURenderer
+  if (disposed) {
+    renderer.dispose();
+    return () => {};
+  }
 
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -78,10 +84,14 @@ export async function initWebGPUTSLBackdrop({
 
   let isVisible = true;
   let rafId = 0;
+  let loopRunning = false;
   let last = performance.now();
 
   const renderFrame = (now) => {
-    if (!isVisible || document.hidden) return;
+    if (disposed || !isVisible || document.hidden || reduced) {
+      loopRunning = false;
+      return;
+    }
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
 
@@ -89,33 +99,49 @@ export async function initWebGPUTSLBackdrop({
     uPointer.value.lerp(targetPtr, 1 - Math.exp(-5 * dt));
     renderer.render(scene, camera);
 
-    if (!reduced) {
+    rafId = requestAnimationFrame(renderFrame);
+  };
+
+  const syncLoop = () => {
+    if (disposed) return;
+    if (reduced || !isVisible || document.hidden) {
+      cancelAnimationFrame(rafId);
+      loopRunning = false;
+      if (reduced && isVisible && !document.hidden) renderer.render(scene, camera);
+      return;
+    }
+    if (!loopRunning) {
+      loopRunning = true;
+      last = performance.now();
       rafId = requestAnimationFrame(renderFrame);
     }
   };
 
-  // Paint single crisp static frame under prefers-reduced-motion
-  if (reduced) {
-    renderer.render(scene, camera);
-  }
+  document.addEventListener('visibilitychange', syncLoop, { signal: ac.signal });
+  reducedMQ.addEventListener(
+    'change',
+    (e) => {
+      reduced = e.matches;
+      syncLoop();
+    },
+    { signal: ac.signal }
+  );
 
   const io = new IntersectionObserver(([entry]) => {
     isVisible = entry.isIntersecting;
-    if (isVisible && !reduced) {
-      last = performance.now();
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(renderFrame);
-    } else {
-      cancelAnimationFrame(rafId);
-    }
+    syncLoop();
   });
   io.observe(canvas);
 
+  if (reduced) renderer.render(scene, camera);
+
   return () => {
+    disposed = true;
     ac.abort();
     io.disconnect();
     ro.disconnect();
     cancelAnimationFrame(rafId);
+    loopRunning = false;
     geometry.dispose();
     material.dispose();
     renderer.dispose();

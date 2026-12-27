@@ -2,10 +2,14 @@ import './sneaker.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { createModalController } from '../shared/modalA11y.js';
+import { wireRovingGroup } from '../shared/a11yControls.js';
+import { createHeroImageTransitionController } from './heroTransition.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+let prefersReduced = reducedMotionMQ.matches;
 
 const COLORWAYS = [
   {
@@ -48,7 +52,7 @@ const SPOTS = {
   foam: { x: 24, y: 68, tag: '2.4× · NITROGEN PEBAX FOAM' },
 };
 
-// Single source of truth for entire storefront
+// Single source of truth for active product selection & bag snapshots
 const state = {
   cwIndex: 0,
   size: '10',
@@ -57,10 +61,10 @@ const state = {
 };
 
 const els = {
-  main: document.getElementById('vx-main'),
   live: document.getElementById('v3-live'),
   imgCurrent: document.getElementById('v3-img-current'),
   imgNext: document.getElementById('v3-img-next'),
+  imgStatus: document.getElementById('v3-img-status'),
   sku: document.getElementById('v3-sku'),
   price: document.getElementById('v3-price'),
   stock: document.getElementById('v3-stock'),
@@ -92,6 +96,7 @@ const els = {
   openBag: document.getElementById('v3-open-bag'),
   closeBag: document.getElementById('v3-close-bag'),
   bagBg: document.getElementById('v3-bag-bg'),
+  bagDrawer: document.getElementById('v3-bag-drawer'),
   bagBody: document.getElementById('v3-bag-body'),
   bagTotal: document.getElementById('v3-bag-total'),
   bagShip: document.getElementById('v3-bag-ship'),
@@ -99,8 +104,11 @@ const els = {
   openGuide: document.getElementById('v3-open-guide'),
   closeGuide: document.getElementById('v3-guide-close'),
   guideBg: document.getElementById('v3-guide-bg'),
+  guideDialog: document.querySelector('#v3-guide-bg .vx-modal'),
 };
-let lastDialogTrigger = null;
+
+let lenis = null;
+let stickyVisible = false;
 
 function currentCw() {
   return COLORWAYS[state.cwIndex];
@@ -114,38 +122,112 @@ function announce(msg) {
   if (els.live) els.live.textContent = msg;
 }
 
-function transitionHeroImage(newSrc, altText) {
-  if (els.imgCurrent.getAttribute('src') === newSrc) return;
-  if (prefersReduced) {
-    els.imgCurrent.src = newSrc;
-    els.imgCurrent.alt = altText;
-    return;
-  }
-  els.imgNext.src = newSrc;
-  gsap.killTweensOf(els.imgNext);
-  gsap.fromTo(
-    els.imgNext,
-    { clipPath: 'inset(0 0 0 100%)' },
-    {
-      clipPath: 'inset(0 0 0 0%)',
-      duration: 0.55,
-      ease: 'power3.inOut',
-      onComplete: () => {
-        els.imgCurrent.src = newSrc;
-        els.imgCurrent.alt = altText;
-        gsap.set(els.imgNext, { clipPath: 'inset(0 0 0 100%)' });
-      },
-    }
-  );
+// =========================================================================
+// Race-Free Hero Image Wipe Controller (Fixes A -> B -> A Race Condition)
+// =========================================================================
+const heroTransition = createHeroImageTransitionController({
+  currentImg: els.imgCurrent,
+  nextImg: els.imgNext,
+  statusEl: els.imgStatus,
+  isReducedMotion: () => prefersReduced,
+  animateWipe: ({ nextImg, onComplete }) => {
+    gsap.killTweensOf(nextImg);
+    const tween = gsap.fromTo(
+      nextImg,
+      { clipPath: 'inset(0 0 0 100%)' },
+      {
+        clipPath: 'inset(0 0 0 0%)',
+        duration: 0.52,
+        ease: 'power3.inOut',
+        onComplete,
+      }
+    );
+    return () => tween.kill();
+  },
+});
+
+// =========================================================================
+// Stable DOM Radio Groups (Built ONCE — preserves keyboard focus permanently!)
+// =========================================================================
+const swatchButtons = [];
+const sizeButtons = [];
+let swatchRoving = null;
+let sizeRoving = null;
+
+function initVariantControls() {
+  els.swatches.innerHTML = '';
+  COLORWAYS.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vx-swatch';
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(idx === state.cwIndex));
+    const dot = document.createElement('span');
+    dot.className = 'vx-swatch-dot';
+    dot.style.background = item.dot;
+    dot.setAttribute('aria-hidden', 'true');
+    btn.append(dot, document.createTextNode(item.name));
+    btn.addEventListener('click', () => selectColorway(idx));
+    swatchButtons.push(btn);
+    els.swatches.appendChild(btn);
+  });
+
+  swatchRoving = wireRovingGroup({
+    container: els.swatches,
+    getItems: () => swatchButtons,
+    getSelectedIndex: () => state.cwIndex,
+    onSelect: (idx) => selectColorway(idx),
+    orientation: 'both',
+  });
+
+  els.sizes.innerHTML = '';
+  SIZES.forEach((sz, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vx-size';
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(sz === state.size));
+    btn.textContent = sz;
+    btn.addEventListener('click', () => selectSize(sz));
+    sizeButtons.push(btn);
+    els.sizes.appendChild(btn);
+  });
+
+  sizeRoving = wireRovingGroup({
+    container: els.sizes,
+    getItems: () => sizeButtons,
+    getSelectedIndex: () => Math.max(0, SIZES.indexOf(state.size)),
+    onSelect: (idx) => selectSize(SIZES[idx]),
+    orientation: 'both',
+  });
 }
 
-function renderVariantState() {
+function selectColorway(idx) {
+  const prevIdx = state.cwIndex;
+  state.cwIndex = idx;
+  renderVariantState({ colorwayChanged: idx !== prevIdx || heroTransition.getState().isTransitioning });
+  announce(`Selected ${COLORWAYS[idx].name} colorway`);
+}
+
+function selectSize(sz) {
+  if (state.size === sz) return;
+  state.size = sz;
+  renderVariantState({ colorwayChanged: false });
+  const out = isSoldOut(currentCw(), sz);
+  announce(`Selected US size ${sz}${out ? ', temporarily sold out' : ''}`);
+}
+
+function renderVariantState({ colorwayChanged = true } = {}) {
   const cw = currentCw();
   const soldOut = isSoldOut(cw, state.size);
 
   document.documentElement.style.setProperty('--accent', cw.accent);
 
-  transitionHeroImage(cw.img, `VELOX 01 Carbon marathon shoe in ${cw.name}`);
+  // Only invoke hero image transition when colorway changes (never flicker on size clicks)
+  if (colorwayChanged) {
+    heroTransition.transition(cw.img, `VELOX 01 Carbon marathon shoe in ${cw.name}`);
+  }
+
   els.sku.textContent = `Style ${cw.sku} · 188g (Men's US 9)`;
   els.price.textContent = `$${cw.price}`;
   els.cwLabel.textContent = cw.name;
@@ -192,108 +274,201 @@ function renderVariantState() {
     els.addFinish.disabled = false;
   }
 
-  // Re-render swatch & size radio states
-  els.swatches.innerHTML = '';
-  COLORWAYS.forEach((item, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'vx-swatch';
-    btn.setAttribute('role', 'radio');
+  // Targeted attribute updates on existing stable radio buttons (zero focus loss!)
+  swatchButtons.forEach((btn, idx) => {
     btn.setAttribute('aria-checked', String(idx === state.cwIndex));
-    btn.innerHTML = `<span class="vx-swatch-dot" style="background:${item.dot}"></span>${item.name}`;
-    btn.addEventListener('click', () => {
-      state.cwIndex = idx;
-      renderVariantState();
-      announce(`Selected ${item.name} colorway`);
-    });
-    els.swatches.appendChild(btn);
   });
+  swatchRoving?.syncTabStops();
 
-  els.sizes.innerHTML = '';
-  SIZES.forEach((sz) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
+  sizeButtons.forEach((btn, idx) => {
+    const sz = SIZES[idx];
     const out = isSoldOut(cw, sz);
-    btn.className = `vx-size${out ? ' is-soldout' : ''}`;
-    btn.setAttribute('role', 'radio');
+    btn.classList.toggle('is-soldout', out);
     btn.setAttribute('aria-checked', String(sz === state.size));
-    btn.textContent = sz;
-    btn.addEventListener('click', () => {
-      state.size = sz;
-      renderVariantState();
-      announce(`Selected US size ${sz}${out ? ', sold out' : ''}`);
-    });
-    els.sizes.appendChild(btn);
+    btn.setAttribute('aria-label', out ? `US ${sz}, sold out` : `US ${sz}`);
   });
+  sizeRoving?.syncTabStops();
 }
 
-// Bag management
-function renderBag() {
+// =========================================================================
+// Stable-DOM Keyed Shopping Bag (Preserves Focus on +/- & Transfers on Removal)
+// =========================================================================
+const bagRowMap = new Map(); // key -> { row, qtyEl, lineTotalEl, decBtn, incBtn }
+let bagEmptyMsgEl = null;
+
+function itemKey(item) {
+  return `${item.id}::${item.size}`;
+}
+
+function showBagEmptyMessage(htmlText) {
+  if (!bagEmptyMsgEl) {
+    bagEmptyMsgEl = document.createElement('p');
+    bagEmptyMsgEl.className = 'vx-bag-empty';
+  }
+  bagEmptyMsgEl.innerHTML = htmlText;
+  if (!bagEmptyMsgEl.isConnected) els.bagBody.appendChild(bagEmptyMsgEl);
+}
+
+function syncBagTotals() {
   const totalQty = state.bag.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = state.bag.reduce((sum, item) => sum + item.price * item.qty, 0);
   els.bagCount.textContent = String(totalQty);
   els.bagTotal.textContent = `$${subtotal}`;
   els.bagShip.textContent = subtotal === 0 ? '—' : subtotal >= 150 ? 'Complimentary' : '$12';
+  els.checkoutBtn.disabled = state.bag.length === 0;
+}
+
+function createBagRow(item) {
+  const key = itemKey(item);
+  const row = document.createElement('div');
+  row.className = 'vx-bag-item';
+  row.dataset.key = key;
+
+  const img = document.createElement('img');
+  img.src = item.img;
+  img.alt = `VELOX 01 ${item.name}`;
+
+  const info = document.createElement('div');
+  const title = document.createElement('strong');
+  title.textContent = `VELOX 01 · ${item.name}`;
+  const meta = document.createElement('div');
+  meta.className = 'vx-bag-meta';
+  meta.textContent = `US ${item.size} · $${item.price}`;
+
+  const qtyWrap = document.createElement('div');
+  qtyWrap.className = 'vx-bag-qty';
+  const decBtn = document.createElement('button');
+  decBtn.type = 'button';
+  decBtn.dataset.act = 'dec';
+  decBtn.setAttribute('aria-label', `Decrease quantity of ${item.name} US ${item.size}`);
+  decBtn.textContent = '−';
+
+  const qtyEl = document.createElement('span');
+  qtyEl.textContent = String(item.qty);
+
+  const incBtn = document.createElement('button');
+  incBtn.type = 'button';
+  incBtn.dataset.act = 'inc';
+  incBtn.setAttribute('aria-label', `Increase quantity of ${item.name} US ${item.size}`);
+  incBtn.textContent = '+';
+
+  qtyWrap.append(decBtn, qtyEl, incBtn);
+  info.append(title, meta, qtyWrap);
+
+  const lineTotalEl = document.createElement('strong');
+  lineTotalEl.textContent = `$${item.price * item.qty}`;
+
+  row.append(img, info, lineTotalEl);
+
+  decBtn.addEventListener('click', () => {
+    const idx = state.bag.findIndex((i) => itemKey(i) === key);
+    if (idx === -1) return;
+    state.bag[idx].qty -= 1;
+    if (state.bag[idx].qty <= 0) {
+      const removedName = `${state.bag[idx].name} US ${state.bag[idx].size}`;
+      state.bag.splice(idx, 1);
+      renderBag({ removedIndex: idx });
+      announce(`Removed ${removedName} from bag`);
+    } else {
+      renderBag();
+      announce(`Updated ${state.bag[idx].name} quantity to ${state.bag[idx].qty}`);
+    }
+  });
+
+  incBtn.addEventListener('click', () => {
+    const entry = state.bag.find((i) => itemKey(i) === key);
+    if (!entry) return;
+    entry.qty += 1;
+    renderBag();
+    announce(`Updated ${entry.name} quantity to ${entry.qty}`);
+  });
+
+  return { row, qtyEl, lineTotalEl, decBtn, incBtn };
+}
+
+function renderBag({ removedIndex = -1 } = {}) {
+  syncBagTotals();
+
+  const activeKeys = new Set(state.bag.map(itemKey));
+
+  // Remove stale DOM rows no longer in state.bag
+  for (const [key, entry] of bagRowMap.entries()) {
+    if (!activeKeys.has(key)) {
+      entry.row.remove();
+      bagRowMap.delete(key);
+    }
+  }
 
   if (state.bag.length === 0) {
-    els.bagBody.innerHTML = `<p class="vx-bag-empty">Your bag is empty. Choose a colorway and US size to begin.</p>`;
+    showBagEmptyMessage('Your bag is empty. Choose a colorway and US size to begin.');
+    if (removedIndex !== -1) {
+      els.closeBag.focus({ preventScroll: true });
+    }
     return;
   }
 
-  els.bagBody.innerHTML = '';
-  state.bag.forEach((item, idx) => {
-    const row = document.createElement('div');
-    row.className = 'vx-bag-item';
-    row.innerHTML = `
-      <img src="${item.img}" alt="${item.name}" />
-      <div>
-        <strong>VELOX 01 · ${item.name}</strong>
-        <div class="vx-bag-meta">US ${item.size} · $${item.price}</div>
-        <div class="vx-bag-qty">
-          <button type="button" data-act="dec" aria-label="Decrease quantity">−</button>
-          <span>${item.qty}</span>
-          <button type="button" data-act="inc" aria-label="Increase quantity">+</button>
-        </div>
-      </div>
-      <strong>$${item.price * item.qty}</strong>
-    `;
-    row.querySelector('[data-act="dec"]').addEventListener('click', () => {
-      item.qty -= 1;
-      if (item.qty <= 0) state.bag.splice(idx, 1);
-      renderBag();
-    });
-    row.querySelector('[data-act="inc"]').addEventListener('click', () => {
-      item.qty += 1;
-      renderBag();
-    });
-    els.bagBody.appendChild(row);
+  if (bagEmptyMsgEl?.isConnected) bagEmptyMsgEl.remove();
+
+  // Patch existing rows in place (keeps focused +/- buttons alive!) or append new rows
+  state.bag.forEach((item) => {
+    const key = itemKey(item);
+    let entry = bagRowMap.get(key);
+    if (!entry) {
+      entry = createBagRow(item);
+      bagRowMap.set(key, entry);
+      els.bagBody.appendChild(entry.row);
+    } else {
+      entry.qtyEl.textContent = String(item.qty);
+      entry.lineTotalEl.textContent = `$${item.price * item.qty}`;
+    }
   });
+
+  // Transfer focus logically when an item row was removed
+  if (removedIndex !== -1 && state.bag.length > 0) {
+    const targetIdx = Math.min(removedIndex, state.bag.length - 1);
+    const nextEntry = bagRowMap.get(itemKey(state.bag[targetIdx]));
+    nextEntry?.decBtn?.focus({ preventScroll: true });
+  }
 }
+
+// =========================================================================
+// Complete Accessible Modal Controllers (Inerts Header, Sticky Bar & Main)
+// =========================================================================
+const bagModal = createModalController({
+  backdropEl: els.bagBg,
+  dialogEl: els.bagDrawer,
+  initialFocusEl: els.closeBag,
+  getLenis: () => lenis,
+  onClose: () => els.openBag.setAttribute('aria-expanded', 'false'),
+});
+
+const guideModal = createModalController({
+  backdropEl: els.guideBg,
+  dialogEl: els.guideDialog,
+  initialFocusEl: els.closeGuide,
+  getLenis: () => lenis,
+});
 
 function addToBag(triggerBtn) {
   const cw = currentCw();
   if (isSoldOut(cw, state.size)) return;
   const existing = state.bag.find((i) => i.id === cw.id && i.size === state.size);
   if (existing) existing.qty += 1;
-  else state.bag.push({ id: cw.id, name: cw.name, img: cw.img, price: cw.price, size: state.size, qty: 1 });
+  else {
+    // Store immutable snapshot of selected colorway, size, image & price
+    state.bag.push({
+      id: cw.id,
+      name: cw.name,
+      img: cw.img,
+      price: cw.price,
+      size: state.size,
+      qty: 1,
+    });
+  }
   renderBag();
-  openBagDrawer(triggerBtn);
-  announce(`Added VELOX 01 ${cw.name} US ${state.size} to bag`);
-}
-
-function openBagDrawer(triggerEl) {
-  lastDialogTrigger = triggerEl || document.activeElement;
-  els.bagBg.hidden = false;
   els.openBag.setAttribute('aria-expanded', 'true');
-  if (els.main) els.main.inert = true;
-  els.closeBag.focus();
-}
-function closeBagDrawer() {
-  if (els.bagBg.hidden) return;
-  els.bagBg.hidden = true;
-  els.openBag.setAttribute('aria-expanded', 'false');
-  if (els.main) els.main.inert = false;
-  lastDialogTrigger?.focus?.();
+  bagModal.open(triggerBtn);
+  announce(`Added VELOX 01 ${cw.name} US ${state.size} to bag`);
 }
 
 // =========================================================================
@@ -305,10 +480,12 @@ function initOpticalLoupe() {
   const tag = document.getElementById('v3-loupe-tag');
   const pins = Array.from(document.querySelectorAll('.vx-pin'));
   const cards = Array.from(document.querySelectorAll('.vx-mcard'));
+  const cardList = document.querySelector('.vx-macro-cards');
   if (!stage || !lens) return;
 
   let curX = 44;
   let curY = 58;
+  let activeSpotIdx = 1; // carbon default
 
   const labelForZone = (xPct, yPct) =>
     yPct < 42
@@ -326,31 +503,55 @@ function initOpticalLoupe() {
     if (tag) tag.textContent = labelText || labelForZone(curX, curY);
   };
 
+  let loupeTween = null;
   const activateSpot = (key) => {
     const spot = SPOTS[key];
     if (!spot) return;
+    activeSpotIdx = cards.findIndex((c) => c.dataset.spotCard === key);
     pins.forEach((p) => p.classList.toggle('is-active', p.dataset.spot === key));
     cards.forEach((c) => {
       const active = c.dataset.spotCard === key;
       c.classList.toggle('is-active', active);
       c.setAttribute('aria-selected', String(active));
     });
+    loupeRoving?.syncTabStops();
+
+    if (loupeTween) {
+      loupeTween.kill();
+      loupeTween = null;
+    }
+
     if (prefersReduced) {
       setLoupeAt(spot.x, spot.y, spot.tag);
     } else {
       const proxy = { x: curX, y: curY };
-      gsap.to(proxy, {
+      loupeTween = gsap.to(proxy, {
         x: spot.x,
         y: spot.y,
-        duration: 0.5,
+        duration: 0.48,
         ease: 'power3.out',
         onUpdate: () => setLoupeAt(proxy.x, proxy.y, spot.tag),
+        onComplete: () => {
+          loupeTween = null;
+        },
       });
     }
     announce(`Inspecting ${spot.tag}`);
   };
 
+  const loupeRoving = wireRovingGroup({
+    container: cardList,
+    getItems: () => cards,
+    getSelectedIndex: () => Math.max(0, activeSpotIdx),
+    onSelect: (idx) => activateSpot(cards[idx]?.dataset.spotCard),
+    orientation: 'horizontal',
+  });
+
   const updateFromPointer = (e) => {
+    if (loupeTween) {
+      loupeTween.kill();
+      loupeTween = null;
+    }
     const rect = stage.getBoundingClientRect();
     const xPct = ((e.clientX - rect.left) / rect.width) * 100;
     const yPct = ((e.clientY - rect.top) / rect.height) * 100;
@@ -361,12 +562,10 @@ function initOpticalLoupe() {
     if (e.pointerType === 'touch' && e.buttons === 0) return;
     updateFromPointer(e);
   });
-  // Direct tap-to-inspect support for touch users anywhere on the macro plate
   stage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.vx-pin')) return;
     updateFromPointer(e);
   });
-  // Keyboard arrow-key panning for full non-pointer accessibility
   stage.addEventListener('keydown', (e) => {
     const step = 6;
     if (e.key === 'ArrowLeft') { e.preventDefault(); setLoupeAt(curX - step, curY); }
@@ -409,8 +608,10 @@ function initStrideCrossSection() {
 
   if (!slider || !foamPath) return;
 
+  let phaseTween = null;
+
   const updateStride = (rawVal) => {
-    const p = Math.max(0, Math.min(100, Number(rawVal))) / 100; // 0..1
+    const p = Math.max(0, Math.min(100, Number(rawVal))) / 100;
     state.strideProgress = Math.round(p * 100);
     slider.value = String(state.strideProgress);
 
@@ -466,7 +667,6 @@ function initStrideCrossSection() {
       groundShadow.setAttribute('rx', (82 + midLoad * 72).toFixed(1));
     }
 
-    // Downward force vector tracks active center of pressure
     const fx = 205 + p * 275;
     const fyTop = 148 + midSquash * 0.4 - heelLift * 0.25;
     const fyBot = 212 + midSquash * 0.7 - heelLift * 0.2;
@@ -479,7 +679,6 @@ function initStrideCrossSection() {
       `${(fx - 7).toFixed(1)},${(fyBot - 8).toFixed(1)} ${fx.toFixed(1)},${(fyBot + 1).toFixed(1)} ${(fx + 7).toFixed(1)},${(fyBot - 8).toFixed(1)}`
     );
 
-    // Copy & phase pill sync
     if (p < 0.34) {
       phaseName.textContent = 'Heel Touchdown';
       cutLabel.textContent = 'PHASE 01 · HEEL BEVEL CONTACT';
@@ -505,20 +704,28 @@ function initStrideCrossSection() {
   };
 
   function setActivePhasePill(target) {
-    phaseBtns.forEach((b) => b.classList.toggle('is-active', Number(b.dataset.phase) === target));
+    phaseBtns.forEach((b) => {
+      const active = Number(b.dataset.phase) === target;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
   }
 
-  slider.addEventListener('input', (e) => updateStride(e.target.value));
+  slider.addEventListener('input', (e) => {
+    phaseTween?.kill();
+    updateStride(e.target.value);
+  });
   phaseBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = Number(btn.dataset.phase);
+      phaseTween?.kill();
       if (prefersReduced) {
         updateStride(target);
       } else {
         const obj = { v: state.strideProgress };
-        gsap.to(obj, {
+        phaseTween = gsap.to(obj, {
           v: target,
-          duration: 0.6,
+          duration: 0.55,
           ease: 'power2.out',
           onUpdate: () => updateStride(obj.v),
         });
@@ -526,7 +733,6 @@ function initStrideCrossSection() {
     });
   });
 
-  // Scroll-directed stride coupling when scrolling through Scene 03
   if (!prefersReduced) {
     ScrollTrigger.create({
       trigger: '#stride',
@@ -545,23 +751,31 @@ function initStrideCrossSection() {
 }
 
 // =========================================================================
-// Continuous Scroll Choreography + Sticky Commercial Bar
+// Continuous Scroll Choreography + Truly Inert Hidden Sticky Bar
 // =========================================================================
+function setStickyVisibility(visible) {
+  stickyVisible = visible;
+  els.sticky.classList.toggle('is-visible', visible);
+  els.sticky.setAttribute('aria-hidden', String(!visible));
+  // Never rely on aria-hidden or CSS transform alone: inert disables Tab focus while hidden
+  if (!bagModal.isOpen() && !guideModal.isOpen()) {
+    els.sticky.inert = !visible;
+  }
+}
+
 function initScrollChoreography() {
   if (!prefersReduced) {
-    const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+    lenis = new Lenis({ duration: 1.05, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.add((t) => lenis?.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
 
-    // Subtle raking studio light sweep across stationary hero plate
     gsap.to('#v3-light-sweep', {
       xPercent: 165,
       ease: 'none',
       scrollTrigger: { trigger: '#buy', start: 'top top', end: 'bottom top', scrub: true },
     });
 
-    // Curtain reveal into Scene 02 Macro plate
     gsap.fromTo(
       '#v3-loupe-stage',
       { clipPath: 'inset(6% 4% 6% 4%)' },
@@ -573,70 +787,60 @@ function initScrollChoreography() {
     );
   }
 
-  // Sticky commercial bar appears seamlessly once hero buy column scrolls out
+  setStickyVisibility(false);
   ScrollTrigger.create({
     trigger: '#buy',
     start: 'bottom 18%',
-    onEnter: () => {
-      els.sticky.classList.add('is-visible');
-      els.sticky.setAttribute('aria-hidden', 'false');
-    },
-    onLeaveBack: () => {
-      els.sticky.classList.remove('is-visible');
-      els.sticky.setAttribute('aria-hidden', 'true');
-    },
+    onEnter: () => setStickyVisibility(true),
+    onLeaveBack: () => setStickyVisibility(false),
   });
 }
 
-// Wire controls with focus restoration
+reducedMotionMQ.addEventListener('change', (e) => {
+  prefersReduced = e.matches;
+  if (prefersReduced && lenis) {
+    lenis.destroy();
+    lenis = null;
+  }
+});
+
+// Wire controls
 els.addPrimary.addEventListener('click', () => addToBag(els.addPrimary));
 els.stickyAdd.addEventListener('click', () => addToBag(els.stickyAdd));
 els.addFinish.addEventListener('click', () => addToBag(els.addFinish));
-els.openBag.addEventListener('click', () => openBagDrawer(els.openBag));
-els.closeBag.addEventListener('click', closeBagDrawer);
+els.openBag.addEventListener('click', () => {
+  els.openBag.setAttribute('aria-expanded', 'true');
+  bagModal.open(els.openBag);
+});
+els.closeBag.addEventListener('click', () => bagModal.close());
 els.bagBg.addEventListener('click', (e) => {
-  if (e.target === els.bagBg) closeBagDrawer();
+  if (e.target === els.bagBg) bagModal.close();
 });
 els.checkoutBtn.addEventListener('click', () => {
   if (!state.bag.length) return;
-  announce('Express checkout demo completed.');
-  els.bagBody.innerHTML = `<p class="vx-bag-empty"><strong>Sample checkout preview complete.</strong><br/>No payment was processed.</p>`;
   state.bag = [];
-  els.bagCount.textContent = '0';
-  els.bagTotal.textContent = '$0';
+  for (const entry of bagRowMap.values()) entry.row.remove();
+  bagRowMap.clear();
+  syncBagTotals();
+  showBagEmptyMessage('<strong>Sample checkout preview complete.</strong><br/>No payment was processed.');
+  els.closeBag.focus({ preventScroll: true });
+  announce('Express checkout demo completed.');
 });
 
-function closeSizeGuide() {
-  if (els.guideBg.hidden) return;
-  els.guideBg.hidden = true;
-  if (els.main) els.main.inert = false;
-  lastDialogTrigger?.focus?.();
-}
-
-els.openGuide.addEventListener('click', () => {
-  lastDialogTrigger = els.openGuide;
-  els.guideBg.hidden = false;
-  if (els.main) els.main.inert = true;
-  els.closeGuide.focus();
-});
-els.closeGuide.addEventListener('click', closeSizeGuide);
+els.openGuide.addEventListener('click', () => guideModal.open(els.openGuide));
+els.closeGuide.addEventListener('click', () => guideModal.close());
 els.guideBg.addEventListener('click', (e) => {
-  if (e.target === els.guideBg) closeSizeGuide();
+  if (e.target === els.guideBg) guideModal.close();
 });
 
 els.notifyForm.addEventListener('submit', (e) => {
   e.preventDefault();
   els.notifyDone.hidden = false;
+  announce('Restock alert saved.');
 });
 
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (!els.bagBg.hidden) closeBagDrawer();
-    if (!els.guideBg.hidden) closeSizeGuide();
-  }
-});
-
-renderVariantState();
+initVariantControls();
+renderVariantState({ colorwayChanged: false });
 renderBag();
 initOpticalLoupe();
 initStrideCrossSection();

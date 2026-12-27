@@ -20,21 +20,27 @@ Before choosing a visual concept or layout, classify what media the project genu
 
 ---
 
-## 2. Visual Asset Completeness & Anti-Crude-Substitution Rule (Critical!)
+## 2. Visual Asset Completeness & Context-Sensitive Medium Selection
 
-**Never substitute basic geometric shapes (`<circle>`, `<rect>`, flat silhouettes), crude 2D vectors, or incomplete untextured geometry where a visitor expects real product imagery, editorial photography, or authentic portfolio previews.**
+Evaluate every visual medium by whether it **genuinely supports the brand, audience, product, and intended experience**—never apply rigid blanket bans against non-photographic craft:
+
+### Legitimate Stylized & Illustrated Mediums (Welcome When Purposeful!)
+Intentional **vector illustration**, **hand-drawn artwork**, **isometric design**, **pixel art**, **stylized 3D**, **low-poly worlds**, **abstract visual identities**, **technical engineering illustrations**, and **cartoon-inspired brand experiences** are fully valid—including for commercial brands and storefronts—when the style is art-directed, cohesive, and honest about what it depicts.
+
+### What to Reject Instead
+Reject **visibly incomplete placeholders** (unrefined generic circles/rectangles substituting for portfolio case studies) and **misleading commercial product representations** (crude flat stand-ins pretending to be real photographs of luxury/physical inventory when buyers need accurate material truth).
 
 ### Portfolios & Case-Study Asset Completeness
-For developer, designer, and studio portfolios, **project previews ARE the product**—abstract geometric shapes destroy portfolio credibility immediately. Prioritize:
+For developer, designer, and studio portfolios, **project previews ARE the product**—placeholder blobs destroy credibility immediately. Prioritize:
 - **Actual working interactive previews** or **live miniature UI sandboxes** embedded directly inside the showcase
-- **High-craft realistic interface mockups / real screenshots** and **responsive device compositions**
+- **High-craft interface screenshots / realistic mockups** and **responsive device compositions**
 - **Short demonstration motion loops**, **meaningful before-and-after comparisons**, and **visual case studies**
 - **Reusing existing authorized prototype assets** (real photography, UI components, or interactive builds already created in the workspace) when showcasing concept work, clearly labeled as concept studies
 
 ### Commercial Product & Editorial Asset Honesty
-When realistic commercial product assets are missing, NEVER fake a flagship product with crude flat shapes—choose one of three honest paths:
-1. **Pivot the Visual Concept to Match Real Strengths**: Shift to an editorial/typographic, macro-light, or interactive UI concept that excels genuinely without faking missing product shoots.
-2. **Use Authorized Asset-Generation Tools When Appropriate**: Generate cohesive studio photography, macro botanicals, or environment plates under a unified camera/lighting brief—clearly identifying generated concept imagery vs. photographed inventory.
+When realistic product photography or CAD assets are required by the brand category but are not yet available, choose one of three honest paths:
+1. **Pivot the Visual Concept to Match Real Strengths**: Shift to an intentional editorial, typographic, illustrated, macro-light, or interactive UI direction that excels authentically.
+2. **Use Authorized Asset-Generation Tools When Appropriate**: Generate cohesive studio photography, macro botanicals, or environment plates under a unified camera/lighting brief—clearly distinguishing generated concept imagery from photographed inventory.
 3. **Use Clearly Labeled, Proportionally Accurate Placeholders**: When awaiting client shoots/CAD files, style crisp editorial frames explicitly marked as *Concept Visual / Awaiting Studio Shoot*.
 
 ---
