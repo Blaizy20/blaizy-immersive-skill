@@ -529,8 +529,20 @@ function runChoreographedTransition({ from, to, direction, durationMs, onComplet
       direction,
       color: strategy.color,
       durationMs: Math.min(1160, Math.max(820, durationMs)),
-      onSwap: () => {
-        // Executed at 100% FULL VIEWPORT COVERAGE — zero flash, awaits preloaded texture if still decoding!
+      onPrepare: ({ signal }) => {
+        // Begin decoding incoming garment image at t=0 while the curtain rises!
+        if (signal?.aborted) return;
+        const preloadUrl =
+          to >= 3 && to <= 5
+            ? GARMENTS[to - 3].wardrobeImg
+            : to === 6
+            ? GARMENTS[state.hasCustomerSelection ? state.selectedIdx : Math.max(0, Math.min(2, from - 3))]?.img
+            : null;
+        if (preloadUrl) stage?.preload([preloadUrl]);
+      },
+      onSwap: ({ signal }) => {
+        if (signal?.aborted) return Promise.resolve();
+        // Executed at 100% FULL VIEWPORT COVERAGE — strictly awaited before curtain lifts!
         let mediaReady = Promise.resolve(true);
         if (to >= 3 && to <= 5) {
           syncWardrobeCopy(to - 3);
@@ -557,11 +569,11 @@ function runChoreographedTransition({ from, to, direction, durationMs, onComplet
         else if (to === 2 && els.staticBg) els.staticBg.src = '/images/kobo-denim-aged.jpg';
 
         return mediaReady.then(() => {
+          if (signal?.aborted) return;
           if (stage) {
             Object.assign(stage.state, pose);
             stage.state.wardrobeBlend = 1;
             stage.state.revealMode = 0;
-            // Subtle incoming camera scale settle as the curtain lifts!
             stage.state.wardrobePullout = to >= 3 ? 1.045 : pose.wardrobePullout;
             stage.requestRender();
           }
@@ -569,6 +581,12 @@ function runChoreographedTransition({ from, to, direction, durationMs, onComplet
           updateChromeForScene(to);
           gsap.set(inNodes, { opacity: 0, y: direction > 0 ? 20 : -20 });
         });
+      },
+      onError: () => {
+        // Restore stable outgoing scene while still 100% covered before curtain retracts
+        showExclusiveSceneEl(fromEl);
+        gsap.set(outNodes, { opacity: 1, y: 0 });
+        updateChromeForScene(from);
       },
       onRevealStart: () => {
         // Weighted editorial settle as the dyed curtain lifts
@@ -589,10 +607,12 @@ function runChoreographedTransition({ from, to, direction, durationMs, onComplet
           overwrite: true,
         });
       },
-      onComplete: () => {
+      onComplete: ({ ok } = { ok: true }) => {
         cancelCurtain = null;
-        state.scene = to;
-        showExclusiveSceneEl(toEl);
+        if (ok) {
+          state.scene = to;
+          showExclusiveSceneEl(toEl);
+        }
         onComplete();
       },
     });

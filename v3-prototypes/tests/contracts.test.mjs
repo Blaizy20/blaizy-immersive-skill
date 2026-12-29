@@ -11,6 +11,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import gsap from 'gsap';
 import { createHeroImageTransitionController } from '../src/sneaker/heroTransition.js';
 import { createModalController } from '../src/shared/modalA11y.js';
 import { wireRovingGroup } from '../src/shared/a11yControls.js';
@@ -662,7 +663,7 @@ test('Transition Choreographer: crisp timing ratios, mobile shortening, reduced-
   cancelFirst(); // cancelling stale token must NOT cancel the newer active run!
 
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(swaps, 2); // both invoked onSwap immediately before token check on completion
+  assert.equal(swaps, 1); // superseded first run aborts before committing stale onSwap
   assert.equal(completes, 1); // ONLY the latest non-superseded transition completed!
   ch.destroy();
 });
@@ -813,6 +814,640 @@ test('Keyboard Accessibility & Interactive Isolation: Home/End/PageUp/PageDown w
   assert.equal(nav.getState().nativeReleased, false);
 
   nav.destroy();
+});
+
+// ============================================================================
+// v4.4.1 REGRESSION SUITE — UNIFIED ASYNC TRANSITION READINESS & RECOVERY
+// Uses real GSAP timeline execution in Node with minimal DOM harness objects
+// (explicitly simulated DOM + real GSAP wall-clock timing, NOT rendered Chrome)
+// ============================================================================
+
+function createChoreographerHarness() {
+  const createdEls = [];
+  const makeEl = (tag = 'div') => {
+    const attrs = {};
+    const el = {
+      tagName: tag.toUpperCase(),
+      style: { visibility: 'hidden', backgroundColor: '', inset: '', clipPath: '', transform: '', opacity: '1' },
+      x: 0,
+      y: 0,
+      xPercent: 0,
+      yPercent: 0,
+      scale: 1,
+      clipPath: '',
+      force3D: true,
+      clearProps: '',
+      removed: false,
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return attrs[k]; },
+      remove() { el.removed = true; },
+    };
+    createdEls.push(el);
+    return el;
+  };
+  const fakeDoc = { createElement: (tag) => makeEl(tag) };
+  const fakeContainer = { ownerDocument: fakeDoc, appendChild() {} };
+  const revealTarget = {
+    style: { clipPath: '', transform: '' },
+    clipPath: '',
+    scale: 1,
+    clearProps: '',
+  };
+  return { createdEls, fakeDoc, fakeContainer, revealTarget };
+}
+
+test('v4.4.1 Async Transition Readiness (Real GSAP): ALL 6 transition families strictly await 230ms async onSwap before reveal', async () => {
+  const families = [
+    'curtain-wipe',
+    'cover-retract',
+    'split-curtain',
+    'expanding-rect',
+    'staggered-panels',
+    'masked-reveal',
+  ];
+
+  // Run all 6 families concurrently with real GSAP wall-clock timelines
+  await Promise.all(
+    families.map((type) => new Promise((resolve, reject) => {
+      const { createdEls, fakeContainer, revealTarget } = createChoreographerHarness();
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: fakeContainer,
+        isReducedMotion: () => false,
+        isMobile: () => false,
+      });
+
+      const t0 = performance.now();
+      let readyAt = 0;
+      let revealAt = 0;
+      let swapCount = 0;
+      let revealCount = 0;
+
+      ch.run({
+        type,
+        direction: 1,
+        color: '#17232E',
+        durationMs: 640,
+        revealTarget: type === 'masked-reveal' ? revealTarget : null,
+        onSwap: () => new Promise((r) => setTimeout(() => {
+          swapCount++;
+          readyAt = performance.now() - t0;
+          r();
+        }, 230)),
+        onRevealStart: () => {
+          revealCount++;
+          revealAt = performance.now() - t0;
+        },
+        onComplete: (res) => {
+          try {
+            assert.equal(res.ok, true, `${type}: expected ok=true`);
+            assert.equal(swapCount, 1, `${type}: onSwap must run once`);
+            assert.equal(revealCount, 1, `${type}: onRevealStart must run once`);
+            assert.ok(readyAt >= 200, `${type}: readyAt (${readyAt.toFixed(0)}ms) should reflect 230ms async swap`);
+            assert.ok(
+              revealAt >= readyAt,
+              `${type}: PREMATURE REVEAL! revealAt=${revealAt.toFixed(1)}ms < readyAt=${readyAt.toFixed(1)}ms`
+            );
+            for (const el of createdEls) {
+              assert.equal(el.style.visibility, 'hidden', `${type}: overlay panel must hide cleanly after completion`);
+            }
+            ch.destroy();
+            resolve();
+          } catch (err) {
+            ch.destroy();
+            reject(err);
+          }
+        },
+      });
+    }))
+  );
+});
+
+test('v4.4.1 Sync Swaps, Eager onPrepare Overlap & Delay Exceeding Normal Duration (Real GSAP)', async () => {
+  // 1. Immediate synchronous swap on split-curtain & masked-reveal
+  for (const type of ['split-curtain', 'masked-reveal']) {
+    await new Promise((resolve, reject) => {
+      const { createdEls, fakeContainer, revealTarget } = createChoreographerHarness();
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: fakeContainer,
+        isReducedMotion: () => false,
+        isMobile: () => true,
+      });
+      const order = [];
+      ch.run({
+        type,
+        color: '#75422D',
+        durationMs: 640,
+        revealTarget: type === 'masked-reveal' ? revealTarget : null,
+        onSwap: () => { order.push('swap'); },
+        onRevealStart: () => { order.push('reveal'); },
+        onComplete: (res) => {
+          try {
+            assert.equal(res.ok, true);
+            assert.deepEqual(order, ['swap', 'reveal']);
+            for (const el of createdEls) assert.equal(el.style.visibility, 'hidden');
+            ch.destroy();
+            resolve();
+          } catch (err) {
+            ch.destroy();
+            reject(err);
+          }
+        },
+      });
+    });
+  }
+
+  // 2. Eager onPrepare starts immediately at t=0 AND delay exceeding normal transition duration (720ms > 640ms) holds reveal
+  await new Promise((resolve, reject) => {
+    const { createdEls, fakeContainer } = createChoreographerHarness();
+    const ch = createTransitionChoreographer({
+      gsap,
+      container: fakeContainer,
+      isReducedMotion: () => false,
+      isMobile: () => false,
+    });
+
+    const t0 = performance.now();
+    let prepareStartedAt = -1;
+    let receivedPrepared = null;
+    let readyAt = 0;
+    let revealAt = 0;
+
+    ch.run({
+      type: 'expanding-rect',
+      color: '#D7CDB9',
+      durationMs: 640,
+      swapTimeoutMs: 3000,
+      onPrepare: ({ signal }) => {
+        prepareStartedAt = performance.now() - t0;
+        assert.equal(signal.aborted, false);
+        return new Promise((r) => setTimeout(() => r('decoded-garment-frame'), 40));
+      },
+      onSwap: ({ prepared }) => {
+        receivedPrepared = prepared;
+        return new Promise((r) => setTimeout(() => {
+          readyAt = performance.now() - t0;
+          r();
+        }, 720));
+      },
+      onRevealStart: () => {
+        revealAt = performance.now() - t0;
+      },
+      onComplete: (res) => {
+        try {
+          assert.equal(res.ok, true);
+          assert.ok(prepareStartedAt >= 0 && prepareStartedAt < 40, `onPrepare must start eagerly at t=0 (started at ${prepareStartedAt}ms)`);
+          assert.equal(receivedPrepared, 'decoded-garment-frame');
+          assert.ok(readyAt >= 900, `readyAt (${readyAt.toFixed(0)}ms) should include cover + 720ms swap`);
+          assert.ok(revealAt >= readyAt, `revealAt (${revealAt.toFixed(0)}ms) must wait for long swap (${readyAt.toFixed(0)}ms)`);
+          assert.equal(String(createdEls[0]?.clipPath).includes('NaN'), false, 'expanding-rect clipPath must never contain NaN');
+          for (const el of createdEls) assert.equal(el.style.visibility, 'hidden');
+          ch.destroy();
+          resolve();
+        } catch (err) {
+          ch.destroy();
+          reject(err);
+        }
+      },
+    });
+  });
+});
+
+test('v4.4.1 Failure & Timeout Recovery: rejected onPrepare/onSwap & timeouts invoke onError while covered, skip reveal, retract cleanly & cause zero unhandled rejections', async () => {
+  const unhandled = [];
+  const onUnhandled = (err) => unhandled.push(err);
+  process.on('unhandledRejection', onUnhandled);
+
+  try {
+    // Case A: Async rejection in onSwap on staggered-panels
+    await new Promise((resolve, reject) => {
+      const { createdEls, fakeContainer } = createChoreographerHarness();
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: fakeContainer,
+        isReducedMotion: () => false,
+        isMobile: () => false,
+      });
+
+      let revealCalled = false;
+      let errorInfo = null;
+      let panelsVisibleDuringError = false;
+
+      ch.run({
+        type: 'staggered-panels',
+        color: '#17232E',
+        durationMs: 640,
+        onSwap: () => new Promise((_, rej) => setTimeout(() => rej(new Error('Image decode failed')), 40)),
+        onError: (info) => {
+          errorInfo = info;
+          panelsVisibleDuringError = createdEls.length === 4 && createdEls.every((el) => el.style.visibility === 'visible');
+        },
+        onRevealStart: () => { revealCalled = true; },
+        onComplete: (res) => {
+          try {
+            assert.equal(res.ok, false);
+            assert.equal(res.reason, 'rejected');
+            assert.equal(errorInfo?.reason, 'rejected');
+            assert.equal(errorInfo?.phase, 'swap');
+            assert.equal(panelsVisibleDuringError, true, 'onError must execute while panels still cover viewport so fallback restoration is concealed');
+            assert.equal(revealCalled, false, 'onRevealStart must NEVER fire on failed swap');
+            for (const el of createdEls) {
+              assert.equal(el.style.visibility, 'hidden', 'viewport must NEVER remain covered after error retraction');
+            }
+            ch.destroy();
+            resolve();
+          } catch (err) {
+            ch.destroy();
+            reject(err);
+          }
+        },
+      });
+    });
+
+    // Case B: Async rejection in onPrepare on curtain-wipe (onSwap must NOT run!)
+    await new Promise((resolve, reject) => {
+      const { createdEls, fakeContainer } = createChoreographerHarness();
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: fakeContainer,
+        isReducedMotion: () => false,
+        isMobile: () => false,
+      });
+
+      let swapCalled = false;
+      let revealCalled = false;
+      let errorInfo = null;
+      let coveredDuringError = false;
+
+      ch.run({
+        type: 'curtain-wipe',
+        color: '#75422D',
+        durationMs: 640,
+        onPrepare: () => Promise.reject(new Error('Network 503 during preload')),
+        onSwap: () => { swapCalled = true; },
+        onError: (info) => {
+          errorInfo = info;
+          coveredDuringError = createdEls[0]?.style.visibility === 'visible';
+        },
+        onRevealStart: () => { revealCalled = true; },
+        onComplete: (res) => {
+          try {
+            assert.equal(res.ok, false);
+            assert.equal(res.reason, 'rejected');
+            assert.equal(errorInfo?.phase, 'prepare');
+            assert.equal(coveredDuringError, true);
+            assert.equal(swapCalled, false, 'onSwap must NOT run if onPrepare rejected');
+            assert.equal(revealCalled, false);
+            assert.equal(createdEls[0].style.visibility, 'hidden');
+            ch.destroy();
+            resolve();
+          } catch (err) {
+            ch.destroy();
+            reject(err);
+          }
+        },
+      });
+    });
+
+    // Case C: Timeout exceeding swapTimeoutMs on split-curtain (aborts signal, blocks late mutation, retracts cleanly)
+    let lateMutated = false;
+    await new Promise((resolve, reject) => {
+      const { createdEls, fakeContainer } = createChoreographerHarness();
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: fakeContainer,
+        isReducedMotion: () => false,
+        isMobile: () => false,
+      });
+
+      let swapSignal = null;
+      let revealCalled = false;
+      let errorInfo = null;
+      let coveredDuringError = false;
+      let completeCount = 0;
+
+      ch.run({
+        type: 'split-curtain',
+        color: '#17232E',
+        durationMs: 640,
+        swapTimeoutMs: 70,
+        onSwap: ({ signal }) => {
+          swapSignal = signal;
+          return new Promise((r) => setTimeout(() => {
+            if (!signal.aborted) lateMutated = true;
+            r();
+          }, 240));
+        },
+        onError: (info) => {
+          errorInfo = info;
+          coveredDuringError = createdEls.length === 2 && createdEls.every((el) => el.style.visibility === 'visible');
+        },
+        onRevealStart: () => { revealCalled = true; },
+        onComplete: (res) => {
+          completeCount++;
+          try {
+            assert.equal(res.ok, false);
+            assert.equal(res.reason, 'timeout');
+            assert.equal(swapSignal?.aborted, true, 'timeout must abort signal to prevent late scene mutation');
+            assert.equal(errorInfo?.reason, 'timeout');
+            assert.equal(errorInfo?.phase, 'swap');
+            assert.equal(coveredDuringError, true);
+            assert.equal(revealCalled, false, 'timeout must NOT blindly reveal incomplete scene');
+            for (const el of createdEls) assert.equal(el.style.visibility, 'hidden');
+            // Wait past the late 240ms timer to confirm zero duplicate callbacks or late mutations
+            setTimeout(() => {
+              try {
+                assert.equal(completeCount, 1);
+                assert.equal(revealCalled, false);
+                assert.equal(lateMutated, false);
+                ch.destroy();
+                resolve();
+              } catch (e) {
+                ch.destroy();
+                reject(e);
+              }
+            }, 220);
+          } catch (err) {
+            ch.destroy();
+            reject(err);
+          }
+        },
+      });
+    });
+
+    await new Promise((r) => setTimeout(r, 30));
+    assert.equal(unhandled.length, 0, `Expected 0 unhandled rejections, got ${unhandled.length}`);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+});
+
+test('v4.4.1 Interruption, Rapid Transitions, Reverse Navigation & Destroy During Async Preparation', async () => {
+  const unhandled = [];
+  const onUnhandled = (err) => unhandled.push(err);
+  process.on('unhandledRejection', onUnhandled);
+
+  try {
+    // 1. Cancellation during async preparation + late rejection triggers zero callbacks or unhandled errors
+    {
+      const { createdEls, fakeContainer } = createChoreographerHarness();
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: fakeContainer,
+        isReducedMotion: () => false,
+        isMobile: () => false,
+      });
+
+      const deferred = createDeferred();
+      let prepSignal = null;
+      let swapCalled = false;
+      let revealCalled = false;
+      let completeCalled = false;
+      let errorCalled = false;
+
+      const cancelRun = ch.run({
+        type: 'curtain-wipe',
+        color: '#17232E',
+        durationMs: 640,
+        onPrepare: ({ signal }) => {
+          prepSignal = signal;
+          return deferred.promise;
+        },
+        onSwap: () => { swapCalled = true; },
+        onError: () => { errorCalled = true; },
+        onRevealStart: () => { revealCalled = true; },
+        onComplete: () => { completeCalled = true; },
+      });
+
+      await new Promise((r) => setTimeout(r, 30));
+      cancelRun();
+      assert.equal(prepSignal.aborted, true);
+      assert.equal(createdEls[0].style.visibility, 'hidden');
+
+      // Late rejection after cancel must be completely swallowed
+      deferred.reject(new Error('Late abort error'));
+      await new Promise((r) => setTimeout(r, 40));
+      assert.equal(swapCalled, false);
+      assert.equal(revealCalled, false);
+      assert.equal(completeCalled, false);
+      assert.equal(errorCalled, false);
+      ch.destroy();
+    }
+
+    // 2. Rapid consecutive transitions + reverse navigation during async preparation (ONLY final reverse request wins)
+    await new Promise((resolve, reject) => {
+      const { createdEls, fakeContainer } = createChoreographerHarness();
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: fakeContainer,
+        isReducedMotion: () => false,
+        isMobile: () => false,
+      });
+
+      const d1 = createDeferred();
+      const d2 = createDeferred();
+      const signals = [];
+      let committedScene = 'initial';
+      const reveals = [];
+      const completes = [];
+
+      // Transition 1: Forward (+1) to Scene B
+      ch.run({
+        type: 'split-curtain',
+        direction: 1,
+        color: '#17232E',
+        durationMs: 640,
+        onPrepare: ({ signal }) => { signals.push(signal); return d1.promise; },
+        onSwap: () => { committedScene = 'B'; },
+        onRevealStart: () => { reveals.push('B'); },
+        onComplete: (r) => { completes.push({ scene: 'B', ok: r.ok }); },
+      });
+
+      // 40ms later: Rapid forward (+1) to Scene C supersedes B
+      setTimeout(() => {
+        ch.run({
+          type: 'expanding-rect',
+          direction: 1,
+          color: '#75422D',
+          durationMs: 640,
+          onPrepare: ({ signal }) => { signals.push(signal); return d2.promise; },
+          onSwap: () => { committedScene = 'C'; },
+          onRevealStart: () => { reveals.push('C'); },
+          onComplete: (r) => { completes.push({ scene: 'C', ok: r.ok }); },
+        });
+      }, 40);
+
+      // 80ms later: Reverse navigation (-1) back to Scene A supersedes C while preparing
+      setTimeout(() => {
+        const tRev = performance.now();
+        let revReadyAt = 0;
+        let revRevealAt = 0;
+
+        ch.run({
+          type: 'curtain-wipe',
+          direction: -1,
+          color: '#D7CDB9',
+          durationMs: 640,
+          onPrepare: ({ signal }) => {
+            signals.push(signal);
+            return new Promise((r) => setTimeout(() => r('asset-A'), 60));
+          },
+          onSwap: () => new Promise((r) => setTimeout(() => {
+            committedScene = 'A';
+            revReadyAt = performance.now() - tRev;
+            r();
+          }, 80)),
+          onRevealStart: () => {
+            revRevealAt = performance.now() - tRev;
+            reveals.push('A');
+          },
+          onComplete: (res) => {
+            completes.push({ scene: 'A', ok: res.ok });
+            try {
+              assert.equal(signals[0].aborted, true, 'first superseded transition must be aborted');
+              assert.equal(signals[1].aborted, true, 'second superseded transition must be aborted');
+              assert.equal(signals[2].aborted, false, 'final reverse transition must stay active');
+              assert.equal(committedScene, 'A');
+              assert.deepEqual(reveals, ['A']);
+              assert.deepEqual(completes, [{ scene: 'A', ok: true }]);
+              assert.ok(revRevealAt >= revReadyAt, 'reverse transition must wait for swap readiness');
+              for (const el of createdEls) assert.equal(el.style.visibility, 'hidden');
+              ch.destroy();
+              resolve();
+            } catch (err) {
+              ch.destroy();
+              reject(err);
+            }
+          },
+        });
+
+        // Resolve stale superseded promises AFTER reverse navigation took over
+        d1.resolve('stale-B');
+        d2.resolve('stale-C');
+      }, 80);
+    });
+
+    // 3. destroy() while awaiting assets aborts signal, removes DOM panels, and ignores late resolution
+    {
+      const { createdEls, fakeContainer } = createChoreographerHarness();
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: fakeContainer,
+        isReducedMotion: () => false,
+        isMobile: () => false,
+      });
+
+      const pendingAsset = createDeferred();
+      let prepSignal = null;
+      let revealCalled = false;
+      let completeCalled = false;
+
+      ch.run({
+        type: 'staggered-panels',
+        color: '#17232E',
+        durationMs: 640,
+        onPrepare: ({ signal }) => {
+          prepSignal = signal;
+          return pendingAsset.promise;
+        },
+        onRevealStart: () => { revealCalled = true; },
+        onComplete: () => { completeCalled = true; },
+      });
+
+      await new Promise((r) => setTimeout(r, 30));
+      ch.destroy();
+
+      assert.equal(prepSignal.aborted, true);
+      assert.equal(createdEls.length, 4);
+      assert.equal(createdEls.every((el) => el.removed), true, 'destroy() must remove all overlay panels');
+
+      // Calling run() after destroy() is a clean no-op
+      let postDestroyRun = false;
+      ch.run({ onSwap: () => { postDestroyRun = true; } });
+
+      pendingAsset.resolve('late-after-destroy');
+      await new Promise((r) => setTimeout(r, 40));
+      assert.equal(revealCalled, false);
+      assert.equal(completeCalled, false);
+      assert.equal(postDestroyRun, false);
+    }
+
+    await new Promise((r) => setTimeout(r, 30));
+    assert.equal(unhandled.length, 0, `Expected 0 unhandled rejections, got ${unhandled.length}`);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+});
+
+test('v4.4.1 Reduced-Motion Async Readiness & Rejection Safety', async () => {
+  const unhandled = [];
+  const onUnhandled = (err) => unhandled.push(err);
+  process.on('unhandledRejection', onUnhandled);
+
+  try {
+    // 1. Reduced-motion still strictly awaits async onPrepare + onSwap before onRevealStart
+    await new Promise((resolve, reject) => {
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: null,
+        isReducedMotion: () => true,
+      });
+      const order = [];
+      ch.run({
+        type: 'split-curtain',
+        onPrepare: () => new Promise((r) => setTimeout(() => { order.push('prepare'); r('ok'); }, 30)),
+        onSwap: ({ prepared }) => new Promise((r) => setTimeout(() => { order.push(`swap:${prepared}`); r(); }, 40)),
+        onRevealStart: () => { order.push('reveal'); },
+        onComplete: (res) => {
+          try {
+            assert.equal(res.ok, true);
+            assert.deepEqual(order, ['prepare', 'swap:ok', 'reveal']);
+            ch.destroy();
+            resolve();
+          } catch (err) {
+            ch.destroy();
+            reject(err);
+          }
+        },
+      });
+    });
+
+    // 2. Reduced-motion async rejection fires onError, skips onRevealStart, completes with ok: false
+    await new Promise((resolve, reject) => {
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: null,
+        isReducedMotion: () => true,
+      });
+      let revealCalled = false;
+      let errorPhase = null;
+      ch.run({
+        type: 'expanding-rect',
+        onSwap: () => Promise.reject(new Error('Reduced-motion swap failure')),
+        onError: ({ phase }) => { errorPhase = phase; },
+        onRevealStart: () => { revealCalled = true; },
+        onComplete: (res) => {
+          try {
+            assert.equal(res.ok, false);
+            assert.equal(res.reason, 'rejected');
+            assert.equal(errorPhase, 'swap');
+            assert.equal(revealCalled, false);
+            ch.destroy();
+            resolve();
+          } catch (err) {
+            ch.destroy();
+            reject(err);
+          }
+        },
+      });
+    });
+
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(unhandled.length, 0);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
 });
 
 

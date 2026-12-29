@@ -1,4 +1,4 @@
-# Immersive Web Design and Interactive Motion (v4.4)
+# Immersive Web Design and Interactive Motion (v4.4.1)
 
 A reusable, framework-agnostic Antigravity skill for autonomous creative direction, experience-first frontend architecture, interactive 3D cinematography, gesture-driven scene choreography, multi-family transition design, mobile-first ergonomics, commercial credibility, and honest behavioral QA—paired with its full V1 → V4 prototype evolution.
 
@@ -10,7 +10,7 @@ Run `node immersive-web-design/scripts/validate-skill.mjs immersive-web-design` 
 
 ```text
 .
-├── immersive-web-design/      # Reusable Antigravity skill (v4.4)
+├── immersive-web-design/      # Reusable Antigravity skill (v4.4.1)
 │   ├── SKILL.md               # Entry point, proportional workflow & progressive-disclosure router
 │   ├── references/            # Domain creative, 3D, scroll, transition, mobile, a11y & perf manuals
 │   ├── examples/              # Reusable motion, 3D, scroll, gesture, transition & microinteraction blueprints
@@ -46,7 +46,7 @@ Copy `immersive-web-design/` into your user-level Antigravity skills directory:
 
 ---
 
-## Key Capabilities (v4.4)
+## Key Capabilities (v4.4.1)
 
 - **Proportional Creative Workflow & Accountability:** Inspect → Understand → Discover → Assess → Provisional Scope (`Modes A–E`) → Proportional Ideation (`Mode A` protect · `Mode B ≥2` approaches · `Modes C–E ≥3` concepts) → Evaluate → Confirm Scope → Concise Creative Decision Summary.
 - **Experience-First, Signature-Prototype-First Execution:** Proves the core spatial/interactive engine before surrounding chrome on immersive builds while preserving calm functional restraint for dashboards, clinics, forms, and utilities.
