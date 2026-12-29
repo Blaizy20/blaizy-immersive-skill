@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>KŌBO Atelier — Heavyweight Selvedge &amp; Workwear Garments</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#shop">Skip directly to garments &amp; sizing</a>
+    <div class="sr-only" aria-live="polite" id="kb-live"></div>
+
+    <header class="kb-header" id="kb-header">
+      <div class="kb-head-left">
+        <a href="./index.html" class="kb-back">← All Prototypes</a>
+      </div>
+      <a href="#opening" class="kb-brand">KŌBO</a>
+      <nav class="kb-nav" aria-label="Primary sections">
+        <a href="#collection">Collection</a>
+        <a href="#patina">5-Year Patina</a>
+        <a href="#weave">Loom Weave</a>
+        <a href="#shop" class="kb-nav-shop">Shop</a>
+        <button
+          type="button"
+          class="kb-bag-btn"
+          id="kb-open-bag"
+          aria-expanded="false"
+          aria-controls="kb-bag-drawer"
+        >
+          Bag (<span id="kb-bag-count">0</span>)
+        </button>
+      </nav>
+    </header>
+
+    <main id="kb-main">
+      <!-- SCENE 01: Full-Bleed Architectural Daylight Hero (Independent Desktop & Portrait Mobile Framing) -->
+      <section id="opening" class="kb-hero">
+        <div class="kb-hero-media">
+          <img
+            src="/images/kobo-jacket-indigo.jpg"
+            alt="KŌBO Type II raw indigo Japanese selvedge chore jacket hung on a natural oak hanger against a pale raw plaster wall"
+            class="kb-hero-img"
+            fetchpriority="high"
+          />
+          <div class="kb-hero-scrim" aria-hidden="true"></div>
+        </div>
+
+        <div class="kb-hero-content">
+          <p class="kb-kicker">Kyoto · Antwerp · Autumn Study</p>
+          <h1 class="kb-h1">Garments woven to remember every year worn.</h1>
+          <p class="kb-lead">
+            Small-batch Japanese rope-dyed selvedge denim, dry-waxed Scottish twill, and undyed
+            fisherman wool—cut cleanly for daily wear and repaired for life.
+          </p>
+          <div class="kb-hero-actions">
+            <a href="#shop" class="kb-btn-primary">Shop Autumn Study</a>
+            <a href="#collection" class="kb-btn-link">Explore the three garments ↓</a>
+          </div>
+          <p class="kb-craft-foot">
+            Complimentary chain-stitch hemming &amp; lifetime sashiko workshop repair included.
+          </p>
+        </div>
+      </section>
+
+      <!-- SCENE 02: Coordinated Multi-Garment Lookbook Handoff (Normalized 0->1 Scroll + Touch Swipe + Pills) -->
+      <section id="collection" class="kb-lookbook" aria-label="Autumn garment lookbook">
+        <div class="kb-lookbook-sticky" id="kb-lookbook-stage">
+          <div class="kb-lb-inner">
+            <div class="kb-lb-copy">
+              <div class="kb-lb-top">
+                <span class="kb-lb-step" id="kb-lb-step">Garment 01 of 03</span>
+                <div class="kb-lb-pills" role="tablist" aria-label="Jump to garment" id="kb-lb-pills">
+                  <button type="button" class="kb-lb-pill is-active" role="tab" aria-selected="true" data-lb-idx="0">
+                    Indigo Jacket
+                  </button>
+                  <button type="button" class="kb-lb-pill" role="tab" aria-selected="false" data-lb-idx="1">
+                    Field Overshirt
+                  </button>
+                  <button type="button" class="kb-lb-pill" role="tab" aria-selected="false" data-lb-idx="2">
+                    Fisherman Knit
+                  </button>
+                </div>
+              </div>
+
+              <h2 class="kb-h2" id="kb-lb-title">Type II Raw Selvedge Chore Jacket</h2>
+              <p class="kb-lb-prose" id="kb-lb-desc">
+                Woven slowly on vintage Toyoda shuttle looms in Kojima, Okayama. Unwashed 14.5 oz
+                rope-dyed cotton breaks in crisp at first, then molds to elbow and shoulder creases.
+              </p>
+
+              <dl class="kb-lb-facts">
+                <div><dt>Cloth</dt><dd id="kb-lb-cloth">14.5 oz Japanese Selvedge Denim</dd></div>
+                <div><dt>Origin</dt><dd id="kb-lb-origin">Kojima, Okayama</dd></div>
+                <div><dt>Price</dt><dd id="kb-lb-price" class="kb-num">$340</dd></div>
+              </dl>
+
+              <div class="kb-lb-actions">
+                <button type="button" class="kb-btn-primary" id="kb-lb-configure">
+                  Select Size &amp; Acquire — $340
+                </button>
+                <span class="kb-lb-hint">Scroll down or swipe stage horizontally</span>
+              </div>
+
+              <div class="kb-lb-bar" aria-hidden="true">
+                <div class="kb-lb-bar-fill" id="kb-lb-fill"></div>
+              </div>
+            </div>
+
+            <!-- Unified Lookbook Visual Stage (All 3 matched photographs share one seamless depth frame) -->
+            <div class="kb-lb-visual" id="kb-lb-visual">
+              <img
+                src="/images/kobo-jacket-indigo.jpg"
+                alt="Type II Raw Selvedge Chore Jacket in deep indigo"
+                class="kb-lb-slide"
+                data-lb-slide="0"
+              />
+              <img
+                src="/images/kobo-overshirt-rust.jpg"
+                alt="Waxed Field Overshirt in burnt rust ochre"
+                class="kb-lb-slide"
+                data-lb-slide="1"
+              />
+              <img
+                src="/images/kobo-knit-ecru.jpg"
+                alt="Heavyweight Fisherman Knit in undyed natural ecru wool"
+                class="kb-lb-slide"
+                data-lb-slide="2"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 03: Subject-Derived Signature Interaction — 5-Year Indigo Patina & Fade Transformation -->
+      <section id="patina" class="kb-patina">
+        <div class="kb-patina-head">
+          <div>
+            <p class="kb-kicker kb-kicker-light">Wear &amp; Patina Study</p>
+            <h2 class="kb-h2">Five years of honest wear, revealed by scroll or hand.</h2>
+          </div>
+          <p class="kb-patina-sub">
+            Rope-dyed indigo coats only the outside of each cotton yarn while leaving the core pure
+            white. Scroll through the wear timeline—or drag the copper seam divider directly—to watch
+            raw unwashed denim evolve into five-year coastal fade.
+          </p>
+        </div>
+
+        <div class="kb-patina-grid">
+          <!-- Tactile Before/After Textile Curtain (Zero photo warping; locked flat-lay weave registration) -->
+          <div class="kb-wipe-col">
+            <div
+              class="kb-wipe-stage"
+              id="kb-wipe-stage"
+              tabindex="0"
+              role="slider"
+              aria-label="Indigo wear age comparison from Day 0 raw denim to Year 5 faded denim. Drag horizontally or press left and right arrow keys."
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="18"
+              aria-valuetext="Day 0 to Year 1 — Deep Raw Indigo"
+            >
+              <img
+                src="/images/kobo-denim-raw.jpg"
+                alt="Brand new unwashed deep midnight indigo raw Japanese selvedge denim macro"
+                class="kb-wipe-img"
+              />
+              <div class="kb-wipe-after" id="kb-wipe-after">
+                <img
+                  src="/images/kobo-denim-aged.jpg"
+                  alt="Five-year naturally faded vintage sky-blue Japanese selvedge denim with chain-stitch roping"
+                  class="kb-wipe-img"
+                />
+              </div>
+              <div class="kb-wipe-handle" id="kb-wipe-handle" aria-hidden="true">
+                <span class="kb-wipe-knob">↔</span>
+              </div>
+              <span class="kb-wipe-tag kb-tag-left">Year 5 · Coastal Fade</span>
+              <span class="kb-wipe-tag kb-tag-right">Day 0 · Raw Loom</span>
+            </div>
+          </div>
+
+          <div class="kb-patina-controls">
+            <div class="kb-year-tabs" role="tablist" aria-label="Wear age milestones" id="kb-year-tabs">
+              <button type="button" class="kb-year-btn is-active" role="tab" aria-selected="true" data-year-pct="12">
+                <span>Day 0</span><strong>Raw Loom</strong>
+              </button>
+              <button type="button" class="kb-year-btn" role="tab" aria-selected="false" data-year-pct="42">
+                <span>Year 1</span><strong>Crease Set</strong>
+              </button>
+              <button type="button" class="kb-year-btn" role="tab" aria-selected="false" data-year-pct="72">
+                <span>Year 3</span><strong>Cobalt Roping</strong>
+              </button>
+              <button type="button" class="kb-year-btn" role="tab" aria-selected="false" data-year-pct="94">
+                <span>Year 5</span><strong>Full Patina</strong>
+              </button>
+            </div>
+
+            <div class="kb-patina-slider">
+              <div class="kb-slider-row">
+                <label for="kb-patina-range">Wear Progression</label>
+                <strong id="kb-patina-label">Day 0 · Stiff Unwashed Indigo</strong>
+              </div>
+              <input id="kb-patina-range" type="range" min="0" max="100" value="12" />
+            </div>
+
+            <div class="kb-patina-story">
+              <h3 id="kb-patina-title">Deep midnight starch &amp; crisp twill ridge</h3>
+              <p id="kb-patina-copy">
+                Straight off the shuttle loom, the cloth holds a dark blue-black cast with crisp
+                unbroken cotton slub yarns and bright copper hardware ready to map your movement.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 04: Touch, Mouse & Keyboard 2.4x Selvedge Loom Inspector (V3.3 Touch Intelligence) -->
+      <section id="weave" class="kb-weave">
+        <div class="kb-weave-head">
+          <div>
+            <p class="kb-kicker">Shuttle-Loom Construction</p>
+            <h2 class="kb-h2">Inspect the selvedge weave, chain stitch &amp; copper rivet.</h2>
+          </div>
+          <div class="kb-weave-toggle" role="group" aria-label="Choose cloth age for macro loupe">
+            <button type="button" class="kb-cloth-btn is-active" data-cloth="raw" aria-pressed="true">
+              Day 0 Raw Cloth
+            </button>
+            <button type="button" class="kb-cloth-btn" data-cloth="aged" aria-pressed="false">
+              Year 5 Faded Cloth
+            </button>
+          </div>
+        </div>
+
+        <div class="kb-inspector-wrap">
+          <div
+            class="kb-inspector-stage"
+            data-inspector-stage
+            tabindex="0"
+            role="application"
+            aria-label="2.4x selvedge weave optical inspector. Hover on desktop, tap anywhere on touch screens, or use arrow keys to inspect cloth details."
+          >
+            <img
+              id="kb-loupe-base"
+              src="/images/kobo-denim-raw.jpg"
+              alt="100mm macro photograph of KŌBO Japanese selvedge denim cloth"
+              class="kb-inspector-img"
+            />
+            <div class="kb-inspector-lens" data-inspector-lens aria-hidden="true">
+              <span class="kb-lens-tag" id="kb-lens-tag">2.4× · SELVEDGE ID</span>
+            </div>
+
+            <!-- Touch-Friendly >=44x44px Selectable Hotspots Calibrated to Real Image Pixels -->
+            <button
+              type="button"
+              class="kb-spot"
+              style="left: 24%; top: 34%;"
+              data-inspector-spot="twill"
+              data-x="24"
+              data-y="34"
+              data-label="2.4× · 14.5 OZ RIGHT-HAND SLUB TWILL"
+              aria-label="Inspect 14.5 oz right-hand slub twill"
+              aria-pressed="false"
+            >
+              1
+            </button>
+            <button
+              type="button"
+              class="kb-spot is-active"
+              style="left: 47%; top: 77%;"
+              data-inspector-spot="selvedge"
+              data-x="47"
+              data-y="77"
+              data-label="2.4× · RED-LINE SHUTTLE SELVEDGE ID"
+              aria-label="Inspect red-line shuttle selvedge edge"
+              aria-pressed="true"
+            >
+              2
+            </button>
+            <button
+              type="button"
+              class="kb-spot"
+              style="left: 53%; top: 63%;"
+              data-inspector-spot="rivet"
+              data-x="53"
+              data-y="63"
+              data-label="2.4× · CHAIN-STITCH &amp; COPPER RIVET"
+              aria-label="Inspect chain-stitch hem and oxidized copper rivet"
+              aria-pressed="false"
+            >
+              3
+            </button>
+          </div>
+
+          <div class="kb-spot-cards">
+            <article class="kb-scard" data-spot-info="twill">
+              <span>01 · Low-Tension Weave</span>
+              <h3>14.5 oz Right-Hand Slub Twill</h3>
+              <p>Uneven hand-spun cotton yarns create an irregular diagonal handfeel that breathes and softens quickly.</p>
+            </article>
+            <article class="kb-scard is-active" data-spot-info="selvedge">
+              <span>02 · Self-Finished Edge</span>
+              <h3>Red-Line Shuttle Selvedge ID</h3>
+              <p>Continuous shuttle weft loops back cleanly along the outseam so seams remain crisp without overlock bulk.</p>
+            </article>
+            <article class="kb-scard" data-spot-info="rivet">
+              <span>03 · Hardware &amp; Hem</span>
+              <h3>Chain-Stitch &amp; Oxidized Copper</h3>
+              <p>Union Special 43200G chain-stitching pulls natural roping ridges alongside unbranded hand-peened copper rivets.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 05: Complete Commercial Garment Storefront (Race-Free Swaps, Stable Roving Focus, Fit Guide & Bag) -->
+      <section id="shop" class="kb-shop">
+        <div class="kb-shop-grid">
+          <div class="kb-shop-stage">
+            <div class="kb-shop-frame">
+              <img
+                id="kb-shop-current"
+                class="kb-shop-img"
+                src="/images/kobo-jacket-indigo.jpg"
+                alt="KŌBO Type II Raw Selvedge Chore Jacket"
+              />
+              <img
+                id="kb-shop-next"
+                class="kb-shop-img kb-shop-next"
+                src=""
+                alt=""
+                aria-hidden="true"
+              />
+              <p class="kb-img-status" id="kb-img-status" role="status" hidden></p>
+            </div>
+            <div class="kb-shop-caption">
+              <span id="kb-sku">Style KB-AW26-JKT · Cut &amp; sewn in Kojima</span>
+              <span>Concept studio photography · Natural daylight</span>
+            </div>
+          </div>
+
+          <div class="kb-shop-buy">
+            <p class="kb-kicker">Autumn Atelier Release</p>
+            <h2 class="kb-shop-title" id="kb-shop-title">Type II Raw Selvedge Chore Jacket</h2>
+            <div class="kb-price-row">
+              <strong class="kb-price kb-num" id="kb-price">$340</strong>
+              <span class="kb-stock" id="kb-stock">In stock — ships in 1–2 business days</span>
+            </div>
+            <p class="kb-shop-desc" id="kb-shop-desc">
+              Boxy heritage workwear silhouette with twin lower patch pockets, concealed interior
+              notebook pocket, and matte oxidized copper shanks.
+            </p>
+
+            <!-- Stable DOM Radio Group: Select Garment -->
+            <div class="kb-field">
+              <div class="kb-field-head">
+                <span>Garment</span>
+                <strong id="kb-garment-label">Indigo Selvedge Jacket</strong>
+              </div>
+              <div class="kb-garments" role="radiogroup" aria-label="Select garment" id="kb-garments"></div>
+            </div>
+
+            <!-- Stable DOM Radio Group: Select Size (XS - XL + Authentic Sold-Out Restock Flow) -->
+            <div class="kb-field">
+              <div class="kb-field-head">
+                <span>Select Size</span>
+                <button type="button" class="kb-text-btn" id="kb-open-fit">Garment Measurements</button>
+              </div>
+              <div class="kb-sizes" role="radiogroup" aria-label="Garment size" id="kb-sizes"></div>
+            </div>
+
+            <div class="kb-notify" id="kb-notify-box" hidden>
+              <p>
+                Size <strong id="kb-notify-size"></strong> is currently sold out in
+                <span id="kb-notify-item"></span>.
+              </p>
+              <form id="kb-notify-form" class="kb-notify-form">
+                <input type="email" required placeholder="Email for next loom batch" aria-label="Email for restock notification" />
+                <button type="submit">Notify Me</button>
+              </form>
+              <p id="kb-notify-done" class="kb-notify-done" hidden>Restock request recorded (concept preview).</p>
+            </div>
+
+            <button type="button" class="kb-btn-primary kb-btn-full" id="kb-add-primary">
+              Add to Bag — $340
+            </button>
+
+            <ul class="kb-trust">
+              <li>Complimentary chain-stitch hemming &amp; lifetime workshop sashiko repair</li>
+              <li>Free insured shipping over $200 · 30-day unworn returns &amp; exchanges</li>
+              <li>Kyoto &amp; Antwerp studios · atelier@kobo-example.com</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="kb-footer">
+      <span>KŌBO Atelier · Kyoto &amp; Antwerp</span>
+      <span>Concept Clothing Storefront Prototype (Fictional Atelier)</span>
+    </footer>
+
+    <!-- Mobile Safe-Area Sticky Purchase Bar (inert while off-screen so hidden controls cannot trap Tab!) -->
+    <div class="kb-sticky" id="kb-sticky" aria-hidden="true" inert>
+      <div class="kb-sticky-left">
+        <img id="kb-sticky-thumb" src="/images/kobo-jacket-indigo.jpg" alt="" />
+        <div>
+          <strong id="kb-sticky-name">Indigo Selvedge Jacket</strong>
+          <div class="kb-sticky-sub" id="kb-sticky-sub">Size M · In stock</div>
+        </div>
+      </div>
+      <div class="kb-sticky-right">
+        <strong class="kb-num" id="kb-sticky-price">$340</strong>
+        <button type="button" class="kb-btn-primary kb-btn-sm" id="kb-sticky-add">Add to Bag</button>
+      </div>
+    </div>
+
+    <!-- Garment Measurements Modal (Live cm / in Toggle) -->
+    <div class="kb-modal-bg" id="kb-fit-bg" hidden role="dialog" aria-modal="true" aria-labelledby="kb-fit-title">
+      <div class="kb-modal">
+        <div class="kb-modal-head">
+          <h2 id="kb-fit-title">Garment Measurements</h2>
+          <button type="button" class="kb-close" id="kb-fit-close">Close</button>
+        </div>
+        <div class="kb-unit-bar">
+          <p>Measured flat across the garment. Relaxed boxy cut—take your regular size.</p>
+          <div class="kb-unit-toggle" role="group" aria-label="Measurement unit">
+            <button type="button" class="kb-unit-btn is-active" data-unit="cm" aria-pressed="true">cm</button>
+            <button type="button" class="kb-unit-btn" data-unit="in" aria-pressed="false">in</button>
+          </div>
+        </div>
+        <table class="kb-fit-table">
+          <thead>
+            <tr><th>Size</th><th>Chest</th><th>Shoulder</th><th>Back Length</th><th>Sleeve</th></tr>
+          </thead>
+          <tbody id="kb-fit-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Keyed Focus-Preserving Slide-Over Bag Drawer -->
+    <div class="kb-drawer-bg" id="kb-bag-bg" hidden>
+      <aside id="kb-bag-drawer" class="kb-drawer" role="dialog" aria-modal="true" aria-labelledby="kb-bag-title">
+        <div class="kb-modal-head">
+          <h2 id="kb-bag-title">Atelier Bag</h2>
+          <button type="button" class="kb-close" id="kb-close-bag">Close</button>
+        </div>
+        <div class="kb-bag-body" id="kb-bag-body"></div>
+        <div class="kb-bag-foot">
+          <div class="kb-bag-row"><span>Shipping</span><span id="kb-bag-ship">—</span></div>
+          <div class="kb-bag-row kb-bag-total"><span>Subtotal</span><strong class="kb-num" id="kb-bag-total">$0</strong></div>
+          <button type="button" class="kb-btn-primary kb-btn-full" id="kb-checkout">
+            Express Checkout Preview →
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/clothing/clothing.js"></script>
+  </body>
+</html>

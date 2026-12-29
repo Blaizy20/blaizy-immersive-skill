@@ -10,6 +10,7 @@ export default defineConfig({
         sneaker: resolve(import.meta.dirname, 'sneaker-v3.html'),
         watch: resolve(import.meta.dirname, 'watch-v3.html'),
         fragrance: resolve(import.meta.dirname, 'oree-fragrance.html'),
+        clothing: resolve(import.meta.dirname, 'kobo-atelier.html'),
       },
     },
   },
