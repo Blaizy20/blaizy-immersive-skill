@@ -1,6 +1,6 @@
-# Immersive Web Design and Interactive Motion (v3.2)
+# Immersive Web Design and Interactive Motion (v3.3)
 
-A reusable, framework-agnostic Antigravity skill for creative frontend development, art direction, scroll choreography, interactive 3D cinematography, existing-project integration, commercial credibility, and rendered visual QA—paired with its full V1 → V2 → V3.2 evolution prototypes.
+A reusable, framework-agnostic Antigravity skill for creative frontend development, art direction, coordinated scroll choreography, mobile-first immersive design, interactive 3D cinematography, existing-project integration, commercial credibility, and rendered visual QA—paired with its full V1 → V2 → V3.2 evolution prototypes.
 
 ---
 

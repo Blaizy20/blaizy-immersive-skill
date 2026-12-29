@@ -61,26 +61,18 @@ Multiple competing `rAF` loops (`Lenis`, `GSAP`, `Three.js`, custom cursors) cau
 
 ---
 
-## 5. Device Tiering & Progressive Fallback
+## 5. Adaptive Visual Quality & Capability Tiering
 
-Adapt gracefully based on real hardware signals rather than UA sniffing:
-```js
-export function getPerformanceTier() {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  const saveData = navigator.connection?.saveData === true;
-  const lowCores = (navigator.hardwareConcurrency || 4) <= 4;
-  const lowMem = (navigator.deviceMemory || 8) <= 4;
+Adapt visual fidelity based on **actual browser features, hardware hints, user preferences, AND observed runtime frame times**—never blanket-downgrade every mobile device via UA sniffing (full 4-tier architecture & mobile asset pipeline live in `references/mobile-immersive-experience.md` §4–5; reusable runtime governor in `examples/scroll-animations/adaptive-quality-controller.js`):
+- **`high`**: WebGPU/WebGL2 + sustained `< 20ms` frame times → full real-time 3D, dynamic specular highlights + baked GI lightmaps, DPR up to `2.0`.
+- **`medium`**: Mid-tier GPU or rolling frame times `20–32ms` → optimized LODs, `≤ 1024px` textures/matcaps, simplified post-processing, DPR `1.25–1.5`.
+- **`low`**: Constrained GPU, WebGL unavailable, `saveData: true`, or sustained `> 32ms` → device-sized WebP/AVIF frame sequences, lightweight DOM compositing, or crisp static photography with smooth transitions.
+- **`reduced`**: `prefers-reduced-motion: reduce` (live-monitored!) → zero continuous rAF loops, on-demand static views with direct manual controls.
 
-  if (reduced || saveData) return 'minimal';
-  if (coarse && (lowCores || lowMem)) return 'lite';
-  if (coarse) return 'mobile';
-  return 'full';
-}
-```
-- **`minimal`**: Disable scroll scrubbing, WebGL, custom cursors, and autoplay videos; show crisp static imagery and instant opacity transitions.
-- **`lite` / `mobile`**: Disable desktop pinning & heavy post-processing bloom/fluids; cap canvas DPR at `1.5`; swap complex 3D viewers for pre-rendered stills or lightweight interactive swipers.
-- **`full`**: Full art-directed choreography within 60fps frame budget (`≤ 16.6ms` per frame).
+### Proven Production Optimization Techniques (From Inspected Case Studies)
+- **Hybrid Baked GI + Real-Time Specular ("Fake Tracing" — *Forged*):** Bake static ambient lighting and color bleed into KTX2 lightmap atlases; compute only crisp real-time specular reflections & highlights on hero surfaces.
+- **Off-Thread Decode + Incremental Upload (*Zero*):** Compress 3D meshes with Draco + GPU-compressed KTX2/Basis textures, decode images off-thread (`createImageBitmap`), and upload textures incrementally via `requestIdleCallback` so scrolling never hitches.
+- **Device-Specific Frame Sets (*Digantara*):** Serve smaller resolution & frame-count WebP sequences to phones/tablets than desktops instead of forcing mobile browsers to decode 4K desktop sequences.
 
 ---
 

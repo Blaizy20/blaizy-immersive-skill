@@ -28,6 +28,18 @@ When routing to **Immersive** or **Experimental** mode, conceptualize the site a
 - **Continuous Scene Capabilities**: Persistent objects traveling across chapters · seamless environment/light transformations · cinematic camera choreography · foreground/background depth shifts · typography interacting cleanly with subjects · assembly/disassembly · material transformations · physical product demonstrations · environmental storytelling · scroll-controlled perspective changes · coordinated parallel timelines · interactive resting states · meaningful visual climaxes · seamless handoffs into functional shopping/booking interfaces.
 - **9-Beat Narrative Rhythm**: *Opening Hook → Establishing Composition → Narrative Progression → Intermediate Reveals → Signature Interaction → Visual Climax → Resting Moments (calm stillness!) → Final Resolution → Primary User Action*.
 - **Visual Medium Continuity**: When transitioning between photography, technical diagrams, and 3D scenes, create a deliberate bridge (shared tonal band, cropped macro handoff, or matched silhouette framing) that clarifies their relationship instead of abrupt stylistic jumps. Apply continuous storytelling selectively—never force it onto `Functional` or `Refined` utility builds.
+- **Coordinated Multi-Layer Scroll Timelines (Unified Progress Architecture)**:
+  - Drive all synchronized properties from **ONE normalized scroll progress value (`0 → 1`)** per act/stage rather than scattered unrelated triggers or hardcoded desktop-only pixel coordinates.
+  - Designate **one primary focal subject** (product, bottle, UI frame, architectural space) and bind supporting layers coherently to it: object position & orientation, camera spline, scale, background surface/lighting, typography opacity/offset, material/ripening/wear states, shadow grounding, component separation, and contextual annotations.
+  - **Eight Timeline Correctness Guarantees**:
+    1. Forward scroll advances naturally; backward scroll reverses symmetrically with zero pop cuts.
+    2. Fast scroll flicks never leave stale overlays or skipped target frames (guarantee final-frame convergence!).
+    3. Pausing at *any* intermediate point (`10%`, `25%`, `50%`, `75%`, `90%`) forms a balanced, legible composition.
+    4. Window resize / orientation change recalculates responsive waypoints (`Flip.fit` / `invalidateOnRefresh: true`).
+    5. Direct anchor/section navigation lands accurately on the right visual state.
+    6. Touch scrolling remains predictable without hijacking vertical gestures.
+    7. Interactive product state (selected flavor/colorway/size) survives scroll transitions intact.
+    8. Multi-variant handoffs share one normalized timeline (`from = floor(p*(n-1))`, `to = min(from+1, n-1)`, `blend = smoothstep(frac)` — verified in *Kinza*).
 - **Mandatory 14-Field Scene Spec** (capture in `templates/animation-storyboard.md` for every major scene):
   1. Scroll progression range · 2. Initial visual state · 3. Final visual state · 4. Primary focal subject · 5. Camera position & movement · 6. Environmental/lighting changes · 7. Typography behavior · 8. Object transformations · 9. Intended emotional response · 10. Information communicated · 11. Transition into next scene · 12. Reverse-scroll behavior · 13. Independent mobile portrait adaptation · 14. Reduced-motion alternative.
 
@@ -93,7 +105,9 @@ gsap.ticker.lagSmoothing(0);
 ### Preserving User Agency
 - **Reverse & Fast Scrolling**: Every scrubbed or triggered animation must scrub cleanly backward, survive rapid wheel flicks without sticking at `opacity: 0`, and never lock native scrollbar dragging, keyboard `PageDown`/`Space`, or `#anchor` jumps.
 - **No Dead Scroll Zones**: Never require scrolling more than `20–25vh` inside a pinned span without continuous visual progression.
-- **Canvas Image Sequences vs. Video Scrub**: Use 2-pass preloaded WebP `<canvas>` sequences (`Fr4n0m/airpods-animation`) for frame-exact forward/backward scrubbing (`60–140` frames); re-encode scrubbed `<video>` all-intra (`-g 1 -an -movflags faststart`) and always supply an immediate static LCP poster.
+- **Canvas Image Sequences vs. Scrubbed `<video>` (Verified Tradeoffs from *Digantara* & *AirPods*)**:
+  - **Native `<video>` scroll scrubbing** often performs smoothly on modern macOS Safari/Chrome yet jitters, stalls, or drops frames unpredictably on Windows, Android, and iOS due to hardware video-decoder seek latency and autoplay-unlock quirks—even when re-encoded all-intra (`-g 1 -an -movflags faststart`).
+  - **Frame-by-Frame WebP/AVIF `<canvas>` Image Sequences** deliver deterministic, pixel-exact bidirectional scrubbing across desktop, iOS, and Android when paired with: (a) separate frame counts & resolutions per device tier (desktop vs. tablet vs. mobile), (b) CDN-cached compressed WebP/AVIF frames, (c) bounded concurrency loading + nearest-decoded fallback, and (d) instant frame-0 LCP paint. Reserve `<video>` strictly for short secondary clips or simple ambient loops; choose frame sequences whenever scroll is the primary precision controller for complex mechanical reveals!
 
 ### Critical Live-Tested CSS/GSAP Footguns (Avoid!)
 1. **NEVER apply `clip-path`, `transform`, or `filter` on an ancestor of a `ScrollTrigger pin: true` section**: CSS creates a new containing block that breaks `position: fixed` pinning! Isolate seam `clip-path` transitions onto sibling sections, never parent wrappers enclosing pinned blocks.

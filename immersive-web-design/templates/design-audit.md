@@ -6,10 +6,13 @@
 
 ## 1. Verification Evidence & Baseline Regression Log
 
-- **Verification Mode**: `[ ] Live Browser Visual Inspection` · `[ ] Manual User Visual Review` · `[ ] Blocked / Static Build Only (state exact cause)`
+- **Verification Mode** *(Never claim physical mobile testing based solely on desktop viewport resizing!)*:
+  `[ ] Physical iOS / Android Device` · `[ ] Desktop Browser Emulation (Screenshots + Motion)` · `[ ] Manual User Visual Review` · `[ ] Blocked / Static Build Only (state exact cause)`
+- **Browser Engines Tested**: `[ ] Chromium` · `[ ] WebKit / Safari` · `[ ] Firefox`
 - **Representative Viewports Checked** *(testing dimensions, not mandatory CSS breakpoints)*:
-  `[ ] 360px` · `[ ] 390px` · `[ ] 430px` · `[ ] 768px` · `[ ] 1024px` · `[ ] 1366px` · `[ ] 1440px` · `[ ] 1920px` · `[ ] Ultrawide`
+  `[ ] 320px` · `[ ] 360px` · `[ ] 390px` · `[ ] 430px` · `[ ] 768px` · `[ ] 1024px` · `[ ] 1366px` · `[ ] 1440px` · `[ ] 1920px` · `[ ] Portrait & Landscape Orientation`
 - **Console / Runtime Errors**: `[Count]` · **Horizontal Overflow (`scrollWidth <= innerWidth`)**: `[Pass/Fail]` · **Browser Zoom (`125%–200%`)**: `[Pass/Fail]`
+- **Touch, Mobile & Fallback Parity**: `[ ] Vertical scroll past canvases/viewers` · `[ ] Sticky bar safe-area clearance` · `[ ] WebGL-off & slow/missing asset fallback` · `[ ] Reduced-motion zero-loop static parity`
 - **Prior Baseline Regression Comparison** *(Substantial Redesigns / Upgrades)*:
   - `[ ]` Preserved visual identity & strongest interactions (no overcorrection regression)
   - `[ ]` Preserved authoritative product/business specs, prices, variants & policies

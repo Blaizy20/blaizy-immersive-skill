@@ -62,6 +62,27 @@ Score all 3 concepts objectively against 6 real-world criteria and **select the 
 
 ---
 
+## 1.5 Business-Specific Narrative Intelligence (Anti-Template Derivation)
+
+Never treat celebrated reference sites (beverages, watches, audio, cars) as universal templates. Derive the scroll narrative directly from **what makes this specific business and customer journey genuinely compelling**:
+
+| Narrative Archetype | What Scrolling Unlocks | Illustrative Business Reasoning *(Examples — Never Copy Blindly)* |
+| :--- | :--- | :--- |
+| **Product Transformation** | Material, color, ripening, or state evolution over time | Sauce ripening & barrel aging (*Tabasco*), coffee roast progression, leather patina. |
+| **Product Assembly / Disassembly** | Structural precision, internal sensors, or modular craftsmanship | Space surveillance hardware (*Digantara*), mechanical watches, cameras, industrial tools. |
+| **Material Inspection** | Tactile close-ups of weave, grain, finish, or transparency | Technical footwear, architectural stone/timber, textiles, eyewear. |
+| **Product Usage / Physics** | Showing the product performing its defining real-world act | Virtual pouring & rising glass (*Kinza*), sneaker stride geometry, audio wave response (*Aether 1*). |
+| **Manufacturing & Process** | Demystifying how raw inputs become finished value | Carbon-capture fuel conversion (*Prometheus Fuels*), craft distilling, precision fabrication. |
+| **Origin & Terroir Storytelling** | Connecting place, geology, heritage, or people to the craft | Vineyard soil exploration (*Chartogne-Taillet*), farm-to-table dining, cultural tourism. |
+| **Before-and-After Restoration** | Dramatic proof of craft transformation | Auto detailing surface restoration, dental/architectural renovation, conservation studios. |
+| **Service Delivery & Customer Flow** | Making an intangible service feel transparent and trustworthy | Clinics, logistics, hospitality booking, home trades—showing clear steps & outcomes. |
+| **Software Workflow Visualization** | Turning messy inputs into organized clarity step-by-step | Presentation storytelling (*Chronicle*), fast issue workflows (*Linear*), data pipelines. |
+| **Interactive Configuration** | Letting buyers test variants, finishes, or sizing live | Multi-flavor lineups, modular furniture, custom apparel, SaaS plan builders. |
+| **Environmental Exploration** | Spatial walkthroughs communicating scale and mood | Real estate developments, virtual workshops (*Forged*), museums, regional tourism. |
+| **Emotional / Story-First** | Anticipation, character, and poetic atmosphere | Cultural launches, films, creative studios (*The Spark*, *Lusion*)—use selectively where conversion isn't urgent. |
+
+---
+
 ## 2. The Four Interactivity Levels
 
 | Level | Name | Motion Budget & Signature Techniques | Ideal Project Types | What to Avoid |

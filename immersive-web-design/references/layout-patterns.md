@@ -20,10 +20,10 @@ Original layouts break free from repetitive "centered heading + 3 equal cards" s
 
 ## 2. Independent Responsive Art Direction & Real-World Device Polish
 
-Treat **mobile**, **tablet**, **laptop**, and **desktop** as independently considered compositions that preserve the brand's creative identity rather than crushing desktop geometry or stripping every interaction away.
+Treat **mobile portrait**, **mobile landscape**, **tablet**, **laptop**, and **desktop** as independently considered compositions that preserve the brand's creative identity rather than crushing desktop geometry or stripping every interaction away. *(For deep portrait scroll choreography, mouse-to-touch gesture parity, 4-tier adaptive graphical quality, and mobile asset pipelines, load `references/mobile-immersive-experience.md`.)*
 
 ### Representative Testing Viewports *(Testing Dimensions — NOT Mandatory CSS Breakpoints)*
-Validate layouts and motion across representative device widths: **`360px`**, **`390px`**, **`430px`** (mobile portrait) · **`768px`**, **`1024px`** (tablet / small laptop) · **`1366px`**, **`1440px`**, **`1920px`** (laptop / desktop) · **ultrawide** (cap max measure cleanly). Verify portrait/landscape orientation flips, dynamic mobile address bar resizing (`100svh`/`100dvh`), safe-area insets (`env(safe-area-inset-bottom)`), text zoom (`125%–200%`), mobile virtual keyboard behavior, and `0px` horizontal overflow (`scrollWidth <= innerWidth`).
+Validate layouts and motion across representative device widths: **`320px`** (narrow resilience), **`360px`**, **`390px`**, **`430px`** (mobile portrait) · **`768px`**, **`1024px`** (tablet / small laptop) · **`1366px`**, **`1440px`**, **`1920px`** (laptop / desktop) · **ultrawide** (cap max measure cleanly). Verify portrait/landscape orientation flips, dynamic mobile address bar resizing (`100svh`/`100dvh`), safe-area insets (`env(safe-area-inset-bottom)`), text zoom (`125%–200%`), mobile virtual keyboard behavior, and `0px` horizontal overflow (`scrollWidth <= innerWidth`). Distinguish desktop browser emulation honestly from physical iOS/Android device testing.
 
 ### Portrait Composition & Interaction Guidelines
 1. **Portrait-First Framing**:

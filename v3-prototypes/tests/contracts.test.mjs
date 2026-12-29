@@ -14,6 +14,8 @@ import assert from 'node:assert/strict';
 import { createHeroImageTransitionController } from '../src/sneaker/heroTransition.js';
 import { createModalController } from '../src/shared/modalA11y.js';
 import { wireRovingGroup } from '../src/shared/a11yControls.js';
+import { createAdaptiveQualityController, classifyInitialTier } from '../../immersive-web-design/examples/scroll-animations/adaptive-quality-controller.js';
+import { initTouchProductInspector } from '../../immersive-web-design/examples/interactive-objects/touch-product-inspector.js';
 
 function createFakeImg(initialSrc = '/images/a.jpg') {
   const attrs = { src: initialSrc };
@@ -309,4 +311,82 @@ test('Sneaker Hero Transition: destroy() mid-flight cancels wipe and blocks late
   assert.equal(await pending, false);
   assert.equal(currentImg.src, '/images/a.jpg');
 });
+
+test('Touch Product Inspector: sets pan-y vertical scroll safety, keyboard panning & hotspot parity', () => {
+  const listeners = new Map();
+  let lastInspect = null;
+  const lens = { style: { left: '', top: '', backgroundPosition: '' } };
+  const spotAttrs = { 'aria-pressed': 'false' };
+  const spotBtn = {
+    dataset: { inspectorSpot: 'carbon', x: '44', y: '58', label: 'Carbon Plate' },
+    getAttribute: (k) => spotAttrs[k] || null,
+    setAttribute: (k, v) => { spotAttrs[k] = String(v); },
+    addEventListener(type, fn) { listeners.set(`spot:${type}`, fn); },
+  };
+  const stageAttrs = {};
+  const stage = {
+    style: { touchAction: '' },
+    tabIndex: -1,
+    hasAttribute: (k) => k in stageAttrs,
+    querySelector: () => lens,
+    querySelectorAll: () => [spotBtn],
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+    addEventListener(type, fn) { listeners.set(`stage:${type}`, fn); },
+  };
+  const statusEl = { textContent: '' };
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+  globalThis.document = {
+    querySelector: (sel) => (sel === '[data-inspector-stage]' ? stage : statusEl),
+  };
+
+  const cleanup = initTouchProductInspector({
+    onInspect: (info) => { lastInspect = info; },
+  });
+
+  // Must preserve vertical touch scrolling cleanly
+  assert.equal(stage.style.touchAction, 'pan-y');
+  assert.equal(stage.tabIndex, 0);
+
+  // Hotspot click moves lens cleanly & updates ARIA pressed + status
+  listeners.get('spot:click')();
+  assert.equal(lens.style.left, '44.0%');
+  assert.equal(lens.style.top, '58.0%');
+  assert.equal(spotAttrs['aria-pressed'], 'true');
+  assert.equal(statusEl.textContent, 'Carbon Plate');
+
+  // Keyboard arrow key moves lens cleanly
+  listeners.get('stage:keydown')({ key: 'ArrowRight', preventDefault() {} });
+  assert.equal(lastInspect.xPct, 50);
+
+  cleanup();
+});
+
+test('Adaptive Quality Governor: SSR safe and downgrades high -> medium -> low only under sustained slow frames', () => {
+  const prevWin = globalThis.window;
+  delete globalThis.window;
+  assert.equal(classifyInitialTier(), 'low'); // SSR safe without throwing
+  globalThis.window = prevWin;
+
+  const changes = [];
+  const qual = createAdaptiveQualityController({
+    initialTier: 'high',
+    downgradeMs: 28,
+    minSamples: 10,
+    onChange: (profile) => changes.push(profile.tier),
+  });
+
+  // Healthy 16ms frames must stay HIGH
+  for (let i = 0; i < 15; i++) qual.recordFrame(16);
+  assert.equal(qual.getTier(), 'high');
+
+  // Sustained moderately slow frames (~33ms: >28ms, <36ms) step high -> medium and stabilize
+  for (let i = 0; i < 40; i++) qual.recordFrame(33);
+  assert.equal(qual.getTier(), 'medium');
+  // Severe sustained slow frames (~48ms: >36ms) step medium -> low cleanly
+  for (let i = 0; i < 40; i++) qual.recordFrame(48);
+  assert.equal(qual.getTier(), 'low');
+  assert.deepEqual(changes, ['medium', 'low']);
+  qual.destroy();
+});
+
 

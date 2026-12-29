@@ -74,6 +74,7 @@ const requiredFiles = [
   'references/threejs-webgl.md',
   'references/ecommerce-experiences.md',
   'references/layout-patterns.md',
+  'references/mobile-immersive-experience.md',
   'references/technology-selection.md',
   'references/performance.md',
   'references/accessibility.md',
@@ -188,7 +189,7 @@ if (skillTxt) {
   if (exMention && Number(exMention[1]) !== actualExampleFiles) {
     errors.push(`SKILL.md documents ${exMention[1]} example modules, actual count is ${actualExampleFiles}`);
   }
-  const repoMention = skillTxt.match(/(\d+)\s+(?:indexed|verified)\s+repos/i);
+  const repoMention = skillTxt.match(/(?:\*\*)?(\d+)\s+(?:indexed|verified)\s+repos(?:\*\*)?/i);
   if (repoMention && Number(repoMention[1]) !== indexedRepositories) {
     errors.push(`SKILL.md documents ${repoMention[1]} repositories, actual indexed count is ${indexedRepositories}`);
   }
