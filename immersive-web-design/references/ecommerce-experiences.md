@@ -17,7 +17,7 @@ Grounded in Baymard Institute usability findings and elite retail flagships (Aes
   - Clear returns & exchange policy (*e.g., 30-day complimentary returns*)
   - Clear payment methods & frictionless **guest-first express checkout** (Apple Pay / Shop Pay / card)
   - Authentic seller identity (contact/concierge support, physical studio/salon or business address)
-  - Genuine reviews ONLY when supplied by real data—**never fabricate reviews, star counts, or artificial scarcity timers!**
+  - Genuine reviews ONLY when supplied by real data—**never fabricate testimonials, customer reviews, certifications, stock scarcity, manufacturing claims, guarantees, shipping policies, scientific/performance claims, or business statistics!** Prototype storefronts must clearly identify illustrative sample content.
 
 ---
 
@@ -31,6 +31,11 @@ One of the most common failure modes in animated product sites is **visual or co
   2. Macro / material inspection views & technical diagrams / 3D materials *(if a macro or cutaway intentionally uses a single universal representative colorway, state that clearly right on the inspection frame—never leave a silent visual contradiction!)*
   3. Product pricing, SKU & real-time stock/availability notice
   4. Sticky purchase bar controls & disabled state if sold out
+- **Browsed Showcase Item vs. Explicit Customer Selection (Critical!)**:
+  - Maintain an explicit distinction between the **product currently in view during editorial/lookbook scrolling** and a **configuration intentionally selected by the customer** in the purchase panel.
+  - **Never** silently overwrite a customer's intentional garment/variant/size selection just because they scrolled back past another product—and **never** leave a sticky purchase bar displaying Product A (`$340`) without clear context while the visitor is actively viewing Product B (`$265`)!
+  - Best practice: Clearly label the sticky bar's relationship (e.g., `"Viewing · Dry-Waxed Field Overshirt"` before the customer configures in the shop, or `"Selected · Indigo Jacket · Size M"` once explicitly chosen, with a one-tap `"Switch to Viewed Item"` or direct jump).
+- **Intentional Size Selection**: Do not pre-select an arbitrary or sold-out size on initial load unless restoring a returning customer's saved preference—start unselected (`"Select a size"`) so shoppers consciously choose their fit rather than accidentally adding the wrong size or immediately hitting a sold-out wall.
 - **Immutable Bag Snapshots**: Test switching colorways or sizes **after** adding an item to the bag—previously added line items MUST retain their original variant, size, price, engraving/options, and thumbnail rather than mutating to match the newly browsed option.
 
 ---

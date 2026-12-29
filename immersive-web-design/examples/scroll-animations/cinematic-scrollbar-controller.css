@@ -1,0 +1,84 @@
+/**
+ * cinematic-scrollbar-controller.css (v4.0)
+ * Intentional, accessible scrollbar presentation modes via html[data-scrollbar-mode].
+ * Modes:
+ *   - "native"    : OS default scrollbar (dashboards, docs, long forms)
+ *   - "subtle"    : Harmonized thin scrollbar preserving thumb dragging & cues
+ *   - "minimal"   : Ultra-quiet thin thumb paired with a subtle progress hairline
+ *   - "concealed" : Hidden native scrollbar (overflow-y remains scrollable!) +
+ *                   custom viewport progress/chapter indicator. Automatically
+ *                   restores visible scrollbars in high-contrast / forced-colors!
+ */
+
+:root {
+  --sb-track: transparent;
+  --sb-thumb: rgba(23, 24, 27, 0.24);
+  --sb-thumb-hover: rgba(23, 24, 27, 0.45);
+  --sb-rail-accent: #1b2b47;
+  --sb-rail-track: rgba(23, 24, 27, 0.08);
+}
+
+/* Mode: subtle — refined editorial scrollbar */
+html[data-scrollbar-mode="subtle"] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) var(--sb-track);
+}
+html[data-scrollbar-mode="subtle"]::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+html[data-scrollbar-mode="subtle"]::-webkit-scrollbar-track {
+  background: var(--sb-track);
+}
+html[data-scrollbar-mode="subtle"]::-webkit-scrollbar-thumb {
+  background-color: var(--sb-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+html[data-scrollbar-mode="subtle"]::-webkit-scrollbar-thumb:hover {
+  background-color: var(--sb-thumb-hover);
+}
+
+/* Mode: concealed — unobstructed cinematic canvas while preserving native scrolling! */
+html[data-scrollbar-mode="concealed"] {
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html[data-scrollbar-mode="concealed"]::-webkit-scrollbar {
+  display: none;
+}
+
+/* Accessibility safeguard: always restore visible scrollbars for high-contrast users */
+@media (prefers-contrast: more), (forced-colors: active) {
+  html[data-scrollbar-mode="concealed"],
+  html[data-scrollbar-mode="subtle"] {
+    scrollbar-width: auto;
+    -ms-overflow-style: auto;
+  }
+  html[data-scrollbar-mode="concealed"]::-webkit-scrollbar,
+  html[data-scrollbar-mode="subtle"]::-webkit-scrollbar {
+    display: initial;
+  }
+}
+
+/* Quiet top viewport reading/journey progress hairline */
+.cinematic-progress-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 80;
+  background: var(--sb-rail-track);
+  pointer-events: none;
+}
+.cinematic-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--sb-rail-accent);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  will-change: transform;
+}

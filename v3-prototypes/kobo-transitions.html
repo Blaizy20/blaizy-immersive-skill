@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>KŌBO — The Life of a Garment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="kd-body-locked">
+    <a class="skip-link" href="#fitting" id="kd-skip-fitting">Skip directly to garment fitting &amp; sizing</a>
+    <div class="sr-only" aria-live="polite" id="kd-live"></div>
+
+    <!-- Quiet Architectural Top Scene Progress Line -->
+    <div class="kd-progress-bar" aria-hidden="true">
+      <div class="kd-progress-fill" id="kd-progress-fill"></div>
+    </div>
+
+    <!-- Persistent Full-Viewport WebGL Stage -->
+    <div class="kd-viewport" aria-hidden="true">
+      <img
+        id="kd-static-bg"
+        src="/images/kobo-jacket-indigo.jpg"
+        alt=""
+        class="kd-static-bg"
+        fetchpriority="high"
+      />
+      <canvas id="kd-canvas" class="kd-canvas"></canvas>
+      <div class="kd-scrim" id="kd-scrim" data-mode="atelier"></div>
+      <div class="kd-stage-error" id="kd-stage-error" role="status" hidden></div>
+    </div>
+
+    <!-- Minimal Floating Header -->
+    <header class="kd-header" id="kd-header">
+      <div class="kd-head-left">
+        <a href="./index.html" class="kd-back">← Prototypes</a>
+      </div>
+      <button type="button" class="kd-brand" data-go-scene="0" aria-label="Return to Scene 1 Atelier">
+        KŌBO
+      </button>
+      <nav class="kd-nav" aria-label="Scene navigation">
+        <button type="button" class="kd-nav-link is-active" data-go-scene="0">Atelier</button>
+        <button type="button" class="kd-nav-link" data-go-scene="1">Loom</button>
+        <button type="button" class="kd-nav-link" data-go-scene="2">Patina</button>
+        <button type="button" class="kd-nav-link" data-go-scene="3">Wardrobe</button>
+        <button type="button" class="kd-nav-shop" data-go-scene="6">Fitting &amp; Shop</button>
+        <button
+          type="button"
+          class="kd-bag-btn"
+          id="kd-open-bag"
+          aria-expanded="false"
+          aria-controls="kd-bag-drawer"
+        >
+          Bag (<span id="kd-bag-count">0</span>)
+        </button>
+      </nav>
+    </header>
+
+    <!-- Discreet Right-Edge Scene Chapter Rail -->
+    <nav class="kd-rail" id="kd-rail" aria-label="Experience chapters">
+      <button type="button" class="kd-rail-dot is-active" data-go-scene="0" aria-current="step"><span>01 Atelier</span></button>
+      <button type="button" class="kd-rail-dot" data-go-scene="1"><span>02 Loom</span></button>
+      <button type="button" class="kd-rail-dot" data-go-scene="2"><span>03 Patina</span></button>
+      <button type="button" class="kd-rail-dot" data-go-scene="3"><span>04 Jacket</span></button>
+      <button type="button" class="kd-rail-dot" data-go-scene="4"><span>05 Overshirt</span></button>
+      <button type="button" class="kd-rail-dot" data-go-scene="5"><span>06 Knit</span></button>
+      <button type="button" class="kd-rail-dot" data-go-scene="6"><span>07 Fitting</span></button>
+    </nav>
+
+    <main id="kd-main" class="kd-stage-shell">
+      <!-- SCENE 0: THE ATELIER (Continuous Camera Approach Into Cloth) -->
+      <section class="kd-scene is-active" data-scene="0" id="scene-atelier" aria-label="Scene 1: The Atelier">
+        <div class="kd-scene-inner kd-atelier-layout">
+          <div class="kd-copy-block" data-anim="copy">
+            <p class="kd-kicker">Kyoto · Antwerp · Autumn Study</p>
+            <h1 class="kd-display">The life of a garment, woven in raw indigo.</h1>
+            <p class="kd-lead">
+              Scroll once to step inside our 14.5 oz Kojima shuttle-loom denim, trace five years of
+              natural coastal patina, and explore the three-piece autumn wardrobe.
+            </p>
+            <div class="kd-actions">
+              <button type="button" class="kd-pill-btn" data-go-scene="1">Enter the Loom ↓</button>
+              <button type="button" class="kd-ghost-link" data-go-scene="6">Direct to Fitting Table</button>
+            </div>
+          </div>
+          <button type="button" class="kd-cue-btn" data-go-scene="1" data-anim="cue">
+            <span>Scroll or tap to approach the cloth</span>
+            <i class="kd-cue-line" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCENE 1: THE LOOM (Macro Cloth + Real-Time Refraction Loupe) -->
+      <section class="kd-scene" data-scene="1" id="scene-loom" aria-hidden="true" aria-label="Scene 2: The Loom">
+        <div class="kd-scene-inner kd-loom-layout" id="kd-loom-surface">
+          <div class="kd-loom-hud" data-anim="copy">
+            <p class="kd-kicker kd-kicker-light">Scene 02 · Inside the Shuttle Loom</p>
+            <h2 class="kd-h2" id="kd-loom-title">Red-Line Shuttle Selvedge ID</h2>
+            <p class="kd-prose-light" id="kd-loom-desc">
+              A continuous shuttle weft loops cleanly back along the outseam on vintage Toyoda looms
+              in Kojima. Glide or tap across the weave to illuminate individual slub ridges.
+            </p>
+            <div class="kd-chips" role="tablist" aria-label="Loom construction details" data-gesture-ignore>
+              <button type="button" class="kd-chip" role="tab" aria-selected="false" data-loom-tab="twill">01 Slub Twill</button>
+              <button type="button" class="kd-chip is-active" role="tab" aria-selected="true" data-loom-tab="selvedge">02 Selvedge ID</button>
+              <button type="button" class="kd-chip" role="tab" aria-selected="false" data-loom-tab="rivet">03 Copper &amp; Hem</button>
+            </div>
+          </div>
+
+          <div class="kd-loom-pins" data-anim="pins">
+            <button type="button" class="kd-loom-pin" style="left: 25%; top: 44%;" data-loom-pin="twill" aria-pressed="false" data-gesture-ignore>
+              <span>01</span><em>14.5 oz Slub Twill</em>
+            </button>
+            <button type="button" class="kd-loom-pin is-active" style="left: 47%; top: 76%;" data-loom-pin="selvedge" aria-pressed="true" data-gesture-ignore>
+              <span>02</span><em>Red-Line Selvedge ID</em>
+            </button>
+            <button type="button" class="kd-loom-pin" style="left: 55%; top: 62%;" data-loom-pin="rivet" aria-pressed="false" data-gesture-ignore>
+              <span>03</span><em>Chain-Stitch &amp; Copper</em>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: THE PATINA (Organic Diagonal-Twill Abrasion) -->
+      <section class="kd-scene" data-scene="2" id="scene-patina" aria-hidden="true" aria-label="Scene 3: Five-Year Patina">
+        <div class="kd-scene-inner kd-patina-layout" id="kd-patina-surface">
+          <div class="kd-patina-copy" data-anim="copy">
+            <p class="kd-kicker kd-kicker-light">Scene 03 · Five Years of Wear</p>
+            <h2 class="kd-h2">Rope-dyed indigo fades ridge by ridge.</h2>
+            <p class="kd-prose-light">
+              Pure white cotton remains sealed inside each indigo yarn. Drag horizontally across the
+              cloth or slide the control below to compare Day 0 raw loom starch against five years
+              of natural coastal fade.
+            </p>
+          </div>
+
+          <div class="kd-patina-bar" data-anim="controls" data-gesture-ignore>
+            <div class="kd-patina-meta">
+              <span class="kd-patina-end">Day 0 · Raw Loom</span>
+              <strong id="kd-patina-readout" class="kd-num">68% Coastal Fade</strong>
+              <span class="kd-patina-end">Year 5 · Coastal Fade</span>
+            </div>
+            <input
+              id="kd-patina-range"
+              type="range"
+              min="0"
+              max="100"
+              value="68"
+              aria-label="Compare Day 0 raw denim and Year 5 coastal fade"
+            />
+            <div class="kd-chips" role="group" aria-label="Patina comparison presets">
+              <button type="button" class="kd-chip" data-patina-set="0">Day 0 Raw</button>
+              <button type="button" class="kd-chip is-active" data-patina-set="68">Worn Contrast</button>
+              <button type="button" class="kd-chip" data-patina-set="100">Year 5 Coastal</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENES 3, 4, 5: THE WARDROBE (Brand-Dye Directional Curtain Wipes + Masked Variant) -->
+      <section class="kd-scene" data-scene="wardrobe" id="scene-wardrobe" aria-hidden="true" aria-label="Scene 4: Autumn Wardrobe">
+        <div class="kd-scene-inner kd-wardrobe-layout">
+          <div class="kd-wardrobe-panel" id="kd-wardrobe-panel" data-anim="copy">
+            <div class="kd-wardrobe-head">
+              <span class="kd-wardrobe-count" id="kd-w-count">Piece 01 of 03</span>
+              <div class="kd-wardrobe-tabs" role="tablist" aria-label="Autumn garments" id="kd-w-tabs" data-gesture-ignore>
+                <button type="button" class="kd-w-tab is-active" role="tab" aria-selected="true" data-go-scene="3">
+                  Selvedge Jacket
+                </button>
+                <button type="button" class="kd-w-tab" role="tab" aria-selected="false" data-go-scene="4">
+                  Waxed Overshirt
+                </button>
+                <button type="button" class="kd-w-tab" role="tab" aria-selected="false" data-go-scene="5">
+                  Fisherman Knit
+                </button>
+              </div>
+            </div>
+
+            <h2 class="kd-h2" id="kd-w-title">Type II Raw Selvedge Chore Jacket</h2>
+            <p class="kd-w-desc" id="kd-w-desc">
+              Cut from the Kojima shuttle-loom denim just examined—relaxed boxy workwear silhouette
+              with matte oxidized copper shanks and concealed interior notebook pocket.
+            </p>
+
+            <dl class="kd-w-facts">
+              <div><dt>Cloth</dt><dd id="kd-w-cloth">14.5 oz Japanese Selvedge</dd></div>
+              <div><dt>Mill</dt><dd id="kd-w-origin">Kojima, Okayama</dd></div>
+              <div><dt>Price</dt><dd id="kd-w-price" class="kd-num">$340</dd></div>
+            </dl>
+
+            <div class="kd-w-actions">
+              <button type="button" class="kd-pill-btn" id="kd-w-select-btn">Select Size &amp; Fit — $340</button>
+              <span class="kd-w-badge" id="kd-w-badge">Studio Hang · Natural Daylight</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 6: THE FITTING TABLE (Product Continuity Repositioning + Native Scroll Released!) -->
+      <section class="kd-scene kd-scene-fitting" data-scene="6" id="scene-fitting" aria-hidden="true" aria-label="Scene 5: The Fitting Table">
+        <div class="kd-fitting-scroller" id="kd-fitting-scroller">
+          <div class="kd-fitting-wrap">
+            <div class="kd-stage-left">
+              <button type="button" class="kd-return-btn" data-go-scene="5">↑ Return to Wardrobe</button>
+              <div class="kd-stage-controls" role="group" aria-label="Garment viewing angle">
+                <button type="button" class="kd-stage-pill is-active" data-stage-view="full" aria-pressed="true">
+                  Full Silhouette
+                </button>
+                <button type="button" class="kd-stage-pill" data-stage-view="detail" aria-pressed="false">
+                  1.5× Cloth Detail
+                </button>
+                <button type="button" class="kd-stage-pill" data-stage-view="alt" id="kd-stage-alt" aria-pressed="false">
+                  Raw Selvedge Macro
+                </button>
+              </div>
+            </div>
+
+            <div class="kd-fit-card" data-anim="copy">
+              <p class="kd-kicker">Atelier Fitting Table</p>
+              <h2 class="kd-fit-title" id="kd-shop-title">Type II Raw Selvedge Chore Jacket</h2>
+              <div class="kd-fit-price-row">
+                <strong class="kd-fit-price kd-num" id="kd-shop-price">$340</strong>
+                <span class="kd-fit-stock" id="kd-shop-stock">In stock · Ships in 1–2 business days</span>
+              </div>
+              <p class="kd-fit-desc" id="kd-shop-desc">
+                Boxy heritage workwear silhouette with twin lower patch pockets, concealed interior
+                notebook pocket, and matte oxidized copper shanks.
+              </p>
+              <p class="kd-fit-sku" id="kd-shop-sku">Style KB-AW26-JKT · Kojima, Okayama</p>
+
+              <div class="kd-field">
+                <div class="kd-field-head">
+                  <span>Garment</span>
+                  <strong id="kd-shop-garment-name">Indigo Selvedge Jacket</strong>
+                </div>
+                <div class="kd-garment-picker" role="radiogroup" aria-label="Select garment" id="kd-garments"></div>
+              </div>
+
+              <div class="kd-field">
+                <div class="kd-field-head">
+                  <span>Size <em id="kd-size-hint" class="kd-size-hint">Select your fit</em></span>
+                  <button type="button" class="kd-text-btn" id="kd-open-measure">Garment Measurements</button>
+                </div>
+                <div class="kd-sizes" role="radiogroup" aria-label="Select garment size" id="kd-sizes"></div>
+                <p class="kd-size-err" id="kd-size-err" role="alert" hidden>
+                  Please select an available size before adding to your bag.
+                </p>
+              </div>
+
+              <div class="kd-notify" id="kd-notify-box" hidden>
+                <p>
+                  Size <strong id="kd-notify-size"></strong> is currently sold out in
+                  <span id="kd-notify-item"></span>. Leave your email for the next small-batch loom run.
+                </p>
+                <form id="kd-notify-form" class="kd-notify-form">
+                  <input type="email" required placeholder="you@example.com" aria-label="Restock email" />
+                  <button type="submit">Notify Me</button>
+                </form>
+                <p id="kd-notify-done" class="kd-notify-done" hidden>Restock request saved (concept preview).</p>
+              </div>
+
+              <button type="button" class="kd-pill-btn kd-btn-full" id="kd-add-bag">
+                Select a Size — $340
+              </button>
+
+              <ul class="kd-trust">
+                <li>Complimentary chain-stitch hemming &amp; lifetime workshop sashiko repair</li>
+                <li>Complimentary insured shipping over $200 · 30-day unworn returns &amp; exchanges</li>
+                <li>Kyoto &amp; Antwerp studios · atelier@kobo-example.com</li>
+              </ul>
+            </div>
+          </div>
+
+          <footer class="kd-footer">
+            <div class="kd-footer-inner">
+              <div>
+                <strong>KŌBO ATELIER</strong>
+                <span>Kyoto · Nakagyo Ward &nbsp;/&nbsp; Antwerp · Kloosterstraat</span>
+              </div>
+              <div class="kd-footer-links">
+                <button type="button" class="kd-foot-btn" id="kd-foot-measure">Measurements (cm / in)</button>
+                <a href="./kobo-director.html">Previous Edition</a>
+                <a href="./kobo-atelier-v4.html">Storefront Edition</a>
+              </div>
+              <span class="kd-footer-note">Fictional concept clothing storefront · No orders processed</span>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <!-- Garment Measurements Modal -->
+    <div class="kd-modal-bg" id="kd-measure-bg" hidden role="dialog" aria-modal="true" aria-labelledby="kd-measure-title">
+      <div class="kd-modal">
+        <div class="kd-modal-head">
+          <h2 id="kd-measure-title">Garment Measurements</h2>
+          <button type="button" class="kd-close" id="kd-measure-close">Close</button>
+        </div>
+        <div class="kd-unit-bar">
+          <p>Measured flat across the garment. Relaxed cut—take your regular size.</p>
+          <div class="kd-unit-toggle" role="group" aria-label="Measurement unit">
+            <button type="button" class="kd-unit-btn is-active" data-unit="cm" aria-pressed="true">cm</button>
+            <button type="button" class="kd-unit-btn" data-unit="in" aria-pressed="false">in</button>
+          </div>
+        </div>
+        <table class="kd-fit-table">
+          <thead>
+            <tr><th>Size</th><th>Chest</th><th>Shoulder</th><th>Back Length</th><th>Sleeve</th></tr>
+          </thead>
+          <tbody id="kd-measure-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Shopping Bag Drawer -->
+    <div class="kd-drawer-bg" id="kd-bag-bg" hidden>
+      <aside id="kd-bag-drawer" class="kd-drawer" role="dialog" aria-modal="true" aria-labelledby="kd-bag-title">
+        <div class="kd-modal-head">
+          <h2 id="kd-bag-title">Shopping Bag</h2>
+          <button type="button" class="kd-close" id="kd-close-bag">Close</button>
+        </div>
+        <div class="kd-bag-body" id="kd-bag-body"></div>
+        <div class="kd-bag-foot">
+          <div class="kd-bag-row"><span>Shipping</span><span id="kd-bag-ship">—</span></div>
+          <div class="kd-bag-row kd-bag-total"><span>Subtotal</span><strong class="kd-num" id="kd-bag-total">$0</strong></div>
+          <button type="button" class="kd-pill-btn kd-btn-full" id="kd-checkout">
+            Continue to Checkout Preview →
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/clothing-transitions/clothing-transitions.js"></script>
+  </body>
+</html>

@@ -70,6 +70,7 @@ const requiredFiles = [
   'references/brand-voice-content.md',
   'references/animation-techniques.md',
   'references/scroll-storytelling.md',
+  'references/scroll-physics-viewport.md',
   'references/interactive-elements.md',
   'references/threejs-webgl.md',
   'references/ecommerce-experiences.md',

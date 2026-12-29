@@ -4,7 +4,9 @@ Original layouts break free from repetitive "centered heading + 3 equal cards" s
 
 ---
 
-## 1. Layout Archetypes & Context Fit
+## 1. Breaking Away From Rectangular Component Thinking & Layout Archetypes
+
+**Anti-Widget-Box Principle**: Conventional templates trap every interactive element inside a `1px`-bordered `16:10` rectangular box next to a text column, turning an "immersive" launch into stacked demo widgets. For `Immersive` and `Experimental` builds, treat the **entire `100vw × 100svh` viewport as a single living spatial canvas**—using full-bleed environments, subjects extending beyond frames, shared visual surfaces across scenes, continuous camera push-ins, layered foreground/background depth, and floating contextual typography positioned around the subject. Retain crisp conventional containers strictly where they improve scanning, forms, tables, or operational clarity.
 
 | Layout Pattern | Structural Signature | Best Fit | Pitfalls to Avoid |
 | :--- | :--- | :--- | :--- |

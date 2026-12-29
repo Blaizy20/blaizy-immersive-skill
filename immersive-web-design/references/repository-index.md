@@ -10,6 +10,7 @@ This index catalogs **55 GitHub repositories** selected from **65 candidates res
 - **`[SECONDARY]`** — Case study behind Cloudflare/bot wall (`403`) reviewed strictly via public web search summaries; not directly fetched or interactively tested.
 - **`[DOC]`** — Documented design study, specification, `README.md`, or `package.json` analysis.
 - **Optional External Revalidation**: Routine structural checks (`validate-skill.mjs`) count recorded evidence tags offline and never make network calls during ordinary tasks. Revalidate upstream URLs/licenses explicitly only when updating the index or adopting an unfamiliar repository.
+- **Critical Evaluation Rule**: Never treat an award-winning website or HTTP 200 status as proof of technical quality, accessibility, or business suitability. Always distinguish a reachable URL, an inspected implementation, a tested interactive demo, a verified repository, a documented license, and a visual inspiration reference—extracting transferable principles without copying proprietary compositions, branding, or assets.
 - **License Discipline**: Never copy entire repositories or proprietary media assets. Repositories marked *Unspecified* have no standard `LICENSE` file in root—treat them strictly as architectural/educational study references, not copy-paste code sources.
 
 ---

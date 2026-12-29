@@ -1,0 +1,540 @@
+/**
+ * directorStage.js — Direct Time-Based WebGL Spatial Stage for KŌBO Director's Cut
+ *
+ * Built specifically for independent, GSAP-choreographed cinematic scene transitions
+ * (Mode D -> Mode A Hybrid) rather than raw scroll scrubbing:
+ * - Exposes live animatable camera/material state directly (`stage.state`) so GSAP
+ *   timelines can sequence typography exit -> camera dolly -> light shift -> cloth reveal
+ *   -> incoming HUD independently of wheel movement!
+ * - FIXES THE MIRRORED DUPLICATE GARMENT BUG: Replaces mirror-repeat `sampleStudioSafe`
+ *   with `sampleStudioPlasterExtend`, which smoothly feathers any out-of-bounds right-side
+ *   UVs into pure seamless architectural plaster sampled from the left studio wall
+ *   (ZERO duplicate sweater behind or beside the Fitting Panel!).
+ * - Strict texture honesty: never shows Garment A when Garment B fails to load.
+ */
+import * as THREE from 'three';
+
+const VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+const FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+
+  uniform sampler2D uTexHero;
+  uniform sampler2D uTexRaw;
+  uniform sampler2D uTexAged;
+  uniform sampler2D uTexWardrobe;
+  uniform sampler2D uTexWardrobePrev;
+
+  uniform vec2 uRes;
+  uniform vec2 uTexHeroAspect;
+  uniform vec2 uTexMacroAspect;
+  uniform vec2 uTexWardrobeAspect;
+  uniform vec2 uTexWardrobePrevAspect;
+
+  uniform vec2 uFocusHero;
+  uniform vec2 uFocusWardrobe;
+  uniform vec2 uFocusWardrobePrev;
+  uniform float uIsPortrait;
+
+  uniform float uTime;
+  uniform float uHeroZoom;
+  uniform float uDolly;
+  uniform float uClothPresence;
+  uniform float uShowWardrobe;
+  uniform float uLoomZoom;
+  uniform float uWardrobePullout;
+  uniform float uPatinaMix;
+  uniform float uLoupeWeight;
+  uniform vec2 uLoupePos;
+  uniform float uLoupeRadius;
+  uniform float uBreathAmp;
+  uniform vec2 uPointer;
+  uniform float uWardrobeBlend;
+  uniform vec3 uStudioTone;
+  uniform float uShopShift;
+  uniform float uShopZoom;
+
+  vec2 coverUv(vec2 uv, vec2 screenRes, vec2 texAspect, vec2 imgFocus, vec2 screenAnchor, float zoom) {
+    float screenRatio = screenRes.x / max(screenRes.y, 1.0);
+    float imgRatio = texAspect.x / max(texAspect.y, 0.001);
+    vec2 scale = vec2(1.0);
+    if (screenRatio > imgRatio) {
+      scale.y = imgRatio / screenRatio;
+    } else {
+      scale.x = screenRatio / imgRatio;
+    }
+    return (uv - screenAnchor) * scale / max(zoom, 0.001) + imgFocus;
+  }
+
+  // Seamless plaster-wall extension: when shifting a garment left for the Fitting Panel,
+  // pixels past the right photo edge feather smoothly into the calm left-side plaster wall
+  // instead of mirroring a duplicate sweater behind the panel!
+  vec3 sampleStudioExtended(sampler2D tex, vec2 uv) {
+    vec2 clamped = clamp(uv, 0.002, 0.998);
+    vec3 col = texture2D(tex, clamped).rgb;
+    float overRight = smoothstep(0.955, 1.015, uv.x);
+    float overLeft = smoothstep(0.045, -0.015, uv.x);
+    float overEdge = max(overRight, overLeft);
+    if (overEdge > 0.001) {
+      // Sample pure empty plaster wall from x ~ 0.16..0.22 (clear of window frame & clear of garments!)
+      vec2 wallUv = vec2(0.18 + 0.025 * sin(uv.x * 2.5), clamp(uv.y, 0.04, 0.96));
+      vec3 wallCol = texture2D(tex, wallUv).rgb;
+      col = mix(col, wallCol, overEdge);
+    }
+    return col;
+  }
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * vnoise(p);
+      p *= 2.04;
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  void main() {
+    vec2 uv = vUv;
+    float aspect = uRes.x / max(uRes.y, 1.0);
+
+    float drapeWeight = smoothstep(0.16, 0.85, 1.0 - uv.y) * uBreathAmp;
+    vec2 clothBreath = vec2(
+      sin(uv.y * 5.0 + uTime * 1.1) * 0.0018 + (uPointer.x - 0.5) * 0.007,
+      cos(uv.x * 4.2 + uTime * 0.8) * 0.0012 + (uPointer.y - 0.5) * 0.0045
+    ) * drapeWeight;
+
+    // 1. SCENE 1 HERO LAYER (Living Daylight Hang -> Choreographed Dolly Into Chest Denim)
+    vec2 heroAnchor = mix(vec2(0.68, 0.50), vec2(0.50, 0.58), uIsPortrait);
+    vec2 heroFocus = mix(uFocusHero, vec2(0.73, 0.50), uDolly);
+    vec2 heroScreenAnchor = mix(heroAnchor, vec2(0.50, 0.50), uDolly);
+    vec2 heroUv = coverUv(uv + clothBreath, uRes, uTexHeroAspect, heroFocus, heroScreenAnchor, uHeroZoom);
+    vec3 colHero = sampleStudioExtended(uTexHero, heroUv);
+
+    vec2 lightDelta = (uv - uPointer) * vec2(aspect, 1.0);
+    float studioBeam = exp(-dot(lightDelta, lightDelta) * 2.15);
+    colHero += vec3(0.070, 0.062, 0.048) * studioBeam * (1.0 - uClothPresence);
+
+    // 2. SCENE 2 & 3 FULL-VIEWPORT MACRO CLOTH LAYER (Optical Glass Loupe + Diagonal Twill Abrasion)
+    vec2 macroUv = coverUv(uv, uRes, uTexMacroAspect, vec2(0.5, 0.5), vec2(0.5, 0.5), uLoomZoom);
+
+    vec2 toLoupe = (uv - uLoupePos) * vec2(aspect, 1.0);
+    float distLoupe = length(toLoupe);
+    float inLens = smoothstep(uLoupeRadius, uLoupeRadius - 0.006, distLoupe) * uLoupeWeight;
+    float lensRim = smoothstep(uLoupeRadius + 0.004, uLoupeRadius, distLoupe) *
+                    smoothstep(uLoupeRadius - 0.010, uLoupeRadius - 0.002, distLoupe) * uLoupeWeight;
+
+    vec2 lensUv = macroUv;
+    if (inLens > 0.001) {
+      float normR = distLoupe / max(uLoupeRadius, 0.001);
+      float barrel = mix(0.41, 0.56, normR * normR);
+      vec2 loupeCenterMacro = coverUv(uLoupePos, uRes, uTexMacroAspect, vec2(0.5, 0.5), vec2(0.5, 0.5), uLoomZoom);
+      lensUv = mix(macroUv, loupeCenterMacro + (macroUv - loupeCenterMacro) * barrel, inLens);
+    }
+
+    vec3 rawTex = texture2D(uTexRaw, clamp(lensUv, 0.002, 0.998)).rgb;
+    vec3 agedTex = texture2D(uTexAged, clamp(lensUv, 0.002, 0.998)).rgb;
+
+    float rawLuma = dot(rawTex, vec3(0.299, 0.587, 0.114));
+    float diagTwill = 0.5 + 0.5 * sin((lensUv.x * 230.0 + lensUv.y * 230.0));
+    float slubNoise = fbm(lensUv * 17.5);
+    float wearField = clamp(slubNoise * 0.50 + diagTwill * 0.22 + rawLuma * 0.44, 0.0, 1.0);
+    float sweepBias = mix(0.18, -0.18, uv.x);
+    float threshold = 1.0 - (uPatinaMix * 1.24 - 0.12) + sweepBias * (1.0 - abs(uPatinaMix * 2.0 - 1.0));
+    float fadeMask = smoothstep(threshold - 0.15, threshold + 0.15, wearField);
+    fadeMask = mix(fadeMask, uPatinaMix, smoothstep(0.88, 1.0, abs(uPatinaMix * 2.0 - 1.0)));
+
+    vec3 colCloth = mix(rawTex, agedTex, fadeMask);
+
+    if (inLens > 0.001) {
+      vec2 px = vec2(0.0018, 0.0018);
+      float lumR = dot(texture2D(uTexRaw, clamp(lensUv + vec2(px.x, 0.0), 0.002, 0.998)).rgb, vec3(0.3, 0.59, 0.11));
+      float lumU = dot(texture2D(uTexRaw, clamp(lensUv + vec2(0.0, px.y), 0.002, 0.998)).rgb, vec3(0.3, 0.59, 0.11));
+      float relief = clamp((lumR - rawLuma) * 5.2 + (lumU - rawLuma) * 5.2, -0.14, 0.24);
+      colCloth += vec3(0.96, 0.92, 0.85) * relief * inLens * 0.88;
+      colCloth += vec3(0.92, 0.72, 0.58) * lensRim * 0.78;
+    }
+
+    float vig = smoothstep(1.18, 0.24, length((uv - 0.5) * vec2(aspect * 0.65, 1.0)));
+    colCloth *= mix(0.76, 1.03, vig);
+
+    // 3. SCENE 4 & 5 WARDROBE & FITTING STAGE (Seamless Plaster Extension — ZERO Duplicate Garment!)
+    vec2 wardrobeAnchor = mix(
+      mix(vec2(0.68, 0.50), vec2(0.31, 0.50), uShopShift),
+      vec2(0.50, 0.62),
+      uIsPortrait
+    );
+    float baseScale = uWardrobePullout * mix(1.0, uShopZoom, uShopShift);
+    float prevScale = baseScale * (1.0 - uWardrobeBlend * 0.06);
+    float currScale = baseScale * (1.06 - uWardrobeBlend * 0.06);
+
+    vec2 wPrevUv = coverUv(uv + clothBreath * 0.7, uRes, uTexWardrobePrevAspect, uFocusWardrobePrev, wardrobeAnchor, prevScale);
+    vec2 wCurrUv = coverUv(uv + clothBreath * 0.7, uRes, uTexWardrobeAspect, uFocusWardrobe, wardrobeAnchor, currScale);
+
+    vec3 colWPrev = sampleStudioExtended(uTexWardrobePrev, wPrevUv);
+    vec3 colWCurr = sampleStudioExtended(uTexWardrobe, wCurrUv);
+
+    float midVeil = sin(uWardrobeBlend * 3.14159265) * 0.74;
+    float swapCut = smoothstep(0.42, 0.58, uWardrobeBlend);
+    vec3 colWardrobe = mix(colWPrev, colWCurr, swapCut);
+    colWardrobe = mix(colWardrobe, uStudioTone, midVeil);
+    colWardrobe += vec3(0.055, 0.048, 0.038) * studioBeam * (1.0 - uShopShift * 0.55);
+
+    // 4. ORGANIC COMPOSITE
+    float organicEdge = fbm(uv * 8.5 + vec2(0.0, uTime * 0.035));
+    float enterMask = smoothstep(0.0, 1.0, clamp(uClothPresence * 1.36 - organicEdge * 0.36, 0.0, 1.0));
+    vec3 studioStage = mix(colHero, colWardrobe, uShowWardrobe);
+    vec3 finalCol = mix(studioStage, colCloth, enterMask);
+
+    float grain = (hash21(uv * uRes + fract(uTime) * 19.0) - 0.5) * 0.012;
+    finalCol += grain;
+
+    gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0);
+  }
+`;
+
+export function createDirectorStage({
+  canvas,
+  assets,
+  getDpr = () => Math.min(window.devicePixelRatio || 1, 2),
+  isReducedMotion = () => false,
+  onTextureState = null,
+} = {}) {
+  if (typeof window === 'undefined' || !canvas) return null;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+  } catch {
+    return null;
+  }
+
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setPixelRatio(getDpr());
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  const loader = new THREE.TextureLoader();
+  const textureCache = new Map();
+  const aspectCache = new Map();
+
+  const placeholderTex = new THREE.DataTexture(new Uint8Array([236, 232, 223, 255]), 1, 1, THREE.RGBAFormat);
+  placeholderTex.needsUpdate = true;
+
+  function loadTex(url) {
+    if (!url) return Promise.reject(new Error('Missing texture URL'));
+    if (textureCache.has(url)) {
+      return Promise.resolve({
+        tex: textureCache.get(url),
+        aspect: aspectCache.get(url) || new THREE.Vector2(16, 9),
+      });
+    }
+    return new Promise((resolve, reject) => {
+      loader.load(
+        url,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.generateMipmaps = false;
+          const img = tex.image;
+          const asp = new THREE.Vector2(img?.naturalWidth || 16, img?.naturalHeight || 9);
+          textureCache.set(url, tex);
+          aspectCache.set(url, asp);
+          resolve({ tex, aspect: asp });
+        },
+        undefined,
+        () => reject(new Error(`Texture failed: ${url}`))
+      );
+    });
+  }
+
+  // Directly animatable camera/scene parameters driven by independent GSAP timelines!
+  const cameraState = {
+    heroZoom: 1.0,
+    dolly: 0.0,
+    clothPresence: 0.0,
+    showWardrobe: 0.0,
+    loomZoom: 1.06,
+    wardrobePullout: 1.0,
+    patinaMix: 0.0,
+    loupeWeight: 0.0,
+    breathAmp: 1.0,
+    shopShift: 0.0,
+    shopZoom: 1.0,
+    wardrobeBlend: 1.0,
+  };
+
+  const pointerTarget = { x: 0.68, y: 0.62, lx: 0.47, ly: 0.25 };
+  const pointerCurr = { ...pointerTarget };
+
+  const uniforms = {
+    uTexHero: { value: placeholderTex },
+    uTexRaw: { value: placeholderTex },
+    uTexAged: { value: placeholderTex },
+    uTexWardrobe: { value: placeholderTex },
+    uTexWardrobePrev: { value: placeholderTex },
+    uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+    uTexHeroAspect: { value: new THREE.Vector2(16, 9) },
+    uTexMacroAspect: { value: new THREE.Vector2(16, 9) },
+    uTexWardrobeAspect: { value: new THREE.Vector2(16, 9) },
+    uTexWardrobePrevAspect: { value: new THREE.Vector2(16, 9) },
+    uFocusHero: { value: new THREE.Vector2(0.70, 0.49) },
+    uFocusWardrobe: { value: new THREE.Vector2(0.70, 0.49) },
+    uFocusWardrobePrev: { value: new THREE.Vector2(0.70, 0.49) },
+    uIsPortrait: { value: window.innerHeight > window.innerWidth ? 1 : 0 },
+    uTime: { value: 0 },
+    uHeroZoom: { value: 1 },
+    uDolly: { value: 0 },
+    uClothPresence: { value: 0 },
+    uShowWardrobe: { value: 0 },
+    uLoomZoom: { value: 1.06 },
+    uWardrobePullout: { value: 1 },
+    uPatinaMix: { value: 0 },
+    uLoupeWeight: { value: 0 },
+    uLoupePos: { value: new THREE.Vector2(0.47, 0.25) },
+    uLoupeRadius: { value: 0.16 },
+    uBreathAmp: { value: 1 },
+    uPointer: { value: new THREE.Vector2(0.68, 0.62) },
+    uWardrobeBlend: { value: 1 },
+    uStudioTone: { value: new THREE.Color('#ece8df') },
+    uShopShift: { value: 0 },
+    uShopZoom: { value: 1 },
+  };
+
+  const geo = new THREE.PlaneGeometry(2, 2);
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERTEX_SHADER,
+    fragmentShader: FRAGMENT_SHADER,
+    uniforms,
+    depthTest: false,
+    depthWrite: false,
+  });
+  scene.add(new THREE.Mesh(geo, mat));
+
+  let wardrobeReqToken = 0;
+  let activeWardrobeUrl = '';
+  let rafId = null;
+  let destroyed = false;
+  let lastNow = performance.now();
+
+  loadTex(assets.hero).then(({ tex, aspect }) => {
+    uniforms.uTexHero.value = tex;
+    uniforms.uTexHeroAspect.value.copy(aspect);
+    if (uniforms.uTexWardrobe.value === placeholderTex) {
+      uniforms.uTexWardrobe.value = tex;
+      uniforms.uTexWardrobePrev.value = tex;
+      uniforms.uTexWardrobeAspect.value.copy(aspect);
+      uniforms.uTexWardrobePrevAspect.value.copy(aspect);
+    }
+    requestRender();
+  }).catch(() => {});
+
+  loadTex(assets.raw).then(({ tex, aspect }) => {
+    uniforms.uTexRaw.value = tex;
+    uniforms.uTexMacroAspect.value.copy(aspect);
+    requestRender();
+  }).catch(() => {});
+
+  loadTex(assets.aged).then(({ tex }) => {
+    uniforms.uTexAged.value = tex;
+    requestRender();
+  }).catch(() => {});
+
+  function resize() {
+    if (destroyed) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    renderer.setPixelRatio(getDpr());
+    renderer.setSize(w, h, false);
+    uniforms.uRes.value.set(w, h);
+    uniforms.uIsPortrait.value = h > w ? 1 : 0;
+    uniforms.uLoupeRadius.value = w < 768 ? 0.21 : 0.16;
+    requestRender();
+  }
+
+  function renderFrame(now) {
+    rafId = null;
+    if (destroyed || document.hidden) return;
+
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    const reduced = isReducedMotion();
+    const lerp = reduced ? 1 : 1 - Math.exp(-11 * dt);
+
+    pointerCurr.x += (pointerTarget.x - pointerCurr.x) * lerp;
+    pointerCurr.y += (pointerTarget.y - pointerCurr.y) * lerp;
+    pointerCurr.lx += (pointerTarget.lx - pointerCurr.lx) * lerp;
+    pointerCurr.ly += (pointerTarget.ly - pointerCurr.ly) * lerp;
+
+    if (!reduced) uniforms.uTime.value += dt;
+    uniforms.uHeroZoom.value = cameraState.heroZoom;
+    uniforms.uDolly.value = cameraState.dolly;
+    uniforms.uClothPresence.value = cameraState.clothPresence;
+    uniforms.uShowWardrobe.value = cameraState.showWardrobe;
+    uniforms.uLoomZoom.value = cameraState.loomZoom;
+    uniforms.uWardrobePullout.value = cameraState.wardrobePullout;
+    uniforms.uPatinaMix.value = cameraState.patinaMix;
+    uniforms.uLoupeWeight.value = cameraState.loupeWeight;
+    uniforms.uLoupePos.value.set(pointerCurr.lx, pointerCurr.ly);
+    uniforms.uBreathAmp.value = reduced ? 0 : cameraState.breathAmp;
+    uniforms.uPointer.value.set(pointerCurr.x, pointerCurr.y);
+    uniforms.uWardrobeBlend.value = cameraState.wardrobeBlend;
+    uniforms.uShopShift.value = uniforms.uIsPortrait.value > 0.5 ? 0 : cameraState.shopShift;
+    uniforms.uShopZoom.value = cameraState.shopZoom;
+
+    renderer.render(scene, camera);
+
+    const needsLoop =
+      !reduced &&
+      (cameraState.breathAmp > 0.02 ||
+        Math.abs(pointerTarget.x - pointerCurr.x) > 0.0005 ||
+        Math.abs(pointerTarget.y - pointerCurr.y) > 0.0005 ||
+        Math.abs(pointerTarget.lx - pointerCurr.lx) > 0.0005 ||
+        Math.abs(pointerTarget.ly - pointerCurr.ly) > 0.0005 ||
+        cameraState.wardrobeBlend < 0.999);
+
+    if (needsLoop) {
+      rafId = requestAnimationFrame(renderFrame);
+    }
+  }
+
+  function requestRender() {
+    if (destroyed || rafId !== null) return;
+    lastNow = performance.now();
+    rafId = requestAnimationFrame(renderFrame);
+  }
+
+  function setWardrobeImage({ url, focus = [0.70, 0.49], tone = '#ece8df', label = '', instant = false }) {
+    if (!url) {
+      onTextureState?.({ status: 'error', url: '', label });
+      return Promise.resolve(false);
+    }
+    if (url === activeWardrobeUrl && textureCache.has(url)) {
+      uniforms.uStudioTone.value.set(tone);
+      uniforms.uFocusWardrobe.value.set(focus[0], focus[1]);
+      onTextureState?.({ status: 'ready', url, label });
+      requestRender();
+      return Promise.resolve(true);
+    }
+
+    const token = ++wardrobeReqToken;
+    activeWardrobeUrl = url;
+    onTextureState?.({ status: 'loading', url, label });
+
+    return loadTex(url)
+      .then(({ tex, aspect }) => {
+        if (destroyed || token !== wardrobeReqToken) return false;
+        uniforms.uTexWardrobePrev.value = uniforms.uTexWardrobe.value;
+        uniforms.uTexWardrobePrevAspect.value.copy(uniforms.uTexWardrobeAspect.value);
+        uniforms.uFocusWardrobePrev.value.copy(uniforms.uFocusWardrobe.value);
+
+        uniforms.uTexWardrobe.value = tex;
+        uniforms.uTexWardrobeAspect.value.copy(aspect);
+        uniforms.uFocusWardrobe.value.set(focus[0], focus[1]);
+        uniforms.uStudioTone.value.set(tone);
+        cameraState.wardrobeBlend = instant || isReducedMotion() ? 1 : 0;
+        onTextureState?.({ status: 'ready', url, label });
+        requestRender();
+        return true;
+      })
+      .catch(() => {
+        if (destroyed || token !== wardrobeReqToken) return false;
+        uniforms.uTexWardrobePrev.value = placeholderTex;
+        uniforms.uTexWardrobe.value = placeholderTex;
+        uniforms.uStudioTone.value.set(tone);
+        cameraState.wardrobeBlend = 1;
+        onTextureState?.({ status: 'error', url, label });
+        requestRender();
+        return false;
+      });
+  }
+
+  const ac = new AbortController();
+  window.addEventListener('resize', resize, { passive: true, signal: ac.signal });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) requestRender();
+  }, { signal: ac.signal });
+  canvas.addEventListener(
+    'webglcontextlost',
+    (e) => {
+      e.preventDefault();
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      onTextureState?.({ status: 'contextlost', url: activeWardrobeUrl, label: '' });
+    },
+    { signal: ac.signal }
+  );
+
+  resize();
+
+  return {
+    state: cameraState,
+    requestRender,
+    setPointer(nx, nyTopDown) {
+      pointerTarget.x = Math.max(0, Math.min(1, nx));
+      pointerTarget.y = Math.max(0, Math.min(1, 1 - nyTopDown));
+      requestRender();
+    },
+    setLoupe(nx, nyTopDown) {
+      pointerTarget.lx = Math.max(0, Math.min(1, nx));
+      pointerTarget.ly = Math.max(0, Math.min(1, 1 - nyTopDown));
+      requestRender();
+    },
+    setWardrobeImage,
+    preload(urls = []) {
+      urls.forEach((u) => {
+        if (u) loadTex(u).catch(() => {});
+      });
+    },
+    updateDpr() {
+      renderer.setPixelRatio(getDpr());
+      requestRender();
+    },
+    destroy() {
+      destroyed = true;
+      ac.abort();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      for (const tex of textureCache.values()) tex.dispose();
+      textureCache.clear();
+      placeholderTex.dispose();
+      geo.dispose();
+      mat.dispose();
+      renderer.dispose();
+    },
+  };
+}

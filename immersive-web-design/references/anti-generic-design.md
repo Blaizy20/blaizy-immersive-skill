@@ -38,12 +38,17 @@ High-craft frontend skills easily develop their **own recognizable house templat
 
 ---
 
-## 3. Cross-Project Similarity Check & Originality Test
+## 3. Preventing Successful Prototypes From Becoming Rigid Templates (Originality Gate)
 
-When recent project outputs exist in the workspace or portfolio, run a mandatory **Cross-Project Diff Check** before finalizing Concept Selection:
-1. **Palette & Surface Check**: Does this share the same background/accent triad as the previous unrelated project? If yes, rebuild the palette from this brand's real materials and culture.
-2. **Typography & Micro-Label Check**: Did monospace uppercase eyebrows (`01 // ...`) sneak in by habit? Remove them unless authentically warranted.
-3. **Hero & Section Silhouette Check**: Compare the wireframe silhouette against recent projects—ensure the opening hook, rhythm, and closing resolution feel native to THIS industry.
-4. **Interaction Signature Check**: Did we default to an exploded view, horizontal scroll strip, or marquee out of habit? Replace with a signature interaction derived from the subject itself.
-5. **The Logo-Swap Test**: Remove the brand name—could a stranger still guess the industry, price tier, and emotional world within 3 seconds?
-6. *(Note: Preserve intentional consistency across pages/products belonging to the **same** brand!)*
+Even strong past prototypes can silently harden into an unconscious house formula (*Split-screen hero → oversized headline → pinned product carousel → technical demo → optical magnifier → spec list → sticky purchase bar → minimal footer*, or defaulting repeatedly to beige luxury minimalism and identical asymmetrical grids). Those elements remain valid **only when earned by the specific business**.
+
+Before locking any creative direction, pass this **9-Question Originality & Fit Audit**:
+1. **Product-Swap Test**: Would this layout and interaction model still make sense if its product were replaced with something completely unrelated? *(If yes, dig deeper into this specific business.)*
+2. **Signature Connection**: Is the signature interaction genuinely born from how this product works, is made, ages, or is used?
+3. **Recognizable Identity**: Without the logo, could a stranger guess the industry, price tier, and emotional world within 3 seconds?
+4. **Unique Memorable Moment**: Is there at least one visual or interactive beat visitors will still remember tomorrow?
+5. **Audience Calibration**: Does the visual language reflect its actual buyers rather than a default design-agency aesthetic?
+6. **Communicative Motion**: Is every major animation conveying useful product or brand understanding rather than decorating boxes?
+7. **Simplicity Check**: Could a cleaner, calmer layout communicate the same value more effectively?
+8. **Mobile Identity Parity**: Does the phone portrait version preserve the brand's distinct voice and tactile discovery?
+9. **Cross-Project Diff Check**: Does this feel interchangeable with a previous unrelated prototype in palette, typography, section rhythm, or interaction mechanics? *(If yes, rethink before coding—while preserving intentional consistency within the **same** brand!)*

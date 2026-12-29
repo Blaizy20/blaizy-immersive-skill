@@ -16,6 +16,17 @@ import { createModalController } from '../src/shared/modalA11y.js';
 import { wireRovingGroup } from '../src/shared/a11yControls.js';
 import { createAdaptiveQualityController, classifyInitialTier } from '../../immersive-web-design/examples/scroll-animations/adaptive-quality-controller.js';
 import { initTouchProductInspector } from '../../immersive-web-design/examples/interactive-objects/touch-product-inspector.js';
+import { resolveChapterTarget, createDiscreteChapterSettler } from '../../immersive-web-design/examples/scroll-animations/discrete-chapter-settler.js';
+import {
+  resolveTransitionDurationMs,
+  createWheelGestureRecognizer,
+  createCinematicSceneNavigator,
+} from '../../immersive-web-design/examples/scroll-animations/cinematic-scene-navigator.js';
+import {
+  computeTransitionTimings,
+  createTransitionChoreographer,
+} from '../../immersive-web-design/examples/page-transitions/scene-transition-choreographer.js';
+import { computeStageChoreography } from '../src/clothing-exp/atelierStage.js';
 
 function createFakeImg(initialSrc = '/images/a.jpg') {
   const attrs = { src: initialSrc };
@@ -387,6 +398,272 @@ test('Adaptive Quality Governor: SSR safe and downgrades high -> medium -> low o
   assert.equal(qual.getTier(), 'low');
   assert.deepEqual(changes, ['medium', 'low']);
   qual.destroy();
+});
+
+test('Discrete Chapter Settler: direction-aware, anti-multi-skip, reverse & fast-flick math', () => {
+  // 3 chapters -> resting stops at 0.0, 0.5, 1.0
+  // Tiny downward nudge (progress 0.05 = 10% toward stop 1) must settle cleanly back to 0 (no accidental advance!)
+  assert.deepEqual(
+    resolveChapterTarget({ progress: 0.05, count: 3, direction: 1, velocity: 0.2 }),
+    { index: 0, targetProgress: 0 }
+  );
+  // Deliberate downward scroll past commit threshold (progress 0.14 = 28% toward stop 1) advances cleanly to 1 (never skips to 2!)
+  assert.deepEqual(
+    resolveChapterTarget({ progress: 0.14, count: 3, direction: 1, velocity: 0.4 }),
+    { index: 1, targetProgress: 0.5 }
+  );
+  // Reverse scroll from stop 2 (progress 0.85 = 30% back toward stop 1) settles cleanly to 1
+  assert.deepEqual(
+    resolveChapterTarget({ progress: 0.85, count: 3, direction: -1, velocity: -0.4 }),
+    { index: 1, targetProgress: 0.5 }
+  );
+  // Fast flick downward with modest travel commits efficiently to next chapter
+  assert.deepEqual(
+    resolveChapterTarget({ progress: 0.58, count: 3, direction: 1, velocity: 2.0 }),
+    { index: 2, targetProgress: 1 }
+  );
+});
+
+test('Discrete Chapter Settler: never traps outside interior bounds and cancels immediately on wheel interrupt', async () => {
+  const listeners = new Map();
+  let scrollY = 0;
+  let scrollCalls = [];
+  let cancelledCount = 0;
+
+  globalThis.window = {
+    scrollY: 0,
+    addEventListener(type, fn) { listeners.set(type, fn); },
+    removeEventListener(type) { listeners.delete(type); },
+  };
+
+  const settler = createDiscreteChapterSettler({
+    getRange: () => ({ start: 500, end: 1500 }),
+    count: 3,
+    getScrollY: () => scrollY,
+    idleMs: 25,
+    scrollToY: (targetY) => {
+      scrollCalls.push(targetY);
+      return () => { cancelledCount++; };
+    },
+  });
+
+  // Scroll outside interior bounds (at 510, within 28px entry buffer) -> MUST NOT snap/trap entry!
+  scrollY = 510;
+  listeners.get('scroll')?.();
+  await new Promise((r) => setTimeout(r, 45));
+  assert.equal(scrollCalls.length, 0);
+
+  // Scroll into interior (760 -> progress 0.26 moving down) -> settles to chapter 1 (Y = 1000)
+  scrollY = 760;
+  listeners.get('scroll')?.();
+  await new Promise((r) => setTimeout(r, 45));
+  assert.deepEqual(scrollCalls, [1000]);
+
+  // Immediate wheel input while settle is active MUST cancel it instantly
+  listeners.get('wheel')?.();
+  assert.equal(cancelledCount, 1);
+
+  settler.destroy();
+});
+
+test('KŌBO Experimental Spatial Stage: continuous first-scroll dolly, invisible studio swap, patina & fitting transitions', () => {
+  const s0 = computeStageChoreography(0.0);
+  assert.equal(s0.actIndex, 0);
+  assert.equal(s0.heroZoom, 1);
+  assert.equal(s0.clothPresence, 0);
+
+  // First scroll (p = 0.08) immediately moves optical camera into jacket cloth!
+  const sFirst = computeStageChoreography(0.08);
+  assert.ok(sFirst.dollyIn > 0.25 && sFirst.heroZoom > 1.3);
+
+  // Act 02 Loom (p = 0.30): full-bleed macro cloth + active GLSL glass loupe
+  const sLoom = computeStageChoreography(0.30);
+  assert.equal(sLoom.actIndex, 1);
+  assert.equal(sLoom.clothPresence, 1);
+  assert.equal(sLoom.loupeWeight, 1);
+  assert.equal(sLoom.showWardrobe, 0);
+
+  // Act 03 Patina (p = 0.50): showWardrobe flips invisibly behind clothPresence === 1!
+  const sPatina = computeStageChoreography(0.50);
+  assert.equal(sPatina.actIndex, 2);
+  assert.equal(sPatina.clothPresence, 1);
+  assert.equal(sPatina.showWardrobe, 1);
+  assert.ok(sPatina.patinaMix > 0.4 && sPatina.patinaMix < 0.7);
+  // Manual drag override works inside Act 03
+  assert.equal(computeStageChoreography(0.50, { manualPatina: 0.92 }).patinaMix, 0.92);
+
+  // Act 04 Wardrobe (p = 0.70): pulled cleanly back out of cloth onto studio wardrobe (shopShift still 0!)
+  const sWardrobe = computeStageChoreography(0.70);
+  assert.equal(sWardrobe.actIndex, 3);
+  assert.equal(sWardrobe.clothPresence, 0);
+  assert.equal(sWardrobe.shopSettle, 0);
+
+  // Act 05 Fitting (p = 0.90): garment settled cleanly beside fitting panel
+  const sFit = computeStageChoreography(0.90);
+  assert.equal(sFit.actIndex, 4);
+  assert.equal(sFit.shopSettle, 1);
+});
+
+test('Behavioral Tests A–E: single gesture, strong scroll, slow scroll & trackpad momentum absorption', () => {
+  const rec = createWheelGestureRecognizer({ triggerThreshold: 42, idleResetMs: 150 });
+
+  // TEST A: Single mouse wheel notch (100px) triggers ONCE immediately -> calm normal editorial duration (960ms)
+  const rA = rec.feed(100, { timestamp: 100 });
+  assert.equal(rA.triggered, true);
+  assert.equal(rA.direction, 1);
+  assert.equal(resolveTransitionDurationMs({ source: 'wheel', intensity: rA.intensity }), 960);
+
+  // TEST C & E: Strong gesture + decaying trackpad momentum tail (85, 62, 45, 28, 12px every 16ms) MUST NOT trigger a 2nd scene!
+  const tail = [85, 62, 45, 28, 12, 8];
+  tail.forEach((d, idx) => {
+    const r = rec.feed(d, { isTransitioning: false, timestamp: 116 + idx * 16 });
+    assert.equal(r.triggered, false, `Decaying momentum delta ${d} must be absorbed`);
+  });
+
+  // TEST D: After silence gap (>=150ms), slow deliberate ticks (18 + 18 + 14 = 50px >= 42px) trigger cleanly w/ slow duration (1150ms)
+  assert.equal(rec.feed(18, { timestamp: 400 }).triggered, false);
+  assert.equal(rec.feed(18, { timestamp: 430 }).triggered, false);
+  const rSlow = rec.feed(14, { timestamp: 460 });
+  assert.equal(rSlow.triggered, true);
+  assert.equal(resolveTransitionDurationMs({ source: 'wheel', intensity: rSlow.intensity }), 1150);
+
+  // Fast flick (>= 190px) selects controlled fast duration (760ms)
+  rec.reset();
+  const rFast = rec.feed(240, { timestamp: 800 });
+  assert.equal(rFast.triggered, true);
+  assert.equal(resolveTransitionDurationMs({ source: 'wheel', intensity: rFast.intensity }), 760);
+});
+
+test('Behavioral Tests F–K: reverse redirect, native scroll release, interactive control isolation, touch & keyboard', () => {
+  const transitions = [];
+  let activeComplete = null;
+  let cancelledCount = 0;
+  let reduced = false;
+  const scroller = { scrollTop: 0 };
+
+  const nav = createCinematicSceneNavigator({
+    sceneCount: 7,
+    nativeReleaseScene: 6,
+    getNativeScrollEl: () => scroller,
+    isReducedMotion: () => reduced,
+    target: null,
+    onTransition: (ctx) => {
+      transitions.push(ctx);
+      activeComplete = ctx.onComplete;
+      return () => { cancelledCount++; };
+    },
+  });
+
+  // TEST A & B: One deliberate wheel gesture begins Scene 0 -> 1 and completes independently when finished
+  nav._handlers.onWheel({ deltaY: 100, deltaX: 0, deltaMode: 0, target: { tagName: 'DIV' }, preventDefault() {} });
+  assert.equal(nav.getState().isTransitioning, true);
+  assert.equal(nav.getState().targetScene, 1);
+
+  // TEST G: Deliberate reverse input mid-transition cancels cleanly and redirects smoothly back to Scene 0!
+  nav._handlers.onWheel({ deltaY: -60, deltaX: 0, deltaMode: 0, target: { tagName: 'DIV' }, preventDefault() {} });
+  assert.equal(cancelledCount, 1);
+  assert.equal(nav.getState().targetScene, 0);
+  activeComplete();
+  assert.equal(nav.getState().currentScene, 0);
+  assert.equal(nav.getState().isTransitioning, false);
+
+  // TEST I: Events on interactive controls (slider input / data-gesture-ignore) MUST NEVER trigger scene changes!
+  nav._handlers.onWheel({ deltaY: 120, deltaX: 0, deltaMode: 0, target: { tagName: 'INPUT' }, preventDefault() {} });
+  assert.equal(nav.getState().currentScene, 0);
+  assert.equal(nav.getState().isTransitioning, false);
+
+  // TEST H: Reaching Scene 6 (Fitting Table) releases native scrolling completely!
+  nav.goTo(6, { source: 'direct' });
+  activeComplete();
+  assert.equal(nav.getState().currentScene, 6);
+  assert.equal(nav.getState().nativeReleased, true);
+
+  // Inside Fitting Table with scrollTop > 0, upward wheel MUST NOT hijack native scroll!
+  scroller.scrollTop = 240;
+  let prevented = false;
+  nav._handlers.onWheel({
+    deltaY: -120,
+    deltaX: 0,
+    deltaMode: 0,
+    target: { tagName: 'DIV' },
+    preventDefault() { prevented = true; },
+  });
+  assert.equal(prevented, false);
+  assert.equal(nav.getState().currentScene, 6);
+
+  // At scrollTop === 0, deliberate upward wheel returns smoothly to Scene 5!
+  scroller.scrollTop = 0;
+  nav._handlers.onWheel({ deltaY: -120, deltaX: 0, deltaMode: 0, target: { tagName: 'DIV' }, preventDefault() {} });
+  assert.equal(nav.getState().targetScene, 5);
+  activeComplete();
+  assert.equal(nav.getState().currentScene, 5);
+
+  // TEST J: Touch vertical swipe advances cleanly; horizontal cloth drag is completely ignored!
+  nav._handlers.onTouchStart({ touches: [{ clientX: 100, clientY: 300 }], target: { tagName: 'DIV' } });
+  nav._handlers.onTouchEnd({ changedTouches: [{ clientX: 260, clientY: 310 }] }); // horizontal drag -> ignored!
+  assert.equal(nav.getState().currentScene, 5);
+
+  nav._handlers.onTouchStart({ touches: [{ clientX: 180, clientY: 200 }], target: { tagName: 'DIV' } });
+  nav._handlers.onTouchEnd({ changedTouches: [{ clientX: 184, clientY: 310 }] }); // swipe down -> reverse to Scene 4!
+  assert.equal(nav.getState().targetScene, 4);
+  activeComplete();
+  assert.equal(nav.getState().currentScene, 4);
+
+  // TEST K: Keyboard ArrowDown & Reduced Motion (0ms instant transition!)
+  reduced = true;
+  nav._handlers.onKeyDown({ key: 'ArrowDown', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(transitions[transitions.length - 1].durationMs, 0);
+  activeComplete();
+  assert.equal(nav.getState().currentScene, 5);
+
+  nav.destroy();
+});
+
+test('Transition Choreographer: crisp timing ratios, mobile shortening, reduced-motion instant swap & cancel safety', async () => {
+  // Desktop 960ms weighted timing proportions: ~403ms cover + 45ms brand-pigment breath + ~512ms reveal
+  const desk = computeTransitionTimings({ totalMs: 960, isMobile: false, reducedMotion: false });
+  assert.equal(desk.enterMs, 403);
+  assert.equal(desk.holdMs, 45);
+  assert.equal(desk.totalMs, 960);
+  assert.ok(desk.incomingStartMs > desk.enterMs + desk.holdMs);
+
+  // Mobile shortens cleanly (0.88x) without sluggish hangs
+  const mob = computeTransitionTimings({ totalMs: 960, isMobile: true, reducedMotion: false });
+  assert.ok(mob.totalMs < desk.totalMs && mob.totalMs >= 640);
+
+  // Reduced motion collapses completely to 0ms direct swap
+  const red = computeTransitionTimings({ totalMs: 700, reducedMotion: true });
+  assert.equal(red.totalMs, 0);
+  assert.equal(red.enterMs, 0);
+
+  // Rapid replacement / cancel under headless/reduced path invokes ONLY latest completion (no double-queue!)
+  let swaps = 0;
+  let completes = 0;
+  const ch = createTransitionChoreographer({
+    gsap: null,
+    container: null,
+    isReducedMotion: () => true,
+  });
+
+  const cancelFirst = ch.run({
+    type: 'curtain-wipe',
+    color: '#17232E',
+    onSwap: () => { swaps++; },
+    onComplete: () => { completes++; },
+  });
+  // Immediately supersede with second transition before microtask resolves
+  ch.run({
+    type: 'curtain-wipe',
+    color: '#75422D',
+    onSwap: () => { swaps++; },
+    onComplete: () => { completes++; },
+  });
+  cancelFirst(); // cancelling stale token must NOT cancel the newer active run!
+
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(swaps, 2); // both invoked onSwap immediately before token check on completion
+  assert.equal(completes, 1); // ONLY the latest non-superseded transition completed!
+  ch.destroy();
 });
 
 

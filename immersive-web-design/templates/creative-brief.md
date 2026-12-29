@@ -1,70 +1,63 @@
-# Creative Brief, Experience Mode & Optional Design Memory (v3.1)
+# Creative Brief, Discovery, Redesign Scope & Optional Design Memory (v4)
 
-Use for **new websites and substantial redesigns**. *(For minor edits or targeted bug fixes, preserve the existing design language and skip this template.)*
+Use proportionally for **Mode C / D / E** projects (new websites and substantial recompositions/redesigns). *(For Mode A minor edits or targeted fixes, preserve the existing design language and skip multi-concept ideation.)*
 
 ---
 
-## 1. Discovery, Existing Strengths & Independent Routing
+## 1. Mandatory Creative Discovery & Redesign Scope
 
-| Field | Project Details |
+| Discovery Question | Grounded Answer |
 | :--- | :--- |
-| **Brand / Project** | |
-| **Purpose & Commercial Action** | |
-| **Audience & Emotional Register** | |
-| **Available Real Assets** | *(Photos, video, `.glb`, live UI previews, authorized generation, or explicit gaps)* |
-| **Experience Mode** *(Choose independently)* | `[ ] Functional` · `[ ] Refined` · `[ ] Expressive` · `[ ] Immersive` · `[ ] Experimental` |
-| **Technical Interactivity Level** | `[ ] Level 1` · `[ ] Level 2` · `[ ] Level 3` · `[ ] Level 4` |
+| **Business & Offering** | `[What is sold, and what truly differentiates it?]` |
+| **Audience & Visitor Goal** | `[Who visits, what do they want immediately, and what doubts must be resolved?]` |
+| **Emotional Register & Trust Evidence** | `[Target feeling + tangible proof: real craft, materials, specs, transparent policies]` |
+| **Visual / Interactive Opportunity** | `[What can be shown visually or explored interactively instead of lengthy text?]` |
+| **Available Real Assets & Constraints** | `[Actual photos/video/3D/UI previews, mobile thumb habits, a11y & perf limits]` |
+| **Redesign Scope Mode** | `[ ] Mode A Preserve` · `[ ] Mode B Refine` · `[ ] Mode C Recompose` · `[ ] Mode D Reimagine` · `[ ] Mode E Create` |
+| **Experience Mode** *(Independent)* | `[ ] Functional` · `[ ] Refined` · `[ ] Expressive` · `[ ] Immersive` · `[ ] Experimental` |
+| **Interactivity Level** *(Independent)* | `[ ] Level 1` · `[ ] Level 2` · `[ ] Level 3` · `[ ] Level 4` |
 
-### Redesign Strength-Preservation & Data Integrity Guard *(Upgrades Only)*
-- **Original Strengths to Preserve / Evolve**: `[What gave the previous version personality, energy, or memorability?]`
-- **Authoritative Data to Keep Unchanged**: `[Model numbers, pricing, specs, variants, policies, contact info]`
+### Existing Website Assessment & Preservation Guard *(Modes A–D Only)*
+- **Valuable Strengths to Preserve / Evolve**: `[2–3 qualities that give the current build personality, clarity, or memorability]`
+- **Working Systems to Protect**: `[Routes, auth, APIs, forms, cart, authoritative data/pricing/SKUs, database state]`
 - **Failure Diagnosis**: `[Strong concept w/ poor execution | Wrong context | Unnecessary feature | Weak concept]`
-- **Anti-Overcorrection Check**: `[ ]` Confirmed this redesign preserves creative personality and purposeful interactivity rather than flattening into static minimalism.
+- **Anti-Overcorrection & Anti-Sugarcoating Check**: `[ ]` Verified we neither flatten personality nor blindly decorate weak foundations.
 
 ---
 
-## 2. Three Genuinely Distinct Creative Concepts
+## 2. Autonomous 3-Concept Exploration *(Modes C / D / E)*
+
+Develop three **fundamentally different** concepts (distinct premise, journey, composition, and interaction model—never merely color/font swaps). Include at least one restrained approach alongside expressive options.
 
 | Dimension | Concept A | Concept B | Concept C |
 | :--- | :--- | :--- | :--- |
-| **Concept Name & Core Thesis** | | | |
-| **Visual Composition & Spatial Structure** | | | |
-| **Brand Personality & Typography** | | | |
-| **Color World & Materiality** | | | |
-| **Asset & Imagery Strategy** | | | |
-| **Narrative Structure & Pacing** | | | |
-| **Interaction Philosophy** | | | |
-| **Subject-Derived Signature Experience** | | | |
+| **Central Premise & Personality** | | | |
+| **Visual Composition & Typography** | | | |
+| **Primary Visual Subject & Assets** | | | |
+| **Visitor Journey & Scroll Model (A–F)** | | | |
+| **Product-Specific Signature Interaction** | | | |
+| **Mobile Experience & Conversion Path** | | | |
+| **Key Trade-Off / Weakness** | | | |
 
-- **Selected Concept & Rationale**: `[Why this wins on audience fit, emotional resonance, commercial clarity, asset feasibility, mobile equity, and performance]`
-
----
-
-## 3. Asset Completeness & Motion Feasibility Check
-
-- **Asset Completeness**: `[ ]` Zero crude 2D vectors for commercial products and zero basic geometric shapes substituting for real portfolio previews.
-- **Motion Feasibility Assessment** *(for physical/product interactions)*:
-  - Rigid parts: `[...]` · Flexible/deformable parts: `[...]` · Stationary ground/background: `[...]`
-  - Chosen feasible technique: `[Transparent isolated layers | 3D morph/assembly | Image sequence | Scrubbed video | Optical macro loupe | Lighting cross-dissolve]`
-  - `[ ]` Confirmed zero whole-photograph warping/rotation or tilting studio backgrounds; no simplified visual described as validated engineering simulation.
+- **Autonomous Selection & Rationale**: `[Why this concept wins across business fit, originality, product comprehension, mobile parity, asset feasibility, and performance]`
 
 ---
 
-## 4. Brand Voice & Anti-Template Checks
+## 3. Interaction Justification, Asset Realism & Scroll Architecture
 
-- **Authentic Vocabulary**: `[...]` · **Alien Vocabulary to Exclude**: `[...]`
-- `[ ]` Zero internal skill terminology, camera/shot directions, audit notes, or references to previous design decisions in public copy.
-- `[ ]` Zero fabricated testimonials, awards, reviews, benchmarks, or fake urgency.
-- `[ ]` Audited against Tier 1 AI clichés and Tier 2 skill defaults (verified distinct from recent unrelated projects).
+- **Interaction Justification Gate**: Every notable animation/interaction passes the *Removal Test* and advances product clarity, trust, storytelling, or usability—zero arbitrary effects added from habit.
+- **Scroll Behavior Model(s)**: `[A Native | B Smooth | C Continuous Scrub | D Discrete Settled | E Threshold | F Hybrid]` + **Scrollbar Mode**: `[Native | Subtle Themed | Minimal + Rail | Concealed + Custom Indicator]`
+- **Motion Feasibility & Asset Honesty**:
+  - Rigid vs. flexible vs. stationary elements mapped cleanly; zero whole-photo deformation, rotating studio backgrounds, ghosted double-exposures, or dishonest intermediate aging states.
+- **Originality & Copy Wall**:
+  - `[ ]` Passes the 9-Question Originality Gate (does not clone prior prototype skeletons).
+  - `[ ]` Zero internal skill terms, audit labels, or fabricated reviews/policies/claims in public copy.
 
 ---
 
-## 5. Optional Project-Local Design Memory *(Substantial / Long-Running Projects Only)*
+## 4. Optional Project-Local Design Memory *(Long-Running Projects Only)*
 
-*Store strictly inside the target project (e.g., `DESIGN_MEMORY.md` or existing project docs)—**never** store client data, credentials, or private assets inside the global skill. Skip for small tasks.*
-
-- **Locked Visual Identity & Voice**: `[Palette, typefaces, tone, optical safe zones]`
-- **Authoritative Product / Business Data**: `[Source file path, SKUs, pricing, specs, policies]`
-- **Must-Preserve Interactions & Strengths**: `[Signature demos, working previews, state flows]`
-- **Resolved Defects & Regression Guardrails**: `[Bugs fixed previously that must never return]`
-- **Known Limitations / Open Items**: `[Honest unverified states or asset constraints]`
+*Store inside the target project repo (`DESIGN_MEMORY.md`), never inside the global skill.*
+- **Locked Identity & Authoritative Data Source**: `[Palette, typefaces, voice, central catalog/API paths]`
+- **Must-Preserve Strengths & Resolved Defects**: `[Key interactions and previously fixed bugs guarded against regression]`
+- **Known Limitations / Pending Assets**: `[Honest record of unverified devices or placeholder gaps]`
