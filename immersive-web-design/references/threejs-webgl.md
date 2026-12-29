@@ -1,6 +1,32 @@
-# 3D, WebGL, WebGPU & Cinematic Product Art Direction
+# 3D, WebGL, WebGPU & Cinematic Product Art Direction (v4.4)
 
 Use 3D and custom shaders **only** when they deliver genuine spatial, material, or interactive value (**Level 4**, or disciplined hero accents at **Level 3**). **Never treat the mere presence of a 3D renderer or PBR materials as proof of visual realism**—judge the rendered frame as critically as a commercial studio photographer.
+
+---
+
+## 0. Interactive 3D Opportunity Assessment & 6-Path Asset Workflow
+
+Before dismissing or forcing 3D on a product-focused website, run this **8-Question 3D Opportunity Assessment**:
+1. Would real 3D genuinely improve product comprehension over photography?
+2. Would buyers benefit from rotating and inspecting multiple continuous angles?
+3. Does the product possess meaningful mechanical, acoustic, modular, or articulated behavior?
+4. Would live finish, fabric, wood, or colorway material configuration raise buyer confidence?
+5. Could a clean exploded view demonstrate real internal construction?
+6. Does spatial interaction fit the brand's identity and customer patience?
+7. What feasible 3D asset production path is available? *(Never automatically reject a strong 3D idea solely because a `.glb` isn't sitting in the repo yet—evaluate Paths A–F below first!)*
+8. Can mobile devices deliver the core experience smoothly (with adaptive DPR/LOD or graceful image fallback)?
+
+### Practical 3D Asset Acquisition & Production Paths (A–F)
+Evaluate in priority order against geometry fidelity, product identity accuracy, licensing, payload budget, and mobile performance:
+- **Path A — User-Provided CAD / `.glb` / `.gltf`**: Highest product accuracy; optimize with Draco/Meshopt + KTX2/WebP textures and studio IBL lighting.
+- **Path B — Appropriately Licensed External 3D Assets**: When research & acquisition are authorized and match the subject honestly (verify license & attribution; never pass off an unrelated generic model as an exact real commercial SKU!).
+- **Path C — Procedural Three.js Geometry**: Strong for precision geometric/architectural forms, bespoke horology/hardware studies, modular furniture blocks, or conceptual art when paired with beveled/lathe silhouettes and micro-roughness textures—never when organic realism would read toy-like.
+- **Path D — 3D Authoring / Blender Workflows**: When supported in the environment or asset pipeline to sculpt, retopologize, bake normal/AO maps, and export clean `.glb` assets.
+- **Path E — Matched Multi-Angle Photography, Image Sequences or Footage**: Often superior to real-time 3D for soft textiles, apparel drape, food/drink, and organic luxury surfaces; never simulate 3D rotation by warping a flat photograph!
+- **Path F — Purposeful Alternative Representation**: Editorial photography, optical shader inspection, or crisp interactive UI demos when real-time 3D would be inaccurate, oversized, or commercially counterproductive.
+
+### Selective Interactive 3D Capabilities Checklist *(Pick Only What Serves the Buyer)*
+- Pointer & horizontal touch rotation (`touch-action: pan-y` preserving vertical page scroll) · damped camera orbit · controlled zoom bounds (`enableZoom` carefully scoped so page scrolling isn't trapped) · selectable inspection hotspots · live material/finish configuration · unobstructed exploded components · scroll-driven camera choreography · explicit **Reset View** control · keyboard angle buttons & arrow-key parity · on-demand static `prefers-reduced-motion` views · adaptive mobile controls/DPR · instant static-poster WebGL-failure fallback · strict resource ownership & GPU disposal.
 
 ---
 

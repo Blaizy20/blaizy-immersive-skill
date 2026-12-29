@@ -184,6 +184,11 @@ export function createTransitionChoreographer({
       }
     };
 
+    const safeRevealStart = () => {
+      if (destroyed || token !== activeToken) return;
+      onRevealStart?.();
+    };
+
     const finishClean = () => {
       if (destroyed || token !== activeToken) return;
       activeCancel = null;
@@ -195,7 +200,7 @@ export function createTransitionChoreographer({
     if (timings.totalMs === 0 || !doc || !container || !gsap) {
       safeSwap().then(() => {
         if (destroyed || token !== activeToken) return;
-        onRevealStart?.();
+        safeRevealStart();
         finishClean();
       });
       return () => {
@@ -221,7 +226,7 @@ export function createTransitionChoreographer({
             ? 'inset(100% 0 0 0)'
             : 'inset(0 0 100% 0)';
 
-        onRevealStart?.();
+        safeRevealStart();
         const tl = gsap.timeline({
           onComplete: () => {
             if (token !== activeToken) return;
@@ -270,7 +275,7 @@ export function createTransitionChoreographer({
       tl.fromTo(pA, { [prop]: -104 }, { [prop]: 0, duration: enterSec, ease: 'power3.inOut' }, 0)
         .fromTo(pB, { [prop]: 104 }, { [prop]: 0, duration: enterSec, ease: 'power3.inOut' }, 0)
         .call(() => { safeSwap(); }, [], enterSec)
-        .call(() => { onRevealStart?.(); }, [], enterSec + holdSec + exitSec * 0.12)
+        .call(() => { safeRevealStart(); }, [], enterSec + holdSec + exitSec * 0.12)
         .to(pA, { [prop]: -104, duration: exitSec, ease: 'power3.out' }, enterSec + holdSec)
         .to(pB, { [prop]: 104, duration: exitSec, ease: 'power3.out' }, enterSec + holdSec);
 
@@ -304,7 +309,7 @@ export function createTransitionChoreographer({
         0
       )
         .call(() => { safeSwap(); }, [], enterSec + 0.08)
-        .call(() => { onRevealStart?.(); }, [], enterSec + 0.1 + exitSec * 0.18)
+        .call(() => { safeRevealStart(); }, [], enterSec + 0.1 + exitSec * 0.18)
         .to(
           strips,
           { [prop]: exitTo, duration: exitSec * 0.88, stagger: 0.028, ease: 'power3.out' },
@@ -345,7 +350,7 @@ export function createTransitionChoreographer({
         0
       )
         .call(() => { safeSwap(); }, [], enterSec)
-        .call(() => { onRevealStart?.(); }, [], enterSec + holdSec + exitSec * 0.18)
+        .call(() => { safeRevealStart(); }, [], enterSec + holdSec + exitSec * 0.18)
         .to(
           panel,
           {
@@ -417,7 +422,7 @@ export function createTransitionChoreographer({
       )
       .call(
         () => {
-          onRevealStart?.();
+          safeRevealStart();
         },
         [],
         enterSec + holdSec + exitSec * 0.16

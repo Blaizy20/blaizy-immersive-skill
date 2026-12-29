@@ -38,10 +38,12 @@ For developer, designer, and studio portfolios, **project previews ARE the produ
 - **Reusing existing authorized prototype assets** (real photography, UI components, or interactive builds already created in the workspace) when showcasing concept work, clearly labeled as concept studies
 
 ### Commercial Product & Editorial Asset Honesty
-When realistic product photography or CAD assets are required by the brand category but are not yet available, choose one of three honest paths:
-1. **Pivot the Visual Concept to Match Real Strengths**: Shift to an intentional editorial, typographic, illustrated, macro-light, or interactive UI direction that excels authentically.
-2. **Use Authorized Asset-Generation Tools When Appropriate**: Generate cohesive studio photography, macro botanicals, or environment plates under a unified camera/lighting brief—clearly distinguishing generated concept imagery from photographed inventory.
-3. **Use Clearly Labeled, Proportionally Accurate Placeholders**: When awaiting client shoots/CAD files, style crisp editorial frames explicitly marked as *Concept Visual / Awaiting Studio Shoot*.
+When realistic product photography or 3D CAD assets are required by the brand category but are not yet present in the repository, evaluate feasible acquisition/production paths before giving up on a strong direction:
+- **For 3D-Suited Products**: Follow the **6-Path 3D Asset Workflow (A–F)** in [references/threejs-webgl.md](./threejs-webgl.md) §0—check user `.glb`/`.gltf` assets, licensed external 3D sources, procedural Three.js modeling, Blender/authoring workflows where supported, matched multi-angle photo sequences/footage, or an equally intentional non-3D alternative. Never present a generic placeholder model as an accurate real commercial SKU, and never simulate 3D rotation by warping flat photographs.
+- **For Photographic / Editorial Products**: Choose one of three honest paths:
+  1. **Pivot the Visual Concept to Match Real Strengths**: Shift to an intentional editorial, typographic, illustrated, macro-light, or interactive UI direction that excels authentically.
+  2. **Use Authorized Asset-Generation Tools When Appropriate**: Generate cohesive studio photography, macro botanicals, or environment plates under a unified camera/lighting brief—clearly distinguishing generated concept imagery from photographed inventory.
+  3. **Use Clearly Labeled, Proportionally Accurate Placeholders**: When awaiting client shoots/CAD files, style crisp editorial frames explicitly marked as *Concept Visual / Awaiting Studio Shoot*.
 
 ---
 

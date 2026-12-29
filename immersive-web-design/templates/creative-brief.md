@@ -1,6 +1,6 @@
-# Creative Brief, Discovery, Redesign Scope & Optional Design Memory (v4)
+# Creative Brief, Proportional Discovery, Scope Confirmation & Accountability (v4.4)
 
-Use proportionally for **Mode C / D / E** projects (new websites and substantial recompositions/redesigns). *(For Mode A minor edits or targeted fixes, preserve the existing design language and skip multi-concept ideation.)*
+Use proportionally for **substantial creative builds** (skip multi-concept ideation for Mode A minor fixes; use ≥2 approaches for Mode B refinements; use ≥3 fundamentally distinct concepts for Modes C / D / E).
 
 ---
 
@@ -13,9 +13,8 @@ Use proportionally for **Mode C / D / E** projects (new websites and substantial
 | **Emotional Register & Trust Evidence** | `[Target feeling + tangible proof: real craft, materials, specs, transparent policies]` |
 | **Visual / Interactive Opportunity** | `[What can be shown visually or explored interactively instead of lengthy text?]` |
 | **Available Real Assets & Constraints** | `[Actual photos/video/3D/UI previews, mobile thumb habits, a11y & perf limits]` |
-| **Redesign Scope Mode** | `[ ] Mode A Preserve` · `[ ] Mode B Refine` · `[ ] Mode C Recompose` · `[ ] Mode D Reimagine` · `[ ] Mode E Create` |
-| **Experience Mode** *(Independent)* | `[ ] Functional` · `[ ] Refined` · `[ ] Expressive` · `[ ] Immersive` · `[ ] Experimental` |
-| **Interactivity Level** *(Independent)* | `[ ] Level 1` · `[ ] Level 2` · `[ ] Level 3` · `[ ] Level 4` |
+| **Provisional Scope Mode** *(Confirm/Revise After Eval)* | `[ ] Mode A Preserve` · `[ ] Mode B Refine` · `[ ] Mode C Recompose` · `[ ] Mode D Reimagine` · `[ ] Mode E Create` |
+| **Confirmed Scope & Independent Routing** | Scope: `[A–E]` · Mode: `[Functional / Refined / Expressive / Immersive / Experimental]` · Level: `[1–4]` |
 
 ### Existing Website Assessment & Preservation Guard *(Modes A–D Only)*
 - **Valuable Strengths to Preserve / Evolve**: `[2–3 qualities that give the current build personality, clarity, or memorability]`
@@ -39,7 +38,8 @@ Develop three **fundamentally different** concepts (distinct premise, journey, c
 | **Mobile Experience & Conversion Path** | | | |
 | **Key Trade-Off / Weakness** | | | |
 
-- **Autonomous Selection & Rationale**: `[Why this concept wins across business fit, originality, product comprehension, mobile parity, asset feasibility, and performance]`
+- **Confirmed Direction & Concise Decision Accountability Summary** *(Substantial Builds)*:
+  - *Business & Visitor Objective* · *Confirmed Scope* · *Strengths Preserved* · *Alternatives Considered* · *Selected Direction & Practical Advantages* · *Intended Signature Interaction* · *Mobile Interpretation* · *Key Asset / 3D Production Path (A–F)* · *Features Deliberately Excluded*.
 
 ---
 

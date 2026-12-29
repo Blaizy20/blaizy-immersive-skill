@@ -196,10 +196,14 @@ if (skillTxt) {
   }
 }
 
+const versionMatch = skillTxt.match(/^#\s+.*?\((v[\d.]+)\)/m);
+const skillVersion = versionMatch ? versionMatch[1] : 'unknown';
+
 console.log(
   JSON.stringify(
     {
       layer: 'Layer 1 — Structural Validation',
+      skillVersion,
       skillRoot,
       totalFiles: allFiles.length,
       exampleModules: actualExampleFiles,

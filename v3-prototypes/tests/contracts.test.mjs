@@ -27,6 +27,7 @@ import {
   createTransitionChoreographer,
 } from '../../immersive-web-design/examples/page-transitions/scene-transition-choreographer.js';
 import { computeStageChoreography } from '../src/clothing-exp/atelierStage.js';
+import { createTransitionStage } from '../src/clothing-transitions/transitionStage.js';
 
 function createFakeImg(initialSrc = '/images/a.jpg') {
   const attrs = { src: initialSrc };
@@ -664,6 +665,154 @@ test('Transition Choreographer: crisp timing ratios, mobile shortening, reduced-
   assert.equal(swaps, 2); // both invoked onSwap immediately before token check on completion
   assert.equal(completes, 1); // ONLY the latest non-superseded transition completed!
   ch.destroy();
+});
+
+test('Directional Curtain Interruption: live GSAP curtain uses pointer-events:none, -2px bleed, and clears cleanly on cancel', () => {
+  const createdEls = [];
+  const fakeDoc = {
+    createElement(tag) {
+      const attrs = {};
+      const el = {
+        tagName: tag.toUpperCase(),
+        style: {},
+        setAttribute(k, v) { attrs[k] = String(v); },
+        getAttribute(k) { return attrs[k]; },
+        remove() { el.removed = true; },
+      };
+      createdEls.push(el);
+      return el;
+    },
+  };
+  const fakeContainer = { ownerDocument: fakeDoc, appendChild() {} };
+
+  let killed = 0;
+  let swapFn = null;
+  let revealFn = null;
+  let tlComplete = null;
+  const fakeGsap = {
+    killTweensOf() {},
+    set() {},
+    timeline({ onComplete }) {
+      tlComplete = onComplete;
+      const chain = {
+        to() { return chain; },
+        fromTo() { return chain; },
+        call(fn) {
+          if (!swapFn) swapFn = fn;
+          else revealFn = fn;
+          return chain;
+        },
+        pause() {},
+        resume() {},
+        kill() { killed++; },
+      };
+      return chain;
+    },
+  };
+
+  let swapped = false;
+  let revealed = false;
+  const ch = createTransitionChoreographer({
+    gsap: fakeGsap,
+    container: fakeContainer,
+    isReducedMotion: () => false,
+    isMobile: () => false,
+  });
+
+  const cancelRun = ch.run({
+    type: 'curtain-wipe',
+    color: '#17232E',
+    durationMs: 960,
+    onSwap: () => { swapped = true; },
+    onRevealStart: () => { revealed = true; },
+  });
+
+  assert.equal(createdEls.length, 1);
+  const panel = createdEls[0];
+  assert.equal(panel.getAttribute('aria-hidden'), 'true');
+  assert.equal(panel.style.pointerEvents, 'none');
+  assert.equal(panel.style.inset, '-2px');
+  assert.equal(panel.style.backgroundColor, '#17232E');
+  assert.equal(panel.style.visibility, 'visible');
+
+  // Interrupt mid-curtain before swap/complete -> MUST kill timeline & hide panel so viewport is NEVER stuck covered!
+  cancelRun();
+  assert.equal(killed, 1);
+  assert.equal(panel.style.visibility, 'hidden');
+
+  // Even if stale callbacks fire later, guarded token blocks them
+  swapFn?.();
+  revealFn?.();
+  tlComplete?.();
+  assert.equal(swapped, false);
+  assert.equal(revealed, false);
+
+  ch.destroy();
+  assert.equal(panel.removed, true);
+});
+
+test('Interactive 3D / WebGL Fallback: returns null gracefully when WebGL context creation fails or SSR runs', () => {
+  const prevWin = globalThis.window;
+  delete globalThis.window;
+  assert.equal(createTransitionStage({ canvas: null, assets: {} }), null);
+  globalThis.window = prevWin || { innerWidth: 1440, innerHeight: 900, devicePixelRatio: 1 };
+
+  // Fake canvas whose getContext throws/returns null (simulating WebGL disabled / hardware blocklist)
+  const brokenCanvas = {
+    getContext() { return null; },
+    addEventListener() {},
+    removeEventListener() {},
+    style: {},
+  };
+  const stage = createTransitionStage({
+    canvas: brokenCanvas,
+    assets: { hero: '/images/a.jpg', raw: '/images/b.jpg', aged: '/images/c.jpg' },
+  });
+  assert.equal(stage, null);
+});
+
+test('Keyboard Accessibility & Interactive Isolation: Home/End/PageUp/PageDown work while button/input controls pass through', () => {
+  let activeComplete = null;
+  const nav = createCinematicSceneNavigator({
+    sceneCount: 7,
+    nativeReleaseScene: 6,
+    target: null,
+    isReducedMotion: () => true,
+    onTransition: ({ onComplete }) => { activeComplete = onComplete; },
+  });
+
+  // Space on a focused <button> MUST NOT hijack the click!
+  let prevented = false;
+  nav._handlers.onKeyDown({
+    key: ' ',
+    target: { tagName: 'BUTTON' },
+    preventDefault() { prevented = true; },
+  });
+  assert.equal(prevented, false);
+  assert.equal(nav.getState().currentScene, 0);
+
+  // ArrowDown inside a <input> slider MUST NOT jump scenes!
+  nav._handlers.onKeyDown({
+    key: 'ArrowDown',
+    target: { tagName: 'INPUT' },
+    preventDefault() { prevented = true; },
+  });
+  assert.equal(prevented, false);
+  assert.equal(nav.getState().currentScene, 0);
+
+  // End jumps cleanly to final scene (6) & releases native scrolling
+  nav._handlers.onKeyDown({ key: 'End', target: { tagName: 'BODY' }, preventDefault() {} });
+  activeComplete?.();
+  assert.equal(nav.getState().currentScene, 6);
+  assert.equal(nav.getState().nativeReleased, true);
+
+  // Home returns cleanly to Scene 0
+  nav._handlers.onKeyDown({ key: 'Home', target: { tagName: 'BODY' }, preventDefault() {} });
+  activeComplete?.();
+  assert.equal(nav.getState().currentScene, 0);
+  assert.equal(nav.getState().nativeReleased, false);
+
+  nav.destroy();
 });
 
 
