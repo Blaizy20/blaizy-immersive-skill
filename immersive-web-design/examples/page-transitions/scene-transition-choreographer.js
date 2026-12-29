@@ -1,5 +1,5 @@
 /**
- * scene-transition-choreographer.js (v4.4.1 — Zero-Dependency Transition Choreography System)
+ * scene-transition-choreographer.js (v4.4.2 — Zero-Dependency Transition Choreography System)
  *
  * Implements six reusable, GPU-composited transition families for choreographed scene
  * and route transitions without relying exclusively on repetitive opacity crossfades:
@@ -10,13 +10,15 @@
  *   5. "masked-reveal"    — Awaits readiness -> reveals incoming visual via directional clip-path inset + subtle scale settle
  *   6. "split-curtain"    — Two opposing panels meet at center -> await readiness -> separate cleanly
  *
- * v4.4.1 Engineering Guarantees:
+ * v4.4.2 Engineering Guarantees:
  * - Unified two-phase async readiness barrier shared across ALL 6 transition families + reduced motion
  * - Optional `onPrepare({ signal })` begins asset loading/decoding at t=0 in parallel with cover animation
- * - Strict barrier: `onRevealStart()` and exit animations NEVER fire before `onPrepare` and `onSwap` resolve cleanly
- * - Safe failure & timeout recovery: rejected promises or timeouts abort the `AbortSignal`, invoke `onError()`
- *   while still 100% covered (allowing valid scene restoration or explicit fallback), retract the curtain cleanly
- *   so the viewport is NEVER permanently covered, skip `onRevealStart()`, and prevent unhandled rejections
+ * - Strict barrier: `onRevealStart()` and exit animations NEVER fire before `onPrepare` and `onSwap` succeed
+ * - Consistent failure classification: rejected promises, sync throws, timeouts, AND explicit resolved failure
+ *   values (`false` or `{ ok: false }`) all trigger safe rollback instead of committing destination state
+ * - Safe failure & timeout recovery: aborts the `AbortSignal` immediately on timeout/failure, invokes `onError()`
+ *   while still 100% covered (allowing atomic rollback or explicit fallback), retracts the curtain cleanly
+ *   so the viewport is NEVER permanently covered, skips `onRevealStart()`, and prevents unhandled rejections
  * - Oversized `-2px` seam-free coverage, strictly `pointer-events: none; aria-hidden="true"`
  * - Monotonic token + AbortController cancellation prevents late async callbacks from mutating outdated scenes
  */
@@ -69,10 +71,33 @@ function makePanel(doc, zIndex) {
 }
 
 /**
- * Safely invokes a sync or async lifecycle callback with AbortSignal awareness,
- * timeout ceiling, and zero unhandled promise rejections.
+ * Normalizes explicit resolved failure values (`false` or `{ ok: false }`) so callers
+ * returning boolean/result failures get the exact same rollback guarantee as rejected promises.
  */
-function settleAsyncStep(fn, payload, { signal, timeoutMs, isCurrent }) {
+function classifyStepValue(value) {
+  if (value === false) {
+    return {
+      ok: false,
+      reason: 'failed',
+      error: new Error('Transition readiness step returned false'),
+    };
+  }
+  if (value && typeof value === 'object' && value.ok === false) {
+    const reason = typeof value.reason === 'string' && value.reason ? value.reason : 'failed';
+    return {
+      ok: false,
+      reason,
+      error: value.error ?? new Error(`Transition readiness step failed (${reason})`),
+    };
+  }
+  return { ok: true, value };
+}
+
+/**
+ * Safely invokes a sync or async lifecycle callback with AbortSignal awareness,
+ * timeout ceiling, resolved-failure classification, and zero unhandled promise rejections.
+ */
+function settleAsyncStep(fn, payload, { signal, timeoutMs, isCurrent, onTimeout }) {
   if (!fn) return Promise.resolve({ ok: true, value: undefined });
   if (signal?.aborted || !isCurrent()) {
     return Promise.resolve({ ok: false, reason: 'aborted', error: null });
@@ -90,7 +115,7 @@ function settleAsyncStep(fn, payload, { signal, timeoutMs, isCurrent }) {
     if (signal?.aborted || !isCurrent()) {
       return Promise.resolve({ ok: false, reason: 'aborted', error: null });
     }
-    return Promise.resolve({ ok: true, value: rawResult });
+    return Promise.resolve(classifyStepValue(rawResult));
   }
 
   return new Promise((resolve) => {
@@ -118,6 +143,8 @@ function settleAsyncStep(fn, payload, { signal, timeoutMs, isCurrent }) {
           reason: 'timeout',
           error: new Error(`Transition readiness exceeded ${timeoutMs}ms`),
         });
+        // Immediately abort the signal on timeout so in-flight async work stops before late mutation
+        onTimeout?.();
       }, timeoutMs);
     }
 
@@ -126,7 +153,7 @@ function settleAsyncStep(fn, payload, { signal, timeoutMs, isCurrent }) {
         if (signal?.aborted || !isCurrent()) {
           finish({ ok: false, reason: 'aborted', error: null });
         } else {
-          finish({ ok: true, value });
+          finish(classifyStepValue(value));
         }
       },
       (error) => {
@@ -448,6 +475,7 @@ export function createTransitionChoreographer({
       signal,
       timeoutMs: swapTimeoutMs,
       isCurrent,
+      onTimeout: () => ac?.abort(),
     });
 
     const runSwapAfterPrepare = async () => {
@@ -462,7 +490,7 @@ export function createTransitionChoreographer({
       const swapped = await settleAsyncStep(
         onSwap,
         { signal, prepared: prep.value },
-        { signal, timeoutMs: swapTimeoutMs, isCurrent }
+        { signal, timeoutMs: swapTimeoutMs, isCurrent, onTimeout: () => ac?.abort() }
       );
       if (!isCurrent()) return { ok: false, reason: 'aborted' };
       if (!swapped.ok) {

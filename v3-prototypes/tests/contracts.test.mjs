@@ -29,6 +29,7 @@ import {
 } from '../../immersive-web-design/examples/page-transitions/scene-transition-choreographer.js';
 import { computeStageChoreography } from '../src/clothing-exp/atelierStage.js';
 import { createTransitionStage } from '../src/clothing-transitions/transitionStage.js';
+import { createKoboTransitionController } from '../src/clothing-transitions/transitionController.js';
 
 function createFakeImg(initialSrc = '/images/a.jpg') {
   const attrs = { src: initialSrc };
@@ -1447,6 +1448,546 @@ test('v4.4.1 Reduced-Motion Async Readiness & Rejection Safety', async () => {
     assert.equal(unhandled.length, 0);
   } finally {
     process.off('unhandledRejection', onUnhandled);
+  }
+});
+
+// ============================================================================
+// v4.4.2 REGRESSION SUITE — ATOMIC TRANSITION COMMIT, FAILURE ROLLBACK &
+// PRODUCT / NAVIGATION / URL / A11Y SYNCHRONIZATION (KŌBO + NAVIGATOR + CHOREOGRAPHER)
+// ============================================================================
+
+function createKoboIntegrationFixture({
+  initialScene = 3,
+  swapTimeoutMs = 120,
+  reducedMotion = false,
+  transitionVariant = 'curtain',
+  mediaLoader,
+} = {}) {
+  const SCENE_HASHES = ['atelier', 'loom', 'patina', 'jacket', 'overshirt', 'knit', 'fitting'];
+  const GARMENTS = [
+    {
+      id: 'selvedge-jacket',
+      title: 'Type II Raw Selvedge Chore Jacket',
+      price: 340,
+      wardrobeImg: '/images/kobo-jacket-indigo.jpg',
+      img: '/images/kobo-jacket-indigo.jpg',
+      wardrobeDesc: 'Kojima shuttle-loom denim.',
+      curtainColor: '#17232E',
+      darkWardrobe: false,
+    },
+    {
+      id: 'waxed-overshirt',
+      title: 'Dry-Waxed Field Overshirt',
+      price: 265,
+      wardrobeImg: '/images/kobo-v4-worn-overshirt.jpg',
+      img: '/images/kobo-overshirt-rust.jpg',
+      wardrobeDesc: 'Dundee dry-waxed cotton twill.',
+      curtainColor: '#75422D',
+      darkWardrobe: true,
+    },
+    {
+      id: 'fisherman-knit',
+      title: 'Heavyweight Fisherman Crewneck',
+      price: 220,
+      wardrobeImg: '/images/kobo-knit-ecru.jpg',
+      img: '/images/kobo-knit-ecru.jpg',
+      wardrobeDesc: 'Undyed ecru merino fleece.',
+      curtainColor: '#D7CDB9',
+      darkWardrobe: false,
+    },
+  ];
+
+  const makeSceneShell = (id) => ({
+    id,
+    active: false,
+    ariaHidden: 'true',
+    animNodes: [{ opacity: 1, y: 0 }],
+  });
+  const sceneEls = {
+    0: makeSceneShell('atelier'),
+    1: makeSceneShell('loom'),
+    2: makeSceneShell('patina'),
+    wardrobe: makeSceneShell('wardrobe'),
+    6: makeSceneShell('fitting'),
+  };
+  const getSceneEl = (idx) => (idx >= 3 && idx <= 5 ? sceneEls.wardrobe : sceneEls[idx]);
+
+  const dom = {
+    hash: `#${SCENE_HASHES[initialScene]}`,
+    activeRailIndex: initialScene,
+    activeRailLabel: `0${initialScene + 1} ${SCENE_HASHES[initialScene].replace(/^\w/, (c) => c.toUpperCase())}`,
+    progressScaleX: initialScene / 6,
+    visibleTitle: GARMENTS[0].title,
+    visibleDesc: GARMENTS[0].wardrobeDesc,
+    visiblePrice: `$${GARMENTS[0].price}`,
+    activeWardrobeTab: 0,
+    staticBgSrc: GARMENTS[0].wardrobeImg,
+    stageTextureUrl: GARMENTS[0].wardrobeImg,
+    fittingTitle: GARMENTS[0].title,
+    fittingPrice: `$${GARMENTS[0].price}`,
+    fittingScrollTop: 120,
+    liveAnnouncements: [],
+    stageErrorHidden: true,
+    stageErrorText: '',
+  };
+
+  const state = {
+    scene: initialScene,
+    selectedIdx: 0,
+    hasCustomerSelection: false,
+    size: null,
+    stageView: 'full',
+  };
+
+  let cancelledStageLoads = 0;
+  const stage = {
+    state: {
+      heroZoom: 1, dolly: 0, clothPresence: 0, showWardrobe: 1,
+      loomZoom: 1.06, wardrobePullout: 1, patinaMix: 0, loupeWeight: 0,
+      breathAmp: 0.85, shopShift: 0, shopZoom: 1, wardrobeBlend: 1, revealMode: 0,
+    },
+    renderCalls: 0,
+    requestRender() { this.renderCalls++; },
+    cancelPendingWardrobe() { cancelledStageLoads++; },
+  };
+
+  const { createdEls, fakeContainer } = createChoreographerHarness();
+  const choreographer = createTransitionChoreographer({
+    gsap,
+    container: fakeContainer,
+    isReducedMotion: () => reducedMotion,
+    isMobile: () => false,
+  });
+
+  const resolveMediaUrl = (to, committedScene) => {
+    if (to === 0) return '/images/kobo-jacket-indigo.jpg';
+    if (to === 1) return '/images/kobo-denim-raw.jpg';
+    if (to === 2) return '/images/kobo-denim-aged.jpg';
+    if (to >= 3 && to <= 5) return GARMENTS[to - 3].wardrobeImg;
+    const targetIdx = !state.hasCustomerSelection && committedScene >= 3 && committedScene <= 5
+      ? committedScene - 3
+      : state.selectedIdx;
+    return GARMENTS[targetIdx].img;
+  };
+
+  const ctrl = createKoboTransitionController({
+    gsap,
+    choreographer,
+    garments: GARMENTS,
+    sceneHashes: SCENE_HASHES,
+    state,
+    swapTimeoutMs,
+    getStage: () => stage,
+    getSceneEl,
+    getAnimNodes: (el) => el.animNodes,
+    getRestingCameraPose: (idx) => ({
+      heroZoom: idx === 1 || idx === 2 ? 2.5 : 1,
+      dolly: idx === 1 || idx === 2 ? 1 : 0,
+      clothPresence: idx === 1 || idx === 2 ? 1 : 0,
+      showWardrobe: idx >= 2 ? 1 : 0,
+      loomZoom: 1.06,
+      wardrobePullout: 1,
+      patinaMix: idx === 2 ? 0.68 : 0,
+      loupeWeight: idx === 1 ? 1 : 0,
+      breathAmp: idx === 6 ? 0.35 : 0.85,
+      shopShift: idx === 6 ? 1 : 0,
+      shopZoom: 1,
+    }),
+    selectTransitionStrategy: (from, to) => {
+      if ((from === 0 && to === 1) || (from === 1 && to === 0)) return { mode: 'continuous-camera' };
+      if ((from === 1 && to === 2) || (from === 2 && to === 1)) return { mode: 'material-patina' };
+      if ((from >= 3 && from <= 5 && to === 6) || (from === 6 && to >= 3 && to <= 5)) {
+        return { mode: 'product-continuity' };
+      }
+      if (from >= 3 && from <= 5 && to >= 3 && to <= 5 && from !== to) {
+        if (transitionVariant === 'masked') return { mode: 'masked-garment', color: GARMENTS[to - 3].curtainColor };
+        return {
+          mode: transitionVariant === 'retract' ? 'cover-retract' : 'curtain-wipe',
+          color: GARMENTS[to - 3].curtainColor,
+        };
+      }
+      return { mode: 'curtain-wipe', color: to >= 3 && to <= 5 ? GARMENTS[to - 3].curtainColor : '#17232E' };
+    },
+    prepareSceneMedia: ({ to, committedScene, signal }) => {
+      const url = resolveMediaUrl(to, committedScene);
+      const targetSelectedIdx =
+        to === 6 && !state.hasCustomerSelection && committedScene >= 3 && committedScene <= 5
+          ? committedScene - 3
+          : state.selectedIdx;
+      return mediaLoader({ to, committedScene, url, signal, targetSelectedIdx });
+    },
+    commitSceneMedia: (prepared) => {
+      if (!prepared?.url) return;
+      dom.staticBgSrc = prepared.url;
+      dom.stageTextureUrl = prepared.url;
+    },
+    syncWardrobeCopy: (gIdx) => {
+      const g = GARMENTS[gIdx];
+      dom.visibleTitle = g.title;
+      dom.visibleDesc = g.wardrobeDesc;
+      dom.visiblePrice = `$${g.price}`;
+      dom.activeWardrobeTab = gIdx;
+    },
+    renderFitting: () => {
+      const g = GARMENTS[state.selectedIdx];
+      dom.fittingTitle = g.title;
+      dom.fittingPrice = `$${g.price}`;
+    },
+    resetFittingScroll: () => { dom.fittingScrollTop = 0; },
+    showExclusiveSceneEl: (activeEl) => {
+      Object.values(sceneEls).forEach((el) => {
+        el.active = el === activeEl;
+        el.ariaHidden = String(el !== activeEl);
+      });
+    },
+    updateChromeForScene: (idx) => {
+      dom.hash = `#${SCENE_HASHES[idx]}`;
+      dom.activeRailIndex = idx;
+      dom.activeRailLabel = `0${idx + 1} ${SCENE_HASHES[idx].replace(/^\w/, (c) => c.toUpperCase())}`;
+      dom.progressScaleX = idx / 6;
+    },
+    onRestoreCommitted: (committedScene) => {
+      const url = resolveMediaUrl(committedScene, committedScene);
+      dom.staticBgSrc = url;
+      dom.stageTextureUrl = url;
+    },
+    clearStageError: () => {
+      dom.stageErrorHidden = true;
+      dom.stageErrorText = '';
+    },
+    showStageError: (msg) => {
+      dom.stageErrorHidden = false;
+      dom.stageErrorText = msg;
+    },
+  });
+
+  const nav = createCinematicSceneNavigator({
+    sceneCount: SCENE_HASHES.length,
+    nativeReleaseScene: 6,
+    initialScene,
+    target: null,
+    isReducedMotion: () => reducedMotion,
+    onTransition: (ctx) => ctrl.run(ctx),
+    onStateChange: (s) => {
+      state.scene = s.currentScene;
+      if (!s.isTransitioning) {
+        if (s.lastStatus === 'committed') {
+          dom.liveAnnouncements.push(`Viewing ${SCENE_HASHES[s.currentScene]}`);
+        } else if (s.lastStatus === 'failed') {
+          const failedSlug = SCENE_HASHES[s.failedTargetScene] || 'next view';
+          dom.liveAnnouncements.push(`Unable to load ${failedSlug}. Staying on ${SCENE_HASHES[s.currentScene]}.`);
+        }
+      }
+    },
+  });
+
+  // Boot at initialScene
+  ctrl.run({ from: initialScene, committedScene: initialScene, to: initialScene, direction: 1, durationMs: 0, onComplete: () => {} });
+
+  return {
+    nav,
+    ctrl,
+    choreographer,
+    dom,
+    state,
+    stage,
+    sceneEls,
+    createdEls,
+    getCancelledStageLoads: () => cancelledStageLoads,
+    cleanup() {
+      ctrl.destroy();
+      choreographer.destroy();
+      nav.destroy();
+    },
+  };
+}
+
+test('v4.4.2 Navigator & Choreographer Contract: failed/cancelled transitions never commit destination and resolved false triggers rollback', async () => {
+  // 1. Navigator rollback preserves committed scene, nativeReleased, and starts next step from actual committed scene
+  let pendingFail = null;
+  let pendingComplete = null;
+  const nav = createCinematicSceneNavigator({
+    sceneCount: 7,
+    nativeReleaseScene: 6,
+    initialScene: 6,
+    target: null,
+    onTransition: ({ onComplete, onFail }) => {
+      pendingComplete = onComplete;
+      pendingFail = onFail;
+      return () => {};
+    },
+  });
+
+  assert.equal(nav.getState().currentScene, 6);
+  assert.equal(nav.getState().nativeReleased, true);
+
+  // Navigate out of native-released Fitting Table (6 -> 5) and fail via timeout
+  nav.step(-1, { source: 'wheel' });
+  assert.equal(nav.getState().isTransitioning, true);
+  assert.equal(nav.getState().targetScene, 5);
+  assert.equal(nav.getState().nativeReleased, false);
+
+  pendingFail('timeout');
+  // Calling onComplete late after failure MUST be ignored (single-settle guard!)
+  pendingComplete({ ok: true });
+
+  const afterFail = nav.getState();
+  assert.equal(afterFail.currentScene, 6, 'failed transition must keep currentScene=6');
+  assert.equal(afterFail.targetScene, 6, 'failed transition must reset targetScene=6');
+  assert.equal(afterFail.isTransitioning, false);
+  assert.equal(afterFail.nativeReleased, true, 'native scrolling release state must be restored on rollback');
+  assert.equal(afterFail.lastStatus, 'failed');
+  assert.equal(afterFail.lastReason, 'timeout');
+  assert.equal(afterFail.failedTargetScene, 5);
+
+  // Next upward navigation starts from 6 -> 5 again (NOT 4!)
+  nav.step(-1, { source: 'wheel' });
+  assert.equal(nav.getState().targetScene, 5);
+  pendingComplete({ ok: true });
+  assert.equal(nav.getState().currentScene, 5);
+  assert.equal(nav.getState().lastStatus, 'committed');
+  assert.equal(nav.getState().nativeReleased, false);
+  nav.destroy();
+
+  // 2. Choreographer treats resolved `false` and `{ ok: false }` identically to rejected promises (never reveals!)
+  for (const resolvedFail of [false, { ok: false, reason: 'asset-404' }]) {
+    await new Promise((resolve, reject) => {
+      const { createdEls, fakeContainer } = createChoreographerHarness();
+      const ch = createTransitionChoreographer({
+        gsap,
+        container: fakeContainer,
+        isReducedMotion: () => false,
+        isMobile: () => false,
+      });
+      let errorInfo = null;
+      let revealCalled = false;
+      ch.run({
+        type: 'curtain-wipe',
+        durationMs: 640,
+        onPrepare: () => Promise.resolve(resolvedFail),
+        onError: (info) => { errorInfo = info; },
+        onRevealStart: () => { revealCalled = true; },
+        onComplete: (res) => {
+          try {
+            assert.equal(res.ok, false);
+            assert.equal(revealCalled, false);
+            assert.equal(errorInfo?.phase, 'prepare');
+            assert.equal(createdEls[0].style.visibility, 'hidden');
+            ch.destroy();
+            resolve();
+          } catch (e) {
+            ch.destroy();
+            reject(e);
+          }
+        },
+      });
+    });
+  }
+});
+
+test('v4.4.2 Exact Chromium Scenario: Jacket -> Overshirt timeout preserves ALL Jacket state, blocks late 13s response, scrolls next to Overshirt, and succeeds on retry', async () => {
+  let overshirtAttempts = 0;
+  let delayedOvershirtSignal = null;
+  const lateOvershirtDeferred = createDeferred();
+
+  const fx = createKoboIntegrationFixture({
+    initialScene: 3, // Jacket (#jacket, 04 Jacket)
+    swapTimeoutMs: 120,
+    mediaLoader: ({ to, url, signal, targetSelectedIdx }) => {
+      if (to === 4 && url === '/images/kobo-v4-worn-overshirt.jpg') {
+        overshirtAttempts++;
+        if (overshirtAttempts === 1) {
+          // Attempt 1: hangs (simulating 13s delayed response exceeding timeout)
+          delayedOvershirtSignal = signal;
+          return lateOvershirtDeferred.promise;
+        }
+        // Attempt 2 (retry): succeeds cleanly!
+        return new Promise((r) => setTimeout(() => r({ ok: true, url, targetSelectedIdx }), 35));
+      }
+      return Promise.resolve({ ok: true, url, targetSelectedIdx });
+    },
+  });
+
+  try {
+    // Wait for initial boot media
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(fx.dom.hash, '#jacket');
+    assert.equal(fx.dom.visibleTitle, 'Type II Raw Selvedge Chore Jacket');
+    assert.equal(fx.dom.visiblePrice, '$340');
+
+    // Step 1: Navigate Jacket (3) -> Overshirt (4) while overshirt image is delayed past timeout
+    fx.nav.step(1, { source: 'wheel' });
+    await new Promise((r) => setTimeout(r, 900));
+
+    // Verify FULL rollback consistency across every single UI, nav, URL, media, and a11y surface!
+    assert.equal(delayedOvershirtSignal?.aborted, true, 'timed-out overshirt load signal must be aborted');
+    assert.equal(fx.nav.getState().currentScene, 3, 'currentScene must remain 3 (Jacket)');
+    assert.equal(fx.nav.getState().targetScene, 3, 'targetScene must roll back to 3 (Jacket)');
+    assert.equal(fx.nav.getState().isTransitioning, false);
+    assert.equal(fx.nav.getState().lastStatus, 'failed');
+    assert.equal(fx.state.scene, 3);
+    assert.equal(fx.dom.hash, '#jacket');
+    assert.equal(fx.dom.activeRailIndex, 3);
+    assert.equal(fx.dom.activeRailLabel, '04 Jacket');
+    assert.equal(fx.dom.progressScaleX, 3 / 6);
+    assert.equal(fx.dom.visibleTitle, 'Type II Raw Selvedge Chore Jacket');
+    assert.equal(fx.dom.visiblePrice, '$340');
+    assert.equal(fx.dom.activeWardrobeTab, 0);
+    assert.equal(fx.dom.staticBgSrc, '/images/kobo-jacket-indigo.jpg');
+    assert.equal(fx.dom.stageTextureUrl, '/images/kobo-jacket-indigo.jpg');
+    assert.equal(fx.dom.stageErrorHidden, false, 'unavailable-media status must be shown honestly');
+    assert.equal(fx.sceneEls.wardrobe.animNodes[0].opacity, 1, 'restored Jacket copy must be visible');
+    for (const el of fx.createdEls) {
+      assert.equal(el.style.visibility, 'hidden', 'curtain overlay must retract completely');
+    }
+    const lastAnnouncement = fx.dom.liveAnnouncements[fx.dom.liveAnnouncements.length - 1];
+    assert.notEqual(lastAnnouncement, 'Viewing overshirt', 'must NEVER falsely announce Viewing overshirt on timeout');
+    assert.match(lastAnnouncement, /Staying on jacket/i);
+
+    // Step 2: Late delayed 13s overshirt image FINALLY resolves after timeout -> MUST NOT overwrite restored Jacket!
+    lateOvershirtDeferred.resolve({ ok: true, url: '/images/kobo-v4-worn-overshirt.jpg' });
+    await new Promise((r) => setTimeout(r, 60));
+
+    assert.equal(fx.nav.getState().currentScene, 3);
+    assert.equal(fx.dom.visibleTitle, 'Type II Raw Selvedge Chore Jacket');
+    assert.equal(fx.dom.visiblePrice, '$340');
+    assert.equal(fx.dom.staticBgSrc, '/images/kobo-jacket-indigo.jpg');
+    assert.equal(fx.dom.stageTextureUrl, '/images/kobo-jacket-indigo.jpg');
+    assert.equal(fx.dom.hash, '#jacket');
+
+    // Step 3: Next downward scroll MUST start from committed Scene 3 -> target Scene 4 (Overshirt), NOT Scene 5 (Knit)!
+    fx.nav.step(1, { source: 'wheel' });
+    assert.equal(fx.nav.getState().targetScene, 4, 'next downward scroll must retry Overshirt (4), never skip to Knit (5)');
+
+    await new Promise((r) => setTimeout(r, 1150));
+
+    // Retry succeeds cleanly and commits ALL Overshirt surfaces consistently!
+    assert.equal(fx.nav.getState().currentScene, 4);
+    assert.equal(fx.nav.getState().targetScene, 4);
+    assert.equal(fx.nav.getState().lastStatus, 'committed');
+    assert.equal(fx.state.scene, 4);
+    assert.equal(fx.dom.hash, '#overshirt');
+    assert.equal(fx.dom.activeRailLabel, '05 Overshirt');
+    assert.equal(fx.dom.visibleTitle, 'Dry-Waxed Field Overshirt');
+    assert.equal(fx.dom.visiblePrice, '$265');
+    assert.equal(fx.dom.activeWardrobeTab, 1);
+    assert.equal(fx.dom.staticBgSrc, '/images/kobo-v4-worn-overshirt.jpg');
+    assert.equal(fx.dom.stageErrorHidden, true, 'error notice clears once retry succeeds');
+    assert.equal(fx.dom.liveAnnouncements[fx.dom.liveAnnouncements.length - 1], 'Viewing overshirt');
+
+    // Step 4: Now next downward scroll advances cleanly from Overshirt (4) -> Knit (5)!
+    fx.nav.step(1, { source: 'wheel' });
+    assert.equal(fx.nav.getState().targetScene, 5);
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('v4.4.2 Rapid Navigation After Recovery, Customer Selection Protection, Masked & Reduced-Motion Rollback', async () => {
+  // 1. Rapid navigation following timeout recovery + customer selection preservation when Fitting transition fails
+  let failFitting = true;
+  let failOvershirtOnce = true;
+
+  const fx = createKoboIntegrationFixture({
+    initialScene: 3,
+    swapTimeoutMs: 90,
+    mediaLoader: ({ to, url, targetSelectedIdx }) => {
+      if (to === 4 && failOvershirtOnce) {
+        failOvershirtOnce = false;
+        return new Promise(() => {}); // timeout
+      }
+      if (to === 6 && failFitting) {
+        return Promise.reject(new Error('Fitting asset 503'));
+      }
+      return Promise.resolve({ ok: true, url, targetSelectedIdx });
+    },
+  });
+
+  try {
+    // Customer intentionally chose Knit (idx 2, size M) earlier
+    fx.state.selectedIdx = 2;
+    fx.state.size = 'M';
+    fx.state.hasCustomerSelection = true;
+
+    // Trigger Overshirt timeout at Jacket (3)
+    fx.nav.step(1, { source: 'wheel' });
+    await new Promise((r) => setTimeout(r, 850));
+    assert.equal(fx.nav.getState().currentScene, 3);
+    assert.equal(fx.dom.hash, '#jacket');
+
+    // Immediately execute rapid navigation after recovery: jump 3 -> 5 (Knit), then immediately redirect to 2 (Patina)
+    fx.nav.goTo(5, { source: 'direct' });
+    await new Promise((r) => setTimeout(r, 35));
+    fx.nav.goTo(2, { source: 'direct' });
+    await new Promise((r) => setTimeout(r, 1150));
+
+    assert.equal(fx.nav.getState().currentScene, 2);
+    assert.equal(fx.dom.hash, '#patina');
+    assert.equal(fx.dom.activeRailLabel, '03 Patina');
+    assert.equal(fx.dom.liveAnnouncements[fx.dom.liveAnnouncements.length - 1], 'Viewing patina');
+
+    // Attempt jump 2 -> 6 (Fitting) while Fitting image fails -> must stay on Patina, keep nativeReleased=false, preserve customer selection!
+    fx.nav.goTo(6, { source: 'direct' });
+    await new Promise((r) => setTimeout(r, 950));
+
+    assert.equal(fx.nav.getState().currentScene, 2);
+    assert.equal(fx.nav.getState().nativeReleased, false);
+    assert.equal(fx.dom.hash, '#patina');
+    assert.equal(fx.state.selectedIdx, 2, 'customer garment selection must be preserved on failed transition');
+    assert.equal(fx.state.size, 'M', 'customer size selection must be preserved on failed transition');
+    assert.equal(fx.state.hasCustomerSelection, true);
+
+    // Retry 2 -> 6 after Fitting recovers -> commits Fitting cleanly with nativeReleased=true and preserved selection!
+    failFitting = false;
+    fx.nav.goTo(6, { source: 'direct' });
+    await new Promise((r) => setTimeout(r, 1150));
+    assert.equal(fx.nav.getState().currentScene, 6);
+    assert.equal(fx.nav.getState().nativeReleased, true);
+    assert.equal(fx.dom.hash, '#fitting');
+    assert.equal(fx.state.selectedIdx, 2);
+    assert.equal(fx.dom.fittingTitle, 'Heavyweight Fisherman Crewneck');
+  } finally {
+    fx.cleanup();
+  }
+
+  // 2. Masked-garment (?transition=masked) AND Reduced-Motion (0ms) rollback consistency
+  for (const cfg of [
+    { transitionVariant: 'masked', reducedMotion: false },
+    { transitionVariant: 'curtain', reducedMotion: true },
+  ]) {
+    let failFirst = true;
+    const fxMode = createKoboIntegrationFixture({
+      initialScene: 3,
+      swapTimeoutMs: 80,
+      transitionVariant: cfg.transitionVariant,
+      reducedMotion: cfg.reducedMotion,
+      mediaLoader: ({ to, url, targetSelectedIdx }) => {
+        if (to === 4 && failFirst) {
+          failFirst = false;
+          return Promise.resolve(false); // explicit resolved false failure
+        }
+        return Promise.resolve({ ok: true, url, targetSelectedIdx });
+      },
+    });
+    try {
+      fxMode.nav.step(1, { source: 'wheel' });
+      await new Promise((r) => setTimeout(r, 120));
+      assert.equal(fxMode.nav.getState().currentScene, 3);
+      assert.equal(fxMode.dom.hash, '#jacket');
+      assert.equal(fxMode.dom.visibleTitle, 'Type II Raw Selvedge Chore Jacket');
+      assert.equal(fxMode.dom.visiblePrice, '$340');
+      assert.match(fxMode.dom.liveAnnouncements[fxMode.dom.liveAnnouncements.length - 1], /Staying on jacket/i);
+
+      // Retry succeeds immediately
+      fxMode.nav.step(1, { source: 'wheel' });
+      await new Promise((r) => setTimeout(r, cfg.reducedMotion ? 80 : 1150));
+      assert.equal(fxMode.nav.getState().currentScene, 4);
+      assert.equal(fxMode.dom.hash, '#overshirt');
+      assert.equal(fxMode.dom.visibleTitle, 'Dry-Waxed Field Overshirt');
+      assert.equal(fxMode.dom.visiblePrice, '$265');
+    } finally {
+      fxMode.cleanup();
+    }
   }
 });
 

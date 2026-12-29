@@ -1,13 +1,15 @@
 /**
- * cinematic-scene-navigator.js (v4.2 — Zero-Dependency Gesture-Driven Scene Engine)
+ * cinematic-scene-navigator.js (v4.4.2 — Zero-Dependency Gesture-Driven Scene Engine)
  *
  * Implements Mode D (Gesture-Based Scene Navigation) + Mode E (Hybrid Native Release):
  * - Visitor controls WHEN a cinematic transition begins; time-based timelines control HOW it plays.
  * - Normalizes mouse wheels, high-res wheels, precision trackpads (with inertial tail absorption),
  *   touchscreen vertical swipes, keyboard navigation, and direct chapter jumps.
  * - Velocity-aware transition duration calibration (slow / normal / fast / touch / direct / reduced).
- * - Prevents accidental multi-scene jumps from trackpad momentum while honoring deliberate
- *   mid-transition reverse interruptions smoothly (zero freeze, zero teleporting).
+ * - Atomic commit & rollback: distinguishes successful commit (`onComplete()` / `onComplete({ ok: true })`),
+ *   cancellation (`{ ok: false, reason: 'cancelled' }`), and failed navigation (`{ ok: false, reason: 'timeout' | 'rejected' | 'failed' }`
+ *   or `onFail(reason, error)`). Failed transitions preserve `currentScene`, restore `targetScene` and `nativeReleased`,
+ *   and guarantee the next navigation step starts from the last successfully committed scene.
  * - Releases native scrolling completely upon entering conventional sections (e.g. shopping/forms)
  *   and respects interactive sliders/controls via `[data-gesture-ignore]`.
  */
@@ -178,6 +180,9 @@ export function createCinematicSceneNavigator({
     direction: 0,
     isTransitioning: false,
     nativeReleased: clampScene(initialScene) === nativeReleaseScene,
+    lastStatus: 'idle',
+    lastReason: null,
+    failedTargetScene: null,
   };
 
   let cancelActiveTransition = null;
@@ -210,6 +215,7 @@ export function createCinematicSceneNavigator({
     if (state.isTransitioning && to === state.targetScene) return false;
 
     const isRedirect = state.isTransitioning;
+    const committedScene = state.currentScene;
     if (cancelActiveTransition) {
       const cancel = cancelActiveTransition;
       cancelActiveTransition = null;
@@ -225,36 +231,73 @@ export function createCinematicSceneNavigator({
     });
 
     const token = ++transitionToken;
+    let settled = false;
     state.targetScene = to;
     state.direction = direction;
     state.isTransitioning = true;
     state.nativeReleased = false;
+    state.lastStatus = 'transitioning';
+    state.lastReason = null;
+    state.failedTargetScene = null;
     emitState();
 
-    const finish = () => {
-      if (destroyed || token !== transitionToken) return;
+    const finish = (outcome) => {
+      if (settled || destroyed || token !== transitionToken) return;
+      settled = true;
       cancelActiveTransition = null;
-      state.currentScene = to;
-      state.targetScene = to;
-      state.isTransitioning = false;
-      state.nativeReleased = to === nativeReleaseScene;
+
+      const succeeded =
+        outcome === undefined
+          ? true
+          : typeof outcome === 'boolean'
+          ? outcome
+          : outcome !== null && typeof outcome === 'object'
+          ? outcome.ok !== false
+          : Boolean(outcome);
+
+      if (succeeded) {
+        state.currentScene = to;
+        state.targetScene = to;
+        state.direction = 0;
+        state.isTransitioning = false;
+        state.nativeReleased = to === nativeReleaseScene;
+        state.lastStatus = 'committed';
+        state.lastReason = null;
+        state.failedTargetScene = null;
+      } else {
+        const reason =
+          outcome && typeof outcome === 'object' && typeof outcome.reason === 'string' && outcome.reason
+            ? outcome.reason
+            : 'failed';
+        state.targetScene = state.currentScene;
+        state.direction = 0;
+        state.isTransitioning = false;
+        state.nativeReleased = state.currentScene === nativeReleaseScene;
+        state.lastStatus = reason === 'cancelled' || reason === 'aborted' ? 'cancelled' : 'failed';
+        state.lastReason = reason;
+        state.failedTargetScene = state.lastStatus === 'failed' ? to : null;
+      }
       emitState();
     };
 
+    const fail = (reason = 'failed', error = null) => finish({ ok: false, reason, error });
+
     const maybeCancel = onTransition?.({
       from,
+      committedScene,
       to,
       direction,
       durationMs,
       source,
       isRedirect,
       onComplete: finish,
+      onFail: fail,
     });
 
     if (token === transitionToken && state.isTransitioning) {
       cancelActiveTransition = typeof maybeCancel === 'function' ? maybeCancel : null;
       if (durationMs === 0 && !cancelActiveTransition) {
-        finish();
+        finish({ ok: true });
       }
     }
     return true;

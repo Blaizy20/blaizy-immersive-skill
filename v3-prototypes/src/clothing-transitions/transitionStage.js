@@ -265,8 +265,9 @@ export function createTransitionStage({
   const placeholderTex = new THREE.DataTexture(new Uint8Array([236, 232, 223, 255]), 1, 1, THREE.RGBAFormat);
   placeholderTex.needsUpdate = true;
 
-  function loadTex(url) {
+  function loadTex(url, { signal } = {}) {
     if (!url) return Promise.reject(new Error('Missing texture URL'));
+    if (signal?.aborted) return Promise.reject(new Error('Texture load aborted'));
     if (textureCache.has(url)) {
       return Promise.resolve({
         tex: textureCache.get(url),
@@ -274,6 +275,18 @@ export function createTransitionStage({
       });
     }
     return new Promise((resolve, reject) => {
+      let settled = false;
+      const cleanup = () => {
+        signal?.removeEventListener?.('abort', onAbort);
+      };
+      const onAbort = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error(`Texture load aborted: ${url}`));
+      };
+      signal?.addEventListener?.('abort', onAbort, { once: true });
+
       loader.load(
         url,
         (tex) => {
@@ -281,14 +294,26 @@ export function createTransitionStage({
           tex.minFilter = THREE.LinearFilter;
           tex.magFilter = THREE.LinearFilter;
           tex.generateMipmaps = false;
+          if (destroyed) {
+            tex.dispose();
+            return;
+          }
           const img = tex.image;
           const asp = new THREE.Vector2(img?.naturalWidth || 16, img?.naturalHeight || 9);
           textureCache.set(url, tex);
           aspectCache.set(url, asp);
+          if (settled || signal?.aborted) return;
+          settled = true;
+          cleanup();
           resolve({ tex, aspect: asp });
         },
         undefined,
-        () => reject(new Error(`Texture failed: ${url}`))
+        () => {
+          if (settled || signal?.aborted) return;
+          settled = true;
+          cleanup();
+          reject(new Error(`Texture failed: ${url}`));
+        }
       );
     });
   }
@@ -454,6 +479,55 @@ export function createTransitionStage({
     rafId = requestAnimationFrame(renderFrame);
   }
 
+  function prepareImage(url, { signal } = {}) {
+    if (destroyed) return Promise.reject(new Error('Stage destroyed'));
+    return loadTex(url, { signal }).then(({ tex, aspect }) => ({
+      ok: true,
+      url,
+      tex,
+      aspect,
+    }));
+  }
+
+  function commitWardrobeTexture({
+    url,
+    tex,
+    aspect,
+    focus = [0.70, 0.49],
+    tone = '#ece8df',
+    label = '',
+    instant = false,
+    revealMode = 0,
+    revealDir = 1,
+  }) {
+    if (destroyed || !tex) return false;
+    wardrobeReqToken++;
+    const sameTex = url === activeWardrobeUrl && uniforms.uTexWardrobe.value === tex;
+    activeWardrobeUrl = url;
+
+    if (!sameTex) {
+      uniforms.uTexWardrobePrev.value = uniforms.uTexWardrobe.value;
+      uniforms.uTexWardrobePrevAspect.value.copy(uniforms.uTexWardrobeAspect.value);
+      uniforms.uFocusWardrobePrev.value.copy(uniforms.uFocusWardrobe.value);
+
+      uniforms.uTexWardrobe.value = tex;
+      if (aspect) uniforms.uTexWardrobeAspect.value.copy(aspect);
+    }
+
+    uniforms.uFocusWardrobe.value.set(focus[0], focus[1]);
+    uniforms.uStudioTone.value.set(tone);
+    cameraState.revealMode = revealMode;
+    cameraState.revealDir = revealDir;
+    cameraState.wardrobeBlend = sameTex || instant || isReducedMotion() ? 1 : 0;
+    onTextureState?.({ status: 'ready', url, label });
+    requestRender();
+    return true;
+  }
+
+  function cancelPendingWardrobe() {
+    wardrobeReqToken++;
+  }
+
   function setWardrobeImage({
     url,
     focus = [0.70, 0.49],
@@ -462,50 +536,65 @@ export function createTransitionStage({
     instant = false,
     revealMode = 0,
     revealDir = 1,
+    signal = null,
+    preserveOnError = true,
   }) {
     if (!url) {
       onTextureState?.({ status: 'error', url: '', label });
       return Promise.resolve(false);
     }
+    if (signal?.aborted) {
+      return Promise.resolve(false);
+    }
     if (url === activeWardrobeUrl && textureCache.has(url)) {
-      uniforms.uStudioTone.value.set(tone);
-      uniforms.uFocusWardrobe.value.set(focus[0], focus[1]);
-      cameraState.revealMode = revealMode;
-      cameraState.revealDir = revealDir;
-      if (instant) cameraState.wardrobeBlend = 1;
-      onTextureState?.({ status: 'ready', url, label });
-      requestRender();
-      return Promise.resolve(true);
+      return Promise.resolve(
+        commitWardrobeTexture({
+          url,
+          tex: textureCache.get(url),
+          aspect: aspectCache.get(url),
+          focus,
+          tone,
+          label,
+          instant: true,
+          revealMode,
+          revealDir,
+        })
+      );
     }
 
     const token = ++wardrobeReqToken;
-    activeWardrobeUrl = url;
     onTextureState?.({ status: 'loading', url, label });
 
-    return loadTex(url)
-      .then(({ tex, aspect }) => {
-        if (destroyed || token !== wardrobeReqToken) return false;
-        uniforms.uTexWardrobePrev.value = uniforms.uTexWardrobe.value;
-        uniforms.uTexWardrobePrevAspect.value.copy(uniforms.uTexWardrobeAspect.value);
-        uniforms.uFocusWardrobePrev.value.copy(uniforms.uFocusWardrobe.value);
+    const onAbort = () => {
+      if (token === wardrobeReqToken) wardrobeReqToken++;
+    };
+    signal?.addEventListener?.('abort', onAbort, { once: true });
 
-        uniforms.uTexWardrobe.value = tex;
-        uniforms.uTexWardrobeAspect.value.copy(aspect);
-        uniforms.uFocusWardrobe.value.set(focus[0], focus[1]);
-        uniforms.uStudioTone.value.set(tone);
-        cameraState.revealMode = revealMode;
-        cameraState.revealDir = revealDir;
-        cameraState.wardrobeBlend = instant || isReducedMotion() ? 1 : 0;
-        onTextureState?.({ status: 'ready', url, label });
-        requestRender();
-        return true;
+    return loadTex(url, { signal })
+      .then(({ tex, aspect }) => {
+        signal?.removeEventListener?.('abort', onAbort);
+        if (destroyed || signal?.aborted || token !== wardrobeReqToken) return false;
+        return commitWardrobeTexture({
+          url,
+          tex,
+          aspect,
+          focus,
+          tone,
+          label,
+          instant,
+          revealMode,
+          revealDir,
+        });
       })
       .catch(() => {
-        if (destroyed || token !== wardrobeReqToken) return false;
-        uniforms.uTexWardrobePrev.value = placeholderTex;
-        uniforms.uTexWardrobe.value = placeholderTex;
-        uniforms.uStudioTone.value.set(tone);
-        cameraState.wardrobeBlend = 1;
+        signal?.removeEventListener?.('abort', onAbort);
+        if (destroyed || signal?.aborted || token !== wardrobeReqToken) return false;
+        if (!preserveOnError) {
+          uniforms.uTexWardrobePrev.value = placeholderTex;
+          uniforms.uTexWardrobe.value = placeholderTex;
+          uniforms.uStudioTone.value.set(tone);
+          cameraState.wardrobeBlend = 1;
+        }
         onTextureState?.({ status: 'error', url, label });
         requestRender();
         return false;
@@ -545,7 +634,11 @@ export function createTransitionStage({
       pointerTarget.ly = Math.max(0, Math.min(1, 1 - nyTopDown));
       requestRender();
     },
+    prepareImage,
+    commitWardrobeTexture,
+    cancelPendingWardrobe,
     setWardrobeImage,
+    getActiveWardrobeUrl: () => activeWardrobeUrl,
     preload(urls = []) {
       urls.forEach((u) => { if (u) loadTex(u).catch(() => {}); });
     },

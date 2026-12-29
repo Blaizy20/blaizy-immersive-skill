@@ -6,6 +6,7 @@ import { createAdaptiveQualityController } from '../../../immersive-web-design/e
 import { createCinematicSceneNavigator } from '../../../immersive-web-design/examples/scroll-animations/cinematic-scene-navigator.js';
 import { createTransitionChoreographer } from '../../../immersive-web-design/examples/page-transitions/scene-transition-choreographer.js';
 import { createTransitionStage } from './transitionStage.js';
+import { createKoboTransitionController } from './transitionController.js';
 
 // Optional URL comparison variant for visual A/B inspection from Showcase Hub:
 //   default (?transition=curtain) -> Directional brand-dye solid curtains (#17232E / #75422D / #D7CDB9)
@@ -401,22 +402,167 @@ function syncWardrobeCopy(garmentIdx) {
   });
 }
 
-function pushStageGarment(
-  idx,
-  { view = 'full', useWardrobeShot = false, instant = false, revealMode = 0, revealDir = 1 } = {}
-) {
+function preloadImageElement(url, { signal } = {}) {
+  if (!url) return Promise.reject(new Error('Missing image URL'));
+  if (signal?.aborted) return Promise.reject(new Error('Image load aborted'));
+  if (typeof Image === 'undefined') return Promise.resolve({ ok: true, url });
+
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    let settled = false;
+
+    const cleanup = () => {
+      img.onload = null;
+      img.onerror = null;
+      signal?.removeEventListener?.('abort', onAbort);
+    };
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error(`Image load aborted: ${url}`));
+    };
+    signal?.addEventListener?.('abort', onAbort, { once: true });
+
+    img.onload = () => {
+      const done = () => {
+        if (settled || signal?.aborted) return;
+        settled = true;
+        cleanup();
+        resolve({ ok: true, url });
+      };
+      if (typeof img.decode === 'function') {
+        img.decode().then(done, done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = () => {
+      if (settled || signal?.aborted) return;
+      settled = true;
+      cleanup();
+      reject(new Error(`Image failed: ${url}`));
+    };
+    img.src = url;
+  });
+}
+
+function resolveSceneMediaSpec(to, committedScene) {
+  if (to === 0) return { url: '/images/kobo-jacket-indigo.jpg', needsWardrobeTexture: false };
+  if (to === 1) return { url: '/images/kobo-denim-raw.jpg', needsWardrobeTexture: false };
+  if (to === 2) return { url: '/images/kobo-denim-aged.jpg', needsWardrobeTexture: false };
+
+  if (to >= 3 && to <= 5) {
+    const g = GARMENTS[to - 3];
+    return {
+      url: g.wardrobeImg,
+      focus: g.focus,
+      tone: g.tone,
+      label: g.title,
+      needsWardrobeTexture: true,
+    };
+  }
+
+  const targetSelectedIdx =
+    !state.hasCustomerSelection && committedScene >= 3 && committedScene <= 5
+      ? committedScene - 3
+      : state.selectedIdx;
+  const g = GARMENTS[targetSelectedIdx] || GARMENTS[0];
+  const useAlt = state.stageView === 'alt' && Boolean(g.altViewImg);
+  return {
+    url: useAlt ? g.altViewImg : g.img,
+    focus: useAlt ? g.altViewFocus : g.hangFocus || g.focus,
+    tone: g.tone,
+    label: g.title,
+    targetSelectedIdx,
+    needsWardrobeTexture: true,
+  };
+}
+
+function prepareSceneMedia({ to, committedScene, signal }) {
+  const spec = resolveSceneMediaSpec(to, committedScene);
+  if (spec.needsWardrobeTexture) {
+    if (stage) {
+      return stage.prepareImage(spec.url, { signal }).then(({ tex, aspect }) => ({
+        ok: true,
+        ...spec,
+        tex,
+        aspect,
+      }));
+    }
+    return preloadImageElement(spec.url, { signal }).then(() => ({ ok: true, ...spec }));
+  }
+
+  if (stage) return Promise.resolve({ ok: true, ...spec });
+  return preloadImageElement(spec.url, { signal }).then(() => ({ ok: true, ...spec }));
+}
+
+function commitSceneMedia(prepared, { instant = true, revealMode = 0, revealDir = 1 } = {}) {
+  if (!prepared) return;
+  if (els.staticBg && prepared.url) {
+    els.staticBg.src = prepared.url;
+  }
+  if (stage && prepared.needsWardrobeTexture && prepared.tex) {
+    stage.commitWardrobeTexture({
+      url: prepared.url,
+      tex: prepared.tex,
+      aspect: prepared.aspect,
+      focus: prepared.focus,
+      tone: prepared.tone,
+      label: prepared.label,
+      instant,
+      revealMode,
+      revealDir,
+    });
+  }
+}
+
+let fittingImageAbort = null;
+function pushFittingGarment(idx, { view = 'full', revealMode = 1, revealDir = 1 } = {}) {
   const g = GARMENTS[idx];
   if (!g) return Promise.resolve(false);
-  let url = useWardrobeShot ? g.wardrobeImg : g.img;
-  let focus = useWardrobeShot ? g.focus : g.hangFocus || g.focus;
-  if (view === 'alt' && g.altViewImg) {
-    url = g.altViewImg;
-    focus = g.altViewFocus;
+  fittingImageAbort?.abort();
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  fittingImageAbort = ac;
+
+  const useAlt = view === 'alt' && Boolean(g.altViewImg);
+  const url = useAlt ? g.altViewImg : g.img;
+  const focus = useAlt ? g.altViewFocus : g.hangFocus || g.focus;
+
+  if (stage) {
+    return stage
+      .setWardrobeImage({
+        url,
+        focus,
+        tone: g.tone,
+        label: g.title,
+        instant: false,
+        revealMode,
+        revealDir,
+        signal: ac?.signal,
+        preserveOnError: true,
+      })
+      .then((ok) => {
+        if (ok && !ac?.signal?.aborted && els.staticBg) {
+          els.staticBg.src = url;
+        }
+        return ok;
+      });
   }
-  if (els.staticBg) els.staticBg.src = url;
-  return stage
-    ? stage.setWardrobeImage({ url, focus, tone: g.tone, label: g.title, instant, revealMode, revealDir })
-    : Promise.resolve(true);
+  return preloadImageElement(url, { signal: ac?.signal })
+    .then(() => {
+      if (!ac?.signal?.aborted && els.staticBg) {
+        els.staticBg.src = url;
+      }
+      return true;
+    })
+    .catch(() => {
+      if (!ac?.signal?.aborted) {
+        els.stageError.textContent = `Preview unavailable for ${g.title}.`;
+        els.stageError.hidden = false;
+      }
+      return false;
+    });
 }
 
 function updateChromeForScene(sceneIdx) {
@@ -460,292 +606,42 @@ function showExclusiveSceneEl(activeEl) {
 }
 
 // =========================================================================
-// COHESIVE MULTI-FAMILY TRANSITION EXECUTION ENGINE
+// COHESIVE MULTI-FAMILY TRANSITION EXECUTION ENGINE (ATOMIC COMMIT & ROLLBACK)
 // =========================================================================
-let activeTimeline = null;
-let cancelCurtain = null;
-
-function runChoreographedTransition({ from, to, direction, durationMs, onComplete }) {
-  activeTimeline?.kill();
-  activeTimeline = null;
-  cancelCurtain?.();
-  cancelCurtain = null;
-
-  const fromEl = getSceneEl(from);
-  const toEl = getSceneEl(to);
-  const sameDomShell = fromEl === toEl;
-  const sec = Math.max(0, durationMs / 1000);
-  const pose = getRestingCameraPose(to);
-  const strategy = selectTransitionStrategy(from, to);
-
-  // Instant / reduced-motion cut (zero curtain, zero half-states)
-  if (sec === 0) {
-    if (to >= 3 && to <= 5) {
-      syncWardrobeCopy(to - 3);
-      pushStageGarment(to - 3, { view: 'full', useWardrobeShot: true, instant: true });
-    } else if (to === 6) {
-      if (!state.hasCustomerSelection && from >= 3 && from <= 5) {
-        state.selectedIdx = from - 3;
-        renderFitting({ syncStage: false });
-      }
-      pushStageGarment(state.selectedIdx, { view: state.stageView, useWardrobeShot: false, instant: true });
-      els.fittingScroller.scrollTop = 0;
-    } else if (to === 0 && els.staticBg) els.staticBg.src = '/images/kobo-jacket-indigo.jpg';
-    else if (to === 1 && els.staticBg) els.staticBg.src = '/images/kobo-denim-raw.jpg';
-    else if (to === 2 && els.staticBg) els.staticBg.src = '/images/kobo-denim-aged.jpg';
-
-    if (stage) {
-      Object.assign(stage.state, pose);
-      stage.state.wardrobeBlend = 1;
-      stage.state.revealMode = 0;
-      stage.requestRender();
+const transitionCtrl = createKoboTransitionController({
+  gsap,
+  choreographer,
+  garments: GARMENTS,
+  sceneHashes: SCENE_HASHES,
+  state,
+  getStage: () => stage,
+  getSceneEl,
+  getAnimNodes: (el) => el.querySelectorAll('[data-anim]'),
+  getRestingCameraPose,
+  selectTransitionStrategy,
+  prepareSceneMedia,
+  commitSceneMedia,
+  syncWardrobeCopy,
+  renderFitting,
+  resetFittingScroll: () => {
+    if (els.fittingScroller) els.fittingScroller.scrollTop = 0;
+  },
+  showExclusiveSceneEl,
+  updateChromeForScene,
+  onRestoreCommitted: (committedScene) => {
+    const spec = resolveSceneMediaSpec(committedScene, committedScene);
+    if (els.staticBg && spec.url) els.staticBg.src = spec.url;
+  },
+  clearStageError: () => {
+    if (els.stageError) els.stageError.hidden = true;
+  },
+  showStageError: (msg) => {
+    if (els.stageError) {
+      els.stageError.textContent = msg;
+      els.stageError.hidden = false;
     }
-    showExclusiveSceneEl(toEl);
-    gsap.set(toEl.querySelectorAll('[data-anim]'), { opacity: 1, y: 0 });
-    state.scene = to;
-    updateChromeForScene(to);
-    onComplete();
-    return null;
-  }
-
-  const outNodes = fromEl.querySelectorAll('[data-anim]');
-  const inNodes = toEl.querySelectorAll('[data-anim]');
-
-  // =========================================================================
-  // BRANCH 1: DIRECTIONAL BRAND-DYE CURTAIN WIPE / COVER-RETRACT (Calm Editorial Pacing)
-  // =========================================================================
-  if (strategy.mode === 'curtain-wipe' || strategy.mode === 'cover-retract') {
-    gsap.to(outNodes, {
-      opacity: 0,
-      y: direction > 0 ? -14 : 14,
-      duration: Math.min(0.24, sec * 0.26),
-      ease: 'power2.in',
-      overwrite: true,
-    });
-
-    cancelCurtain = choreographer.run({
-      type: strategy.mode,
-      axis: 'vertical',
-      direction,
-      color: strategy.color,
-      durationMs: Math.min(1160, Math.max(820, durationMs)),
-      onPrepare: ({ signal }) => {
-        // Begin decoding incoming garment image at t=0 while the curtain rises!
-        if (signal?.aborted) return;
-        const preloadUrl =
-          to >= 3 && to <= 5
-            ? GARMENTS[to - 3].wardrobeImg
-            : to === 6
-            ? GARMENTS[state.hasCustomerSelection ? state.selectedIdx : Math.max(0, Math.min(2, from - 3))]?.img
-            : null;
-        if (preloadUrl) stage?.preload([preloadUrl]);
-      },
-      onSwap: ({ signal }) => {
-        if (signal?.aborted) return Promise.resolve();
-        // Executed at 100% FULL VIEWPORT COVERAGE — strictly awaited before curtain lifts!
-        let mediaReady = Promise.resolve(true);
-        if (to >= 3 && to <= 5) {
-          syncWardrobeCopy(to - 3);
-          mediaReady = pushStageGarment(to - 3, {
-            view: 'full',
-            useWardrobeShot: true,
-            instant: true,
-            revealMode: 0,
-          });
-        } else if (to === 6) {
-          if (!state.hasCustomerSelection && from >= 3 && from <= 5) {
-            state.selectedIdx = from - 3;
-            renderFitting({ syncStage: false });
-          }
-          mediaReady = pushStageGarment(state.selectedIdx, {
-            view: state.stageView,
-            useWardrobeShot: false,
-            instant: true,
-            revealMode: 0,
-          });
-          els.fittingScroller.scrollTop = 0;
-        } else if (to === 0 && els.staticBg) els.staticBg.src = '/images/kobo-jacket-indigo.jpg';
-        else if (to === 1 && els.staticBg) els.staticBg.src = '/images/kobo-denim-raw.jpg';
-        else if (to === 2 && els.staticBg) els.staticBg.src = '/images/kobo-denim-aged.jpg';
-
-        return mediaReady.then(() => {
-          if (signal?.aborted) return;
-          if (stage) {
-            Object.assign(stage.state, pose);
-            stage.state.wardrobeBlend = 1;
-            stage.state.revealMode = 0;
-            stage.state.wardrobePullout = to >= 3 ? 1.045 : pose.wardrobePullout;
-            stage.requestRender();
-          }
-          showExclusiveSceneEl(toEl);
-          updateChromeForScene(to);
-          gsap.set(inNodes, { opacity: 0, y: direction > 0 ? 20 : -20 });
-        });
-      },
-      onError: () => {
-        // Restore stable outgoing scene while still 100% covered before curtain retracts
-        showExclusiveSceneEl(fromEl);
-        gsap.set(outNodes, { opacity: 1, y: 0 });
-        updateChromeForScene(from);
-      },
-      onRevealStart: () => {
-        // Weighted editorial settle as the dyed curtain lifts
-        if (stage && to >= 3) {
-          gsap.to(stage.state, {
-            wardrobePullout: 1.0,
-            duration: 0.62,
-            ease: 'power3.out',
-            onUpdate: () => stage.requestRender(),
-          });
-        }
-        gsap.to(inNodes, {
-          opacity: 1,
-          y: 0,
-          duration: 0.52,
-          stagger: 0.065,
-          ease: 'power3.out',
-          overwrite: true,
-        });
-      },
-      onComplete: ({ ok } = { ok: true }) => {
-        cancelCurtain = null;
-        if (ok) {
-          state.scene = to;
-          showExclusiveSceneEl(toEl);
-        }
-        onComplete();
-      },
-    });
-
-    return () => {
-      cancelCurtain?.();
-      cancelCurtain = null;
-      gsap.killTweensOf(outNodes);
-      gsap.killTweensOf(inNodes);
-    };
-  }
-
-  // =========================================================================
-  // BRANCH 2: GPU MASKED INCOMING GARMENT REVEAL (?transition=masked variant)
-  // =========================================================================
-  if (strategy.mode === 'masked-garment') {
-    const gIdx = to - 3;
-    const tl = gsap.timeline({
-      paused: true,
-      onUpdate: () => stage?.requestRender(),
-      onComplete: () => {
-        activeTimeline = null;
-        state.scene = to;
-        onComplete();
-      },
-    });
-    activeTimeline = tl;
-
-    pushStageGarment(gIdx, {
-      view: 'full',
-      useWardrobeShot: true,
-      instant: false,
-      revealMode: 1,
-      revealDir: direction,
-    }).then(() => {
-      if (activeTimeline !== tl) return;
-      tl.to(outNodes, { opacity: 0, y: direction > 0 ? -16 : 16, duration: sec * 0.22, ease: 'power2.in' }, 0)
-        .fromTo(
-          stage.state,
-          { wardrobeBlend: 0 },
-          { wardrobeBlend: 1, duration: sec * 0.72, ease: 'power3.inOut' },
-          sec * 0.08
-        )
-        .call(
-          () => {
-            syncWardrobeCopy(gIdx);
-            updateChromeForScene(to);
-            gsap.set(inNodes, { opacity: 0, y: direction > 0 ? 20 : -20 });
-          },
-          [],
-          sec * 0.38
-        )
-        .to(inNodes, { opacity: 1, y: 0, duration: sec * 0.38, stagger: 0.05, ease: 'power3.out' }, sec * 0.56)
-        .play(0);
-    });
-
-    return () => {
-      tl.kill();
-      activeTimeline = null;
-    };
-  }
-
-  // =========================================================================
-  // BRANCH 3: PRESERVED CONTINUOUS CAMERA / MATERIAL / PRODUCT CONTINUITY
-  // (0<->1 Camera Dive, 1<->2 Diagonal-Twill Patina, 5<->6 Product-to-Fitting)
-  // =========================================================================
-  if (to === 6) {
-    if (!state.hasCustomerSelection && from >= 3 && from <= 5) {
-      state.selectedIdx = from - 3;
-      renderFitting({ syncStage: false });
-    }
-    pushStageGarment(state.selectedIdx, { view: state.stageView, useWardrobeShot: false, instant: true, revealMode: 0 });
-    els.fittingScroller.scrollTop = 0;
-  } else if (from === 6 && to >= 3 && to <= 5) {
-    pushStageGarment(to - 3, { view: 'full', useWardrobeShot: true, instant: true, revealMode: 0 });
-  } else if (to === 0 && els.staticBg) els.staticBg.src = '/images/kobo-jacket-indigo.jpg';
-  else if (to === 1 && els.staticBg) els.staticBg.src = '/images/kobo-denim-raw.jpg';
-  else if (to === 2 && els.staticBg) els.staticBg.src = '/images/kobo-denim-aged.jpg';
-
-  const tl = gsap.timeline({
-    onUpdate: () => stage?.requestRender(),
-    onComplete: () => {
-      activeTimeline = null;
-      state.scene = to;
-      showExclusiveSceneEl(toEl);
-      onComplete();
-    },
-  });
-  activeTimeline = tl;
-
-  tl.to(outNodes, { opacity: 0, y: direction > 0 ? -18 : 18, duration: sec * 0.24, stagger: 0.03, ease: 'power2.in' }, 0)
-    .call(
-      () => {
-        if (to >= 3 && to <= 5) syncWardrobeCopy(to - 3);
-        if (!sameDomShell) showExclusiveSceneEl(toEl);
-        updateChromeForScene(to);
-        gsap.set(inNodes, { opacity: 0, y: direction > 0 ? 22 : -22 });
-      },
-      [],
-      sec * 0.26
-    );
-
-  if (stage) {
-    if (to >= 2 && from < 2) tl.set(stage.state, { showWardrobe: 1 }, sec * 0.45);
-    else if (to === 0) tl.set(stage.state, { showWardrobe: 0 }, sec * 0.45);
-
-    tl.to(
-      stage.state,
-      {
-        heroZoom: pose.heroZoom,
-        dolly: pose.dolly,
-        clothPresence: pose.clothPresence,
-        loomZoom: pose.loomZoom,
-        wardrobePullout: pose.wardrobePullout,
-        patinaMix: pose.patinaMix,
-        loupeWeight: pose.loupeWeight,
-        breathAmp: pose.breathAmp,
-        shopShift: pose.shopShift,
-        shopZoom: pose.shopZoom,
-        duration: sec * 0.72,
-        ease: 'power3.inOut',
-      },
-      sec * 0.10
-    );
-  }
-
-  tl.to(inNodes, { opacity: 1, y: 0, duration: sec * 0.36, stagger: 0.06, ease: 'power3.out' }, sec * 0.64);
-
-  return () => {
-    tl.kill();
-    activeTimeline = null;
-  };
-}
+  },
+});
 
 // =========================================================================
 // PRESERVED GESTURE-DRIVEN SCENE NAVIGATOR (MODE D -> MODE A HYBRID)
@@ -775,10 +671,18 @@ const nav = createCinematicSceneNavigator({
   getNativeScrollEl: () => els.fittingScroller,
   isReducedMotion: isReduced,
   isBlocked: () => bagModal.isOpen() || measureModal.isOpen(),
-  onTransition: runChoreographedTransition,
+  onTransition: (ctx) => transitionCtrl.run(ctx),
   onStateChange: (s) => {
-    state.scene = s.isTransitioning ? s.targetScene : s.currentScene;
-    announce(`Viewing ${SCENE_HASHES[s.currentScene]}`);
+    // Always mirror the authoritative last committed scene (never an uncommitted target)
+    state.scene = s.currentScene;
+    if (!s.isTransitioning) {
+      if (s.lastStatus === 'committed') {
+        announce(`Viewing ${SCENE_HASHES[s.currentScene]}`);
+      } else if (s.lastStatus === 'failed') {
+        const failedSlug = SCENE_HASHES[s.failedTargetScene] || 'next view';
+        announce(`Unable to load ${failedSlug}. Staying on ${SCENE_HASHES[s.currentScene]}.`);
+      }
+    }
   },
 });
 
@@ -1030,13 +934,12 @@ function renderFitting({ syncStage = true, dir = 1 } = {}) {
 
   if (syncStage && state.scene === 6) {
     // Fast, crisp GPU masked image reveal for repeated garment clicks inside Fitting Table (no heavy full-screen curtain!)
-    pushStageGarment(state.selectedIdx, {
+    pushFittingGarment(state.selectedIdx, {
       view: state.stageView,
-      useWardrobeShot: false,
       revealMode: 1,
       revealDir: dir,
-    }).then(() => {
-      if (!stage || state.scene !== 6) return;
+    }).then((ok) => {
+      if (!ok || !stage || state.scene !== 6) return;
       gsap.to(stage.state, {
         shopZoom: state.stageView === 'detail' ? 1.5 : 1.0,
         wardrobeBlend: 1,
@@ -1197,4 +1100,11 @@ renderFitting({ syncStage: false });
 renderMeasurements();
 renderBag();
 const bootScene = nav.getState().currentScene;
-runChoreographedTransition({ from: bootScene, to: bootScene, direction: 1, durationMs: 0, onComplete: () => {} });
+transitionCtrl.run({
+  from: bootScene,
+  committedScene: bootScene,
+  to: bootScene,
+  direction: 1,
+  durationMs: 0,
+  onComplete: () => {},
+});
